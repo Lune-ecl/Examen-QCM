@@ -114,6 +114,19 @@ main {
 .btn-second:hover { background: var(--fond); }
 .lien { border: 0; background: none; cursor: pointer; color: var(--doux); font-weight: 600; padding: 6px 0; }
 .lien:hover { color: var(--encre); }
+.segments.texte { grid-template-columns: 1fr 1fr; }
+.segments.texte button { font-size: 1.12rem; padding: 12px 6px; letter-spacing: .02em; }
+.choix-fiches { margin-top: 12px; }
+.choix-fiches h4 { margin: 14px 0 6px; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--doux); }
+.puce.p-fiche { font-size: .9rem; padding: 7px 12px; }
+.puce.p-fiche[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+.puce.p-fiche[aria-pressed="true"]::before { content: "✓ "; }
+.btn-connue {
+  display: block; width: 100%; margin-top: 10px; border: 2px solid var(--ok); border-radius: 14px; cursor: pointer;
+  background: #fff; color: var(--ok); font: 700 1.1rem/1 var(--titre); letter-spacing: .04em; text-transform: uppercase; padding: 13px 18px;
+}
+.btn-connue:hover { background: var(--ok-fond); }
+.btn-connue[aria-pressed="true"] { background: var(--ok); color: #fff; }
 .avert { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--ko-fond); color: var(--ko); font-weight: 600; font-size: .92rem; }
 
 /* Quiz */
@@ -199,6 +212,15 @@ details.fiche > summary::-webkit-details-marker { display: none; }
 details.fiche[open] > summary { border-bottom: 1px solid var(--ligne); }
 details.fiche .fiche-corps { padding: 8px 12px 14px; }
 details.fiche .btn-second { margin-top: 12px; }
+.f-actions { padding: 0 12px 14px; }
+details.fiche .f-actions .btn-second { margin-top: 12px; }
+.f-ok {
+  display: inline-block; margin-left: 6px; vertical-align: 3px; padding: 3px 8px; border-radius: 999px;
+  background: var(--ok); color: #fff; font: 700 .72rem/1 var(--texte); text-transform: uppercase; letter-spacing: .05em;
+}
+.mf-compte { margin: 0 0 8px; font-size: .95rem; }
+.mf-compte b { font: 800 1.7rem/1 var(--titre); }
+.memo .btn-second, .memo .btn-connue { margin-top: 12px; }
 .memo h4 { margin: 14px 0 4px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; }
 .memo h4:first-of-type { margin-top: 6px; }
 .memo ul { margin: 0; padding-left: 20px; }
@@ -219,6 +241,10 @@ details.fiche .btn-second { margin-top: 12px; }
 .pt-ligne { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .92rem; }
 .pt-barre { grid-column: 1 / -1; height: 8px; background: var(--ligne); border-radius: 99px; overflow: hidden; }
 .pt-barre div { height: 100%; background: var(--encre); border-radius: 99px; }
+.fin-fiche { margin-top: 16px; padding: 14px 0 2px; border-top: 1px solid var(--ligne); }
+.fin-fiche p { margin: 0; font-weight: 600; }
+.a-revoir { text-align: left; margin: 12px 0 0; font-size: .95rem; }
+.lien-fiche { border: 0; background: none; padding: 0; cursor: pointer; font-weight: 700; color: var(--accent-fonce); text-decoration: underline; text-underline-offset: 2px; }
 .erreur { border-top: 1px solid var(--ligne); padding: 14px 0; }
 .erreur:first-of-type { border-top: 0; padding-top: 4px; }
 .erreur .e-q { font-weight: 600; margin: 0 0 6px; }
@@ -286,13 +312,23 @@ details.fiche .btn-second { margin-top: 12px; }
         <button type="button" data-nb="40" aria-pressed="false">40</button>
         <button type="button" data-nb="0" aria-pressed="false" title="Sans fin : tu arrêtes quand tu veux">∞</button>
       </div>
+      <h3>Fiches</h3>
+      <div class="segments texte" id="choix-mode">
+        <button type="button" data-mode="toutes" aria-pressed="true">Toutes les fiches</button>
+        <button type="button" data-mode="miennes" aria-pressed="false">Mes fiches (<span class="nb-connues">0</span>)</button>
+      </div>
+      <div class="choix-fiches" id="choix-fiches" hidden>
+        <p class="petit" style="margin:0">Coche les fiches que tu as déjà étudiées : la série ne pose des questions que sur elles.</p>
+        <div id="puces-fiches"></div>
+        <button type="button" class="lien" id="fiches-effacer" style="margin-top:8px">Tout décocher</button>
+      </div>
       <h3>Thèmes</h3>
       <div class="puces" id="choix-cats"></div>
-      <h3>Parties du corps</h3>
+      <h3 id="titre-zones">Parties du corps</h3>
       <div class="puces" id="choix-zones"></div>
-      <div class="avert" id="avert-choix" hidden>Choisis au moins un thème et une partie du corps.</div>
+      <div class="avert" id="avert-choix" hidden></div>
       <button type="button" class="btn-principal" id="btn-go">Commencer</button>
-      <p class="petit" style="margin:12px 0 0">Rien n’est enregistré : tout reste dans cette page. Raccourcis clavier : touches 1 à 9 pour répondre, Entrée pour continuer.</p>
+      <p class="petit" style="margin:12px 0 0">Rien n’est enregistré : tout reste dans cette page, et les fiches cochées s’effacent si tu la recharges. Raccourcis clavier : touches 1 à 9 pour répondre, Entrée pour continuer.</p>
     </div>
   </section>
 
@@ -328,8 +364,14 @@ details.fiche .btn-second { margin-top: 12px; }
       <h2 id="fin-titre"></h2>
       <p id="fin-texte" style="margin:0"></p>
       <div class="par-theme" id="fin-themes"></div>
+      <p class="a-revoir" id="fin-arevoir" hidden></p>
+      <div class="fin-fiche" id="fin-fiche" hidden>
+        <p id="fin-fiche-txt"></p>
+        <button type="button" class="btn-connue" id="btn-fin-connue" data-connue="" data-libelle="Je connais cette fiche" aria-pressed="false">Je connais cette fiche</button>
+      </div>
       <button type="button" class="btn-principal" id="btn-erreurs">Refaire mes erreurs</button>
       <button type="button" class="btn-second" id="btn-rejouer">Nouvelle série</button>
+      <button type="button" class="btn-second" id="btn-fin-test" hidden>Tester mes fiches</button>
       <button type="button" class="btn-second" id="btn-reglages">Changer les réglages</button>
     </div>
     <div class="carte" id="carte-erreurs">
@@ -340,10 +382,20 @@ details.fiche .btn-second { margin-top: 12px; }
 
   <!-- FICHES -->
   <section id="vue-fiches" hidden>
-    <div class="carte memo">
-      <details open>
+    <div class="carte">
+      <h3>Mes fiches</h3>
+      <p class="mf-compte"><b id="mf-nb">0</b> / <span id="mf-total">40</span> fiches connues<span id="mf-memo"></span></p>
+      <div class="progression"><div id="mf-prog"></div></div>
+      <p class="petit" style="margin:0">Étudie une fiche, entraîne-toi dessus, puis appuie sur « Je connais cette fiche ». Le test mélange toutes les fiches que tu connais.</p>
+      <button type="button" class="btn-principal" id="btn-test-fiches" disabled>Coche d’abord une fiche</button>
+      <p class="petit" id="mf-nbq" style="margin:8px 0 0;text-align:center"></p>
+    </div>
+    <div class="carte memo" id="carte-memo">
+      <details open id="memo-details">
         <summary>À retenir</summary>
         <div id="memo-contenu"></div>
+        <button type="button" class="btn-second" data-entrainer="memo">S’entraîner sur « À retenir » (10 questions)</button>
+        <button type="button" class="btn-connue" data-connue="memo" data-libelle="Je connais « À retenir »" aria-pressed="false">Je connais « À retenir »</button>
       </details>
     </div>
     <div class="recherche"><input type="search" id="fiche-cherche" placeholder="Chercher un exercice ou un muscle…" autocomplete="off"></div>
@@ -745,12 +797,21 @@ function leurresMuscles(exclure, n, zonePref) {
   return pris;
 }
 
-// Exercices pièges : surtout de la même partie du corps, parfois une autre
+// Exercices pièges : surtout de la même partie du corps, parfois une autre.
+// Pendant une série « mes fiches », ils viennent d’abord des fiches déjà étudiées (PIEGES_PREF).
+let PIEGES_PREF = null;
 function exosLeurres(e, n, ok) {
   const cands = melange(EXOS.filter(x => x.id !== e.id && ok(x)));
-  const meme = cands.filter(x => x.zone === e.zone), autres = cands.filter(x => x.zone !== e.zone);
-  const k = Math.random() < 0.35 ? n - 1 : n;
-  const res = [...meme.slice(0, k), ...autres, ...meme.slice(k)].slice(0, n);
+  const choisir = (liste, m) => {
+    const meme = liste.filter(x => x.zone === e.zone), autres = liste.filter(x => x.zone !== e.zone);
+    const k = Math.random() < 0.35 ? m - 1 : m;
+    return [...meme.slice(0, k), ...autres, ...meme.slice(k)].slice(0, m);
+  };
+  let res;
+  if (PIEGES_PREF) {
+    const connus = cands.filter(x => PIEGES_PREF.has(x.id));
+    res = connus.length >= n ? choisir(connus, n) : [...connus, ...choisir(cands.filter(x => !PIEGES_PREF.has(x.id)), n - connus.length)];
+  } else res = choisir(cands, n);
   return res.length === n ? res : null;
 }
 
@@ -1160,10 +1221,11 @@ function genererH(h, i) {
 /* =============================================================
    Tirage d’une série
    ============================================================= */
+// f.exo : une seule fiche (ou "memo" pour « À retenir ») ; f.exos : les fiches cochées ; sinon f.zones
 function construireCandidats(f) {
   const c = [];
   for (const e of EXOS) {
-    if (f.exo ? e.id !== f.exo : !f.zones.has(e.zone)) continue;
+    if (f.exo ? e.id !== f.exo : f.exos ? !f.exos.has(e.id) : !f.zones.has(e.zone)) continue;
     for (const [type, info] of Object.entries(TYPES)) {
       if (!f.cats.has(info.cat) || !info.ok(e)) continue;
       c.push({ k: type + ":" + e.id, type, exo: e.id, cat: info.cat, poids: info.poids * (e.poids || 1) });
@@ -1172,7 +1234,9 @@ function construireCandidats(f) {
   QR.forEach((h, i) => {
     if (!f.cats.has(h.cat)) return;
     const lies = h.exos || (h.exo ? [h.exo] : []);
-    if (f.exo) { if (!lies.includes(f.exo)) return; }
+    // une question sans fiche (règle générale, vocabulaire) appartient à « À retenir »
+    if (f.exo) { if (f.exo === "memo" ? lies.length : !lies.includes(f.exo)) return; }
+    else if (f.exos) { if (lies.length ? !lies.every(id => f.exos.has(id)) : !f.exos.has("memo")) return; }
     else if (lies.length && !lies.some(id => f.zones.has(EXO[id].zone))) return;
     c.push({ k: "H" + i, type: "H", idx: i, exo: h.exo || null, cat: h.cat, poids: 1.5 });
   });
@@ -1191,9 +1255,11 @@ function tirerQuestion(s) {
   const nbExos = new Set(s.candidats.map(c => c.exo).filter(Boolean)).size || 1;
   const longueur = s.total === Infinity ? 40 : s.total;
   const maxParExo = s.filtre.exo ? Infinity : Math.max(2, Math.ceil(longueur / nbExos) + 1);
+  // une seule fiche dans la série : forcément plusieurs questions de suite sur le même exercice
+  const seul = s.filtre.exo || nbExos <= 1;
   for (let essai = 0; essai < 300; essai++) {
     const pool = s.candidats.filter(c => !s.utilises.has(c.k) &&
-      (s.filtre.exo || !c.exo || (c.exo !== s.dernierExo && (s.parExo[c.exo] || 0) < maxParExo)));
+      (seul || !c.exo || (c.exo !== s.dernierExo && (s.parExo[c.exo] || 0) < maxParExo)));
     if (!pool.length) {
       if (!s.utilises.size) return null;
       s.utilises.clear(); s.parExo = {};
@@ -1223,7 +1289,10 @@ function rebattre(q) {
    Affichage
    ============================================================= */
 const $ = id => document.getElementById(id);
-const S = { nb: 20, cats: new Set(Object.keys(CATS)), zones: new Set(Object.keys(ZONES)), serie: null, derniersOpts: {} };
+// S.connues : fiches que l’on dit connaître (ids d’EXOS, plus "memo" pour « À retenir ») ; rien n’est enregistré
+const S = { nb: 20, cats: new Set(Object.keys(CATS)), zones: new Set(Object.keys(ZONES)), mode: "toutes", connues: new Set(),
+  serie: null, derniersOpts: {} };
+const nomFiche = id => id === "memo" ? "À retenir" : EXO[id].nom;
 const VUES = ["accueil", "quiz", "fin", "fiches"];
 
 function afficherVue(v) {
@@ -1248,13 +1317,19 @@ function ficheHTML(e, h) {
 
 function demarrer(opts = {}) {
   S.derniersOpts = opts.liste ? S.derniersOpts : opts;
-  const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null };
+  const miennes = !opts.exo && !opts.liste && S.mode === "miennes";
+  const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null,
+    exos: miennes ? new Set(S.connues) : null };
+  PIEGES_PREF = miennes ? new Set([...S.connues].filter(id => EXO[id])) : null;
   const total = opts.liste ? opts.liste.length : (opts.exo ? 10 : (S.nb || Infinity));
   const s = { filtre, total, liste: opts.liste || null, index: 0, score: 0, reponses: [],
     candidats: opts.liste ? [] : construireCandidats(filtre), utilises: new Set(), cles: new Set(), parExo: {}, dernierExo: null,
     q: null, repondu: false, selection: new Set(), enCours: true };
   if (!s.liste && !s.candidats.length) {
-    $("avert-choix").textContent = "Aucune question pour ce choix (ex. pas de charges en tronc & abdos) : ajoute un thème ou une partie du corps.";
+    afficherVue("accueil");
+    $("avert-choix").textContent = miennes
+      ? "Aucune question sur tes fiches pour ces thèmes (ex. pas de charges pour le gainage) : ajoute un thème ou une fiche."
+      : "Aucune question pour ce choix (ex. pas de charges en tronc & abdos) : ajoute un thème ou une partie du corps.";
     $("avert-choix").hidden = false;
     return;
   }
@@ -1393,6 +1468,23 @@ function terminer() {
   $("fin-themes").innerHTML = Object.keys(CATS).filter(k => parCat[k]).map(k =>
     `<div class="pt-ligne"><span>${CATS[k]}</span><b>${parCat[k].ok} / ${parCat[k].n}</b><div class="pt-barre"><div style="width:${(parCat[k].ok / parCat[k].n) * 100}%"></div></div></div>`).join("");
   const erreurs = s.reponses.filter(r => !r.ok);
+  const exoId = S.derniersOpts.exo || null;
+  // fiches où il y a eu des erreurs (pas utile quand la série portait sur une seule fiche)
+  const parFiche = {};
+  if (!exoId) erreurs.forEach(r => { const id = r.q.exo || (r.q.fiche && r.q.fiche.id) || "memo"; parFiche[id] = (parFiche[id] || 0) + 1; });
+  const aRevoir = Object.entries(parFiche).sort((a, b) => b[1] - a[1]);
+  $("fin-arevoir").hidden = !aRevoir.length;
+  $("fin-arevoir").innerHTML = "Fiches à revoir : " + aRevoir.map(([id, nb]) =>
+    `<button type="button" class="lien-fiche" data-ouvrir="${id}">${esc(nomFiche(id))}</button> (${nb})`).join(", ");
+  $("fin-fiche").hidden = !exoId;
+  if (exoId) {
+    $("fin-fiche-txt").textContent = `Tu connais la fiche « ${nomFiche(exoId)} » ?`;
+    $("btn-fin-connue").dataset.connue = exoId;
+    $("btn-fin-connue").dataset.libelle = "Je connais cette fiche";
+  }
+  $("btn-rejouer").textContent = exoId ? "Encore 10 questions sur cette fiche" : "Nouvelle série";
+  $("btn-reglages").textContent = exoId ? "Retour aux fiches" : "Changer les réglages";
+  majConnues();
   $("btn-erreurs").hidden = !erreurs.length;
   $("btn-erreurs").textContent = `Refaire mes erreurs (${erreurs.length})`;
   $("carte-erreurs").hidden = !erreurs.length;
@@ -1418,8 +1510,12 @@ function rendreFiches() {
     if (zone !== "tout" && zone !== z) continue;
     const exos = EXOS.filter(e => e.zone === z && (!txt || norm(e.nom + " " + e.muscles.join(" ")).includes(txt)));
     if (!exos.length) continue;
-    html += `<h3 class="groupe-titre">${titre}</h3>` + exos.map(e =>
-      `<details class="fiche"><summary><span class="f-nom">${esc(e.nom)}</span><span class="f-resume">${esc(e.muscles.join(" · "))}</span></summary>${ficheHTML(e)}<div style="padding:0 12px 14px"><button type="button" class="btn-second" data-entrainer="${e.id}">S’entraîner sur cet exercice (10 questions)</button></div></details>`).join("");
+    html += `<h3 class="groupe-titre">${titre}</h3>` + exos.map(e => {
+      const on = S.connues.has(e.id);
+      return `<details class="fiche" data-id="${e.id}"><summary><span class="f-nom">${esc(e.nom)}<span class="f-ok" data-badge="${e.id}"${on ? "" : " hidden"}>✓ connue</span></span><span class="f-resume">${esc(e.muscles.join(" · "))}</span></summary>${ficheHTML(e)}` +
+        `<div class="f-actions"><button type="button" class="btn-second" data-entrainer="${e.id}">S’entraîner sur cet exercice (10 questions)</button>` +
+        `<button type="button" class="btn-connue" data-connue="${e.id}" data-libelle="Je connais cette fiche" aria-pressed="${on}">${on ? "✓ " : ""}Je connais cette fiche</button></div></details>`;
+    }).join("");
   }
   box.innerHTML = html || `<p class="petit">Aucun exercice ne correspond à « ${esc($("fiche-cherche").value)} ».</p>`;
 }
@@ -1449,10 +1545,73 @@ function initPuces(boxId, dico, ensemble) {
   });
 }
 function majChoix() {
-  const vide = !S.cats.size || !S.zones.size;
-  $("btn-go").disabled = vide;
-  $("avert-choix").textContent = "Choisis au moins un thème et une partie du corps.";
-  $("avert-choix").hidden = !vide;
+  const miennes = S.mode === "miennes";
+  document.querySelectorAll("#choix-mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === S.mode));
+  $("choix-fiches").hidden = !miennes;
+  $("titre-zones").hidden = miennes;
+  $("choix-zones").hidden = miennes;
+  const msg = !S.cats.size ? "Choisis au moins un thème."
+    : miennes && !S.connues.size ? "Coche au moins une fiche que tu as étudiée."
+    : !miennes && !S.zones.size ? "Choisis au moins une partie du corps." : "";
+  $("btn-go").disabled = !!msg;
+  $("avert-choix").textContent = msg;
+  $("avert-choix").hidden = !msg;
+}
+
+// Met à jour partout l’état « je connais cette fiche »
+function majConnues() {
+  const n = S.connues.size, nbExos = EXOS.filter(e => S.connues.has(e.id)).length;
+  document.querySelectorAll(".nb-connues").forEach(x => { x.textContent = n; });
+  document.querySelectorAll("[data-connue]").forEach(b => {
+    const on = S.connues.has(b.dataset.connue);
+    b.setAttribute("aria-pressed", on);
+    if (b.classList.contains("btn-connue")) b.textContent = (on ? "✓ " : "") + b.dataset.libelle;
+  });
+  document.querySelectorAll("[data-badge]").forEach(x => { x.hidden = !S.connues.has(x.dataset.badge); });
+  $("mf-nb").textContent = nbExos;
+  $("mf-prog").style.width = (nbExos / EXOS.length) * 100 + "%";
+  $("mf-memo").textContent = S.connues.has("memo") ? " + « À retenir »" : "";
+  $("btn-test-fiches").disabled = !n;
+  $("btn-test-fiches").textContent = n ? `Tester mes fiches (${n})` : "Coche d’abord une fiche";
+  $("mf-nbq").textContent = (S.nb ? `Série de ${S.nb} questions` : "Série sans fin") + " (à régler dans S’entraîner)";
+  $("btn-fin-test").hidden = !n;
+  $("btn-fin-test").textContent = `Tester mes fiches (${n})`;
+  majChoix();
+}
+
+function basculerConnue(id) {
+  const avant = S.connues.size;
+  if (S.connues.has(id)) S.connues.delete(id); else S.connues.add(id);
+  // première fiche cochée : la série de l’accueil passe sur « mes fiches »
+  if (!avant && S.connues.size) S.mode = "miennes";
+  majConnues();
+}
+
+function testerMesFiches() {
+  if (!S.connues.size) return;
+  S.mode = "miennes";
+  majChoix();
+  demarrer({});
+}
+
+// Ouvre une fiche dans l’onglet Fiches et la fait défiler à l’écran
+function ouvrirFiche(id) {
+  if (id !== "memo" && !EXO[id]) return;
+  $("fiche-cherche").value = "";
+  S.ficheZone = "tout";
+  $("fiche-zones").querySelectorAll(".puce").forEach(x => x.setAttribute("aria-pressed", x.dataset.z === "tout"));
+  rendreFiches();
+  afficherVue("fiches");
+  const el = id === "memo" ? $("memo-details") : document.querySelector(`details.fiche[data-id="${id}"]`);
+  el.open = true;
+  (id === "memo" ? $("carte-memo") : el).scrollIntoView({ block: "start" });
+}
+
+function initPucesFiches() {
+  $("puces-fiches").innerHTML = Object.entries(ZONES).map(([z, titre]) =>
+    `<h4>${titre}</h4><div class="puces">${EXOS.filter(e => e.zone === z).map(e =>
+      `<button type="button" class="puce p-fiche" data-connue="${e.id}" aria-pressed="false">${esc(e.nom)}</button>`).join("")}</div>`).join("") +
+    `<h4>Règles générales</h4><div class="puces"><button type="button" class="puce p-fiche" data-connue="memo" aria-pressed="false">À retenir (respiration, rythme, vocabulaire)</button></div>`;
 }
 
 function compterVariantes() {
@@ -1470,12 +1629,31 @@ document.addEventListener("DOMContentLoaded", () => {
   $("nb-variantes").textContent = compterVariantes();
   initPuces("choix-cats", CATS, S.cats);
   initPuces("choix-zones", ZONES, S.zones);
+  initPucesFiches();
+  $("mf-total").textContent = EXOS.length;
   $("choix-nb").addEventListener("click", ev => {
     const b = ev.target.closest("button");
     if (!b) return;
     S.nb = +b.dataset.nb;
     document.querySelectorAll("#choix-nb button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    majConnues();
   });
+  $("choix-mode").addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    S.mode = b.dataset.mode;
+    majChoix();
+  });
+  $("fiches-effacer").addEventListener("click", () => { S.connues.clear(); majConnues(); });
+  // boutons « je connais » (accueil, onglet Fiches, bilan) et liens vers une fiche
+  document.addEventListener("click", ev => {
+    const c = ev.target.closest("[data-connue]");
+    if (c && c.dataset.connue) { basculerConnue(c.dataset.connue); return; }
+    const o = ev.target.closest("[data-ouvrir]");
+    if (o) ouvrirFiche(o.dataset.ouvrir);
+  });
+  $("btn-test-fiches").addEventListener("click", testerMesFiches);
+  $("btn-fin-test").addEventListener("click", testerMesFiches);
   $("btn-go").addEventListener("click", () => demarrer({}));
   $("btn-valider").addEventListener("click", () => { if (S.serie && S.serie.selection.size) valider(new Set(S.serie.selection)); });
   $("btn-suivant").addEventListener("click", prochaine);
@@ -1487,7 +1665,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("btn-erreurs").addEventListener("click", () => { if (S.erreurs && S.erreurs.length) demarrer({ liste: melange(S.erreurs) }); });
   $("btn-rejouer").addEventListener("click", () => demarrer(S.derniersOpts || {}));
-  $("btn-reglages").addEventListener("click", () => afficherVue("accueil"));
+  $("btn-reglages").addEventListener("click", () => {
+    if (S.derniersOpts.exo) ouvrirFiche(S.derniersOpts.exo); else afficherVue("accueil");
+  });
   document.querySelectorAll(".onglets button").forEach(b => b.addEventListener("click", () => {
     if (b.dataset.onglet === "fiches") { rendreFiches(); afficherVue("fiches"); }
     else afficherVue(S.serie && S.serie.enCours ? "quiz" : "accueil");
@@ -1504,10 +1684,11 @@ document.addEventListener("DOMContentLoaded", () => {
     rendreFiches();
   });
   $("fiche-cherche").addEventListener("input", rendreFiches);
-  $("liste-fiches").addEventListener("click", ev => {
+  $("vue-fiches").addEventListener("click", ev => {
     const b = ev.target.closest("[data-entrainer]");
     if (b) demarrer({ exo: b.dataset.entrainer });
   });
+  majConnues();
   document.addEventListener("keydown", ev => {
     if ($("vue-quiz").hidden || !S.serie || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.target.matches("input, textarea")) return;
