@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muscu QCM · Révisions</title>
+<meta name="description" content="QCM interactifs pour réviser le cours d’initiation à la musculation (1re bac Ergo).">
+<meta name="theme-color" content="#17191c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317191c'/%3E%3Crect x='5' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3Crect x='11' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='22' width='14' height='4' rx='1' fill='%23fff'/%3E%3Crect x='31' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='38' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --fond: #f2efe8;
+  --carte: #ffffff;
+  --encre: #17191c;
+  --doux: #5c6067;
+  --ligne: #e2dccf;
+  --ligne-forte: #c9c0ae;
+  --accent: #ff5b1f;
+  --accent-fonce: #d9440d;
+  --nuit: #17191c;
+  --ok: #137544;
+  --ok-fond: #e3f3e9;
+  --ko: #bf301a;
+  --ko-fond: #fbe7e2;
+  --rayon: 16px;
+  --titre: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --texte: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font: 16px/1.5 var(--texte);
+}
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+h1, h2, h3, h4 { font-family: var(--titre); line-height: 1.15; }
+
+/* En-tête */
+.tete { background: var(--nuit); color: #fff; position: sticky; top: 0; z-index: 10; }
+.tete-in {
+  max-width: 760px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+}
+.logo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo svg { width: 40px; height: 40px; flex: none; }
+.logo h1 { margin: 0; font-size: 1.65rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+.logo h1 span { color: var(--accent); }
+.logo p { margin: 1px 0 0; font-size: .78rem; color: #b6b9bf; white-space: nowrap; }
+.onglets { display: flex; gap: 2px; background: #2a2d32; border-radius: 999px; padding: 4px; flex: none; }
+.onglets button {
+  border: 0; background: none; color: #d4d6da; cursor: pointer;
+  font-weight: 600; font-size: .92rem; padding: 7px 14px; border-radius: 999px;
+}
+.onglets button.actif { background: #fff; color: var(--nuit); }
+
+main {
+  max-width: 760px; margin: 0 auto;
+  padding: 18px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
+}
+.carte {
+  background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon);
+  padding: 20px; margin-bottom: 16px;
+}
+.carte h2 { margin: 0 0 8px; font-size: 1.7rem; font-weight: 700; }
+.carte h3 { margin: 18px 0 8px; font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--doux); }
+.carte h3:first-child { margin-top: 0; }
+.petit { font-size: .88rem; color: var(--doux); }
+
+/* Accueil */
+.intro { background: var(--nuit); color: #fff; border: 0; position: relative; overflow: hidden; }
+.intro::after {
+  content: ""; position: absolute; right: -78px; top: -78px; width: 170px; height: 170px;
+  border-radius: 50%; border: 20px solid var(--accent); opacity: .85;
+}
+.intro h2 { position: relative; z-index: 1; font-size: 2rem; text-transform: uppercase; max-width: 80%; }
+.intro p { position: relative; z-index: 1; color: #cfd2d6; margin: 0; max-width: 34em; }
+.chiffres { position: relative; z-index: 1; display: flex; gap: 22px; margin-top: 16px; flex-wrap: wrap; }
+.chiffres div { display: flex; flex-direction: column; }
+.chiffres b { font: 800 2rem/1 var(--titre); color: #fff; }
+.chiffres span { font-size: .8rem; color: #a9adb3; text-transform: uppercase; letter-spacing: .05em; }
+
+.segments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.segments button, .puce {
+  border: 2px solid var(--ligne); background: #fff; border-radius: 12px; cursor: pointer;
+  font-weight: 600; padding: 10px 8px; transition: border-color .15s, background .15s;
+}
+.segments button { font: 700 1.35rem/1 var(--titre); padding: 12px 0; }
+.segments button[aria-pressed="true"], .puce[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: #fff; }
+.puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.puce { padding: 8px 14px; border-radius: 999px; font-size: .95rem; }
+.puce[aria-pressed="false"] { color: var(--doux); }
+
+.btn-principal {
+  display: block; width: 100%; margin-top: 20px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--accent); color: #fff; font: 700 1.3rem/1 var(--titre); letter-spacing: .04em;
+  text-transform: uppercase; padding: 16px 20px; box-shadow: 0 3px 0 var(--accent-fonce);
+  transition: transform .08s, box-shadow .08s, background .15s;
+}
+.btn-principal:hover { background: #ff6a33; }
+.btn-principal:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-fonce); }
+.btn-principal:disabled { background: #d7d1c5; box-shadow: none; cursor: not-allowed; color: #fff; }
+.btn-second {
+  display: block; width: 100%; margin-top: 10px; border: 2px solid var(--encre); border-radius: 14px; cursor: pointer;
+  background: #fff; font: 700 1.1rem/1 var(--titre); letter-spacing: .04em; text-transform: uppercase; padding: 13px 18px;
+}
+.btn-second:hover { background: var(--fond); }
+.lien { border: 0; background: none; cursor: pointer; color: var(--doux); font-weight: 600; padding: 6px 0; }
+.lien:hover { color: var(--encre); }
+.avert { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--ko-fond); color: var(--ko); font-weight: 600; font-size: .92rem; }
+
+/* Quiz */
+.barre-quiz { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.compteur { font: 700 1.15rem/1 var(--titre); letter-spacing: .03em; text-transform: uppercase; }
+.score-live { font: 700 1.05rem/1 var(--titre); color: var(--ok); background: var(--ok-fond); padding: 6px 10px; border-radius: 999px; }
+.progression { height: 6px; background: var(--ligne); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+.progression div { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tag { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 9px; border-radius: 999px; background: var(--encre); color: #fff; }
+.tag.discret { background: var(--fond); color: var(--doux); }
+.question h2 { font: 600 1.28rem/1.35 var(--texte); margin: 0; }
+.lignes { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.lignes li { background: var(--fond); border-left: 4px solid var(--accent); border-radius: 8px; padding: 9px 12px; }
+.lignes li small { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); }
+.multi-info { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var(--accent-fonce); }
+.options { display: grid; gap: 10px; margin: 18px 0 4px; }
+.opt {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+  background: #fff; border: 2px solid var(--ligne); border-radius: 12px; padding: 11px 13px;
+  font: 500 1.02rem/1.35 var(--texte); transition: border-color .15s, background .15s, transform .08s, opacity .2s;
+}
+.opt:hover:not(:disabled) { border-color: var(--ligne-forte); }
+.opt:active:not(:disabled) { transform: scale(.99); }
+.opt .lettre {
+  flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--fond);
+  display: grid; place-items: center; font: 700 1rem/1 var(--titre); color: var(--doux);
+}
+.opt .signe { margin-left: auto; flex: none; font-weight: 700; font-size: .85rem; }
+.opt[aria-pressed="true"] { border-color: var(--encre); background: #f7f5f0; }
+.opt[aria-pressed="true"] .lettre { background: var(--encre); color: #fff; }
+.opt:disabled { cursor: default; }
+.opt.terne { opacity: .5; }
+.opt.juste { border-color: var(--ok); background: var(--ok-fond); opacity: 1; }
+.opt.juste .lettre { background: var(--ok); color: #fff; }
+.opt.juste .signe { color: var(--ok); }
+.opt.faux { border-color: var(--ko); background: var(--ko-fond); opacity: 1; }
+.opt.faux .lettre { background: var(--ko); color: #fff; }
+.opt.faux .signe { color: var(--ko); }
+.opt.manque { border-style: dashed; background: #fff; }
+
+.retour { margin-top: 16px; border-top: 1px solid var(--ligne); padding-top: 16px; animation: monte .25s ease-out; }
+@keyframes monte { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.verdict { font: 800 1.5rem/1 var(--titre); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 8px; }
+.verdict.ok { color: var(--ok); }
+.verdict.ko { color: var(--ko); }
+.bonne-rep { margin: 0 0 10px; }
+.exp { background: var(--fond); border-radius: 12px; padding: 12px 14px; }
+.exp p { margin: 0 0 8px; }
+.exp p:last-child, .exp ul:last-child { margin-bottom: 0; }
+.exp ul { margin: 6px 0 8px; padding-left: 20px; }
+.exp li { margin: 2px 0; }
+.exp .src { color: var(--doux); }
+.memo-regle { margin-top: 8px; font-size: .92rem; color: var(--doux); }
+
+/* Fiches */
+details.fiche-mini { margin-top: 12px; border: 1px solid var(--ligne); border-radius: 12px; }
+details.fiche-mini > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; }
+details.fiche-mini > summary::-webkit-details-marker { display: none; }
+details.fiche-mini > summary::before { content: "▸ "; color: var(--accent); }
+details.fiche-mini[open] > summary::before { content: "▾ "; }
+.fiche-corps { padding: 0 14px 12px; }
+.f-sec { padding: 8px 10px; border-radius: 10px; margin-top: 6px; }
+.f-sec h4 { margin: 0 0 4px; font-size: .95rem; text-transform: uppercase; letter-spacing: .05em; color: var(--doux); }
+.f-sec ul { margin: 0; padding-left: 18px; }
+.f-sec p { margin: 0; }
+.f-sec.surligne { background: #fff3ec; box-shadow: inset 3px 0 0 var(--accent); }
+.muscles { display: flex; flex-wrap: wrap; gap: 6px; }
+.muscles span { background: var(--encre); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .88rem; font-weight: 600; }
+.f-page { margin: 8px 0 0 10px; font-size: .8rem; color: var(--doux); }
+
+.recherche input {
+  width: 100%; border: 2px solid var(--ligne); border-radius: 12px; padding: 12px 14px; font: 500 1rem var(--texte);
+  background: #fff; margin-bottom: 10px;
+}
+.recherche input:focus { outline: none; border-color: var(--encre); }
+.groupe-titre { margin: 22px 0 8px; font: 800 1.3rem/1 var(--titre); text-transform: uppercase; letter-spacing: .04em; }
+details.fiche { background: #fff; border: 1px solid var(--ligne); border-radius: 14px; margin-bottom: 10px; }
+details.fiche > summary { cursor: pointer; padding: 13px 16px; list-style: none; }
+details.fiche > summary::-webkit-details-marker { display: none; }
+.f-nom { display: block; font: 700 1.25rem/1.2 var(--titre); }
+.f-resume { display: block; font-size: .88rem; color: var(--doux); margin-top: 2px; }
+details.fiche[open] > summary { border-bottom: 1px solid var(--ligne); }
+details.fiche .fiche-corps { padding: 8px 12px 14px; }
+details.fiche .btn-second { margin-top: 12px; }
+.memo h4 { margin: 14px 0 4px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; }
+.memo h4:first-of-type { margin-top: 6px; }
+.memo ul { margin: 0; padding-left: 20px; }
+.memo li { margin: 3px 0; }
+.memo summary { cursor: pointer; font: 800 1.4rem/1 var(--titre); text-transform: uppercase; list-style: none; }
+.memo summary::-webkit-details-marker { display: none; }
+.memo summary::after { content: " ▾"; color: var(--accent); }
+.memo details[open] summary::after { content: " ▴"; }
+
+/* Bilan */
+.bilan { text-align: center; }
+.anneau { width: 150px; height: 150px; display: block; margin: 4px auto 10px; }
+.anneau circle { fill: none; stroke-width: 12; }
+.anneau .a-fond { stroke: var(--ligne); }
+.anneau .a-val { stroke: var(--accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px; transition: stroke-dashoffset .8s ease-out; }
+.anneau text { font: 800 30px var(--titre); fill: var(--encre); text-anchor: middle; dominant-baseline: central; }
+.par-theme { text-align: left; margin: 16px 0 4px; display: grid; gap: 8px; }
+.pt-ligne { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .92rem; }
+.pt-barre { grid-column: 1 / -1; height: 8px; background: var(--ligne); border-radius: 99px; overflow: hidden; }
+.pt-barre div { height: 100%; background: var(--encre); border-radius: 99px; }
+.erreur { border-top: 1px solid var(--ligne); padding: 14px 0; }
+.erreur:first-of-type { border-top: 0; padding-top: 4px; }
+.erreur .e-q { font-weight: 600; margin: 0 0 6px; }
+.erreur .e-rep { margin: 0 0 4px; font-size: .95rem; }
+.erreur .e-rep b.ko { color: var(--ko); }
+.erreur .e-rep b.ok { color: var(--ok); }
+.erreur .exp { margin-top: 8px; font-size: .93rem; }
+
+@media (max-width: 520px) {
+  .logo p { display: none; }
+  .logo h1 { font-size: 1.4rem; }
+  .logo svg { width: 34px; height: 34px; }
+  .onglets button { padding: 7px 11px; font-size: .88rem; }
+  .carte { padding: 16px; }
+  .intro h2 { font-size: 1.7rem; }
+  .question h2 { font-size: 1.17rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="tete">
+  <div class="tete-in">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="3" y="16" width="5" height="16" rx="1.5" fill="#ff5b1f"/>
+        <rect x="9" y="11" width="7" height="26" rx="1.5" fill="#fff"/>
+        <rect x="16" y="22" width="16" height="4" rx="1" fill="#fff"/>
+        <rect x="32" y="11" width="7" height="26" rx="1.5" fill="#fff"/>
+        <rect x="40" y="16" width="5" height="16" rx="1.5" fill="#ff5b1f"/>
+      </svg>
+      <div>
+        <h1>Muscu <span>QCM</span></h1>
+        <p>Initiation à la musculation · 1re bac Ergo</p>
+      </div>
+    </div>
+    <nav class="onglets" aria-label="Sections">
+      <button type="button" data-onglet="accueil" class="actif">S’entraîner</button>
+      <button type="button" data-onglet="fiches">Fiches</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ACCUEIL -->
+  <section id="vue-accueil">
+    <div class="carte intro">
+      <h2>Révise ton cours en QCM</h2>
+      <p>Chaque série est tirée au hasard : questions, propositions et ordre changent à chaque fois. Après chaque réponse, tu as l’explication et la fiche de l’exercice.</p>
+      <div class="chiffres">
+        <div><b id="nb-exos">0</b><span>exercices</span></div>
+        <div><b id="nb-redigees">0</b><span>questions rédigées</span></div>
+        <div><b id="nb-variantes">0</b><span>variantes générées</span></div>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h3>Nombre de questions</h3>
+      <div class="segments" id="choix-nb">
+        <button type="button" data-nb="10" aria-pressed="false">10</button>
+        <button type="button" data-nb="20" aria-pressed="true">20</button>
+        <button type="button" data-nb="40" aria-pressed="false">40</button>
+        <button type="button" data-nb="0" aria-pressed="false" title="Sans fin : tu arrêtes quand tu veux">∞</button>
+      </div>
+      <h3>Thèmes</h3>
+      <div class="puces" id="choix-cats"></div>
+      <h3>Parties du corps</h3>
+      <div class="puces" id="choix-zones"></div>
+      <div class="avert" id="avert-choix" hidden>Choisis au moins un thème et une partie du corps.</div>
+      <button type="button" class="btn-principal" id="btn-go">Commencer</button>
+      <p class="petit" style="margin:12px 0 0">Rien n’est enregistré : tout reste dans cette page. Raccourcis clavier : touches 1 à 9 pour répondre, Entrée pour continuer.</p>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="vue-quiz" hidden>
+    <div class="barre-quiz">
+      <button type="button" class="lien" id="btn-quitter">← Quitter</button>
+      <div class="compteur" id="compteur"></div>
+      <div class="score-live" id="score-live">0 ✓</div>
+    </div>
+    <div class="progression"><div id="prog"></div></div>
+    <article class="carte question" id="carte-q">
+      <div class="etiquettes"><span class="tag" id="q-cat"></span><span class="tag discret" id="q-exo"></span></div>
+      <h2 id="q-texte"></h2>
+      <ul class="lignes" id="q-lignes" hidden></ul>
+      <p class="multi-info" id="q-multi" hidden>Plusieurs réponses : coche toutes les bonnes puis valide.</p>
+      <div class="options" id="q-options"></div>
+      <button type="button" class="btn-principal" id="btn-valider" hidden disabled>Valider</button>
+      <div class="retour" id="q-retour" aria-live="polite" hidden></div>
+      <button type="button" class="btn-principal" id="btn-suivant" hidden>Question suivante →</button>
+      <button type="button" class="btn-second" id="btn-terminer" hidden>Terminer la série</button>
+    </article>
+  </section>
+
+  <!-- BILAN -->
+  <section id="vue-fin" hidden>
+    <div class="carte bilan">
+      <svg class="anneau" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="a-fond" cx="60" cy="60" r="52"/>
+        <circle class="a-val" id="anneau-val" cx="60" cy="60" r="52"/>
+        <text x="60" y="60" id="anneau-txt">0%</text>
+      </svg>
+      <h2 id="fin-titre"></h2>
+      <p id="fin-texte" style="margin:0"></p>
+      <div class="par-theme" id="fin-themes"></div>
+      <button type="button" class="btn-principal" id="btn-erreurs">Refaire mes erreurs</button>
+      <button type="button" class="btn-second" id="btn-rejouer">Nouvelle série</button>
+      <button type="button" class="btn-second" id="btn-reglages">Changer les réglages</button>
+    </div>
+    <div class="carte" id="carte-erreurs">
+      <h3>Tes erreurs à revoir</h3>
+      <div id="fin-erreurs"></div>
+    </div>
+  </section>
+
+  <!-- FICHES -->
+  <section id="vue-fiches" hidden>
+    <div class="carte memo">
+      <details open>
+        <summary>À retenir</summary>
+        <div id="memo-contenu"></div>
+      </details>
+    </div>
+    <div class="recherche"><input type="search" id="fiche-cherche" placeholder="Chercher un exercice ou un muscle…" autocomplete="off"></div>
+    <div class="puces" id="fiche-zones"></div>
+    <div id="liste-fiches"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+/* =============================================================
+   LE COURS : 40 fiches d’exercices (Initiation à la musculation, BE1)
+   Une ligne qui commence par « ~ » est trop générale pour servir de
+   piège à une autre fiche (ex. « Mains aux poignées ») : elle reste
+   affichée et peut être une bonne réponse, jamais une mauvaise.
+   ============================================================= */
+const ZONES = { haut: "Haut du corps", bas: "Bas du corps", tronc: "Tronc & abdos" };
+const CATS = {
+  muscles: "Muscles",
+  technique: "Postures & consignes",
+  souffle: "Respiration & rythme",
+  charges: "Charges de départ",
+  vocab: "Vocabulaire & variantes"
+};
+
+const EXOS = [
+{ id: "dc", nom: "Développé couché", zone: "haut", groupe: "pousse", pos: "dos", page: 1,
+  muscles: ["Grand pectoral", "Deltoïde antérieur", "Triceps"],
+  posture: ["Couché sur le banc, les yeux sous la barre", "Jambes croisées, hanches et genoux fléchis à 90° (éviter l’hyperlordose)", "~Prise de barre assez large (1,5 × la largeur des épaules)", "~Ne pas casser les poignets, garder les poignets bien droits"],
+  consignes: ["Fléchir les bras en écartant les coudes et amener la charge au niveau du sternum", "~Étendre les bras à la verticale"],
+  resp: { type: "fin", txt: "Expirer à la fin de l’élévation de la barre", effort: "l’élévation de la barre", retour: "la descente de la barre vers le sternum" },
+  rythme: { txt: "Descendre la charge en 2 temps (2 secondes) ; la remonter en 1 ou 2 temps (1 ou 2 secondes)", ph: [["Descendre la charge", "2"], ["la remonter", "12"]] },
+  charge: { f: "10 à 15 kg", g: "15 à 30 kg", note: "Une barre de 10 à 15 kg pour les filles, de 15 à 30 kg pour les garçons." } },
+
+{ id: "ta", nom: "Traction assise", zone: "haut", groupe: "tirage", pos: "assis", page: 1,
+  muscles: ["Grand dorsal", "Deltoïde postérieur", "Trapèze", "Biceps brachial"],
+  posture: ["~Assis, jambes légèrement fléchies", "~Se grandir et maintenir le dos en extension"],
+  consignes: ["Amener la charge au nombril, coudes au corps", "~Conserver les épaules immobiles durant toute l’exécution"],
+  resp: { type: "fin", txt: "Expirer à la fin de la traction des bras", effort: "la traction des bras", retour: "le retour vers l’avant, bras tendus" },
+  rythme: { txt: "Tirer la charge en 1 temps ; freiner l’extension des bras en 2 temps", ph: [["Tirer la charge", "1"], ["freiner l’extension des bras", "2"]] },
+  charge: { f: "15 à 25 kg", g: "25 à 35 kg" },
+  notes: ["Poignée en prise neutre sur la poulie, dos droit, poitrine sortie."] },
+
+{ id: "step", nom: "Stepping une jambe", zone: "bas", groupe: "jambes", pos: "debout", page: 2,
+  muscles: ["Quadriceps", "Grands fessiers", "Gastrocnémiens"],
+  posture: ["Placer tout le pied sur le banc", "~Contracter les abdominaux et les fessiers"],
+  consignes: ["Effectuer une extension complète de la jambe", "~Redescendre doucement"],
+  resp: { type: "fin", txt: "Expiration à la fin de chaque poussée", effort: "chaque poussée", retour: "la redescente" },
+  rythme: { txt: "Assez lent pour réaliser une poussée complète", bonne: "Assez lent pour réaliser une poussée complète", fausses: ["Le plus vite possible, en rebondissant sur le banc", "Monter en 3 temps, redescendre en 1 temps", "Explosif à la montée, se laisser tomber à la descente"] },
+  charge: { f: "2 à 4 kg", g: "4 à 10 kg" } },
+
+{ id: "fm", nom: "Fentes marchées", zone: "bas", groupe: "jambes", pos: "debout", page: 2,
+  muscles: ["Quadriceps", "Grands fessiers", "Adducteurs", "Ischio-jambiers"],
+  posture: ["Debout, pieds écartés à la largeur des épaules"],
+  consignes: ["Élever le genou libre et faire un grand pas", "Garder le genou au-dessus du talon lors de la flexion", "Fléchir la jambe arrière en freinant", "Descendre à l’horizontale avec la cuisse avant", "~Contracter les abdominaux et fessiers (gainage : éviter l’hyperlordose)"],
+  resp: { type: "special", txt: "Expiration à la descente des hanches (= freinage)", bonne: "Expirer à la descente des hanches (= freinage)", fausses: ["Expirer à la remontée, en poussant sur la jambe avant", "Inspirer à la descente des hanches", "Bloquer sa respiration pendant toute la série"], exp: "Particularité des fentes : on expire <b>à la descente des hanches</b>, c’est-à-dire pendant le freinage. Dans la plupart des autres exercices, on expire à la fin de l’effort." },
+  rythme: { txt: "Lent : dissocier chaque phase : 1. monter le genou ; 2. grand pas et poser le pied ; 3. freiner la descente", bonne: "Lent, en dissociant chaque phase : monter le genou, grand pas et poser le pied, freiner la descente", fausses: ["Rapide et continu, sans marquer de pause", "Monter le genou en 2 temps, descendre en 1 temps", "Un pas par seconde, sans freiner la descente"] },
+  charge: { f: "0 ou sac de 5 kg", g: "Sac de 5 ou de 10 kg" } },
+
+{ id: "fa", nom: "Fentes alternées", zone: "bas", groupe: "jambes", pos: "debout", page: 3, poids: 0.6,
+  muscles: ["Quadriceps", "Grands fessiers", "Adducteurs", "Ischio-jambiers"],
+  posture: ["Debout, pieds écartés à la largeur des épaules"],
+  consignes: ["Élever le genou libre et faire un grand pas", "Garder le genou au-dessus du talon lors de la flexion", "Fléchir la jambe arrière en freinant", "Descendre à l’horizontale avec la cuisse avant", "~Contracter les abdominaux et fessiers (gainage : éviter l’hyperlordose)", "~Revenir en position de départ", "~Réaliser le même exercice avec l’autre jambe"],
+  resp: { type: "special", txt: "Expiration à la descente des hanches (= freinage)", bonne: "Expirer à la descente des hanches (= freinage)", fausses: ["Expirer à la remontée, en poussant sur la jambe avant", "Inspirer à la descente des hanches", "Bloquer sa respiration pendant toute la série"], exp: "Comme pour les fentes marchées : on expire <b>à la descente des hanches</b> (freinage)." } },
+
+{ id: "lc", nom: "Ischios machine (leg curl)", zone: "bas", groupe: "arriere", pos: "ventre", page: 3,
+  muscles: ["Ischio-jambiers"],
+  posture: ["Couché sur le ventre, mains aux poignées", "~Chevilles sous les boudins", "~Relâcher la tête et contracter les abdominaux afin d’éviter l’hyperlordose"],
+  consignes: ["Flexion des 2 jambes jusqu’à toucher les fesses avec les talons", "~Ne pas étendre complètement les jambes au retour, garder quelques degrés de flexion"],
+  resp: { type: "fin", txt: "Expiration à la fin de la flexion des jambes", effort: "la flexion des jambes", retour: "l’extension des jambes (retour)" },
+  rythme: { txt: "Fléchir en 1 temps ; étendre en 2 temps", ph: [["Fléchir", "1"], ["étendre", "2"]] },
+  charge: { f: "10 à 15 kg", g: "15 à 25 kg" } },
+
+{ id: "tn", nom: "Traction nuque", zone: "haut", groupe: "tirage", pos: "assis", page: 4,
+  muscles: ["Grand dorsal", "Biceps brachial", "Brachial antérieur", "Grand et petit rond"],
+  posture: ["~Assis face à la machine, cuisses sous les boudins", "~Prise de barre mains écartées, en pronation", "~Contracter abdominaux et fessiers, colonne droite et tronc légèrement incliné vers l’avant"],
+  consignes: ["~Tirer la charge vers le bas", "Toucher légèrement la nuque"],
+  resp: { type: "fin", txt: "Expiration à la fin de la traction des bras", effort: "la traction des bras", retour: "la remontée de la barre" },
+  rythme: { txt: "Traction en 1 temps ; extension en 2 temps", ph: [["Traction", "1"], ["extension", "2"]] },
+  charge: { f: "15 à 25 kg", g: "25 à 35 kg" } },
+
+{ id: "tbt", nom: "Tirage bras tendus à la poulie haute", zone: "haut", groupe: "tirage", pos: "debout", page: 4,
+  muscles: ["Grand dorsal", "Grand rond", "Triceps (chef long)"],
+  posture: ["~Debout face à l’appareil, pieds légèrement écartés", "~Barre saisie en pronation, bras tendus", "~Mains distantes d’une largeur d’épaule", "~Dos fixé et sangle abdominale contractée"],
+  consignes: ["Inspirer et ramener la barre jusqu’aux cuisses en conservant les bras tendus"],
+  resp: { type: "special", txt: "Expiration en fin de mouvement", bonne: "Inspirer en ramenant la barre vers les cuisses, expirer en fin de mouvement", fausses: ["Expirer en ramenant la barre, inspirer en fin de mouvement", "Bloquer sa respiration pendant toute la série", "Expirer uniquement quand la barre remonte"], exp: "Consigne : « Inspirer et ramener la barre jusqu’aux cuisses en conservant les bras tendus » ; respiration : « expiration en fin de mouvement »." } },
+
+{ id: "po", nom: "Pull over à la barre", zone: "haut", groupe: "tirage", pos: "dos", page: 5,
+  muscles: ["Grand pectoral", "Triceps (chef long)", "Grand rond", "Grand dorsal", "Dentelé antérieur", "Rhomboïde", "Petit pectoral"],
+  posture: ["~Allongé sur le banc", "~Barre prise en pronation", "~Bras tendus", "~Mains écartées largeur des épaules"],
+  consignes: ["Inspirer en gonflant la poitrine au maximum", "Descendre la barre derrière la tête en fléchissant légèrement les coudes"],
+  resp: { type: "special", txt: "Inspirer en gonflant la poitrine au maximum", bonne: "Inspirer en gonflant la poitrine au maximum", fausses: ["Expirer à fond en descendant la barre derrière la tête", "Bloquer sa respiration pendant toute la série", "Vider complètement ses poumons avant chaque répétition"], exp: "La fiche du pull over insiste sur l’inspiration : « Inspirer en gonflant la poitrine au max », puis descendre la barre derrière la tête en fléchissant légèrement les coudes." } },
+
+{ id: "ton", nom: "La tondeuse", zone: "haut", groupe: "tirage", pos: "penche", page: 5,
+  muscles: ["Grand dorsal", "Biceps brachial", "Brachial antérieur", "Grand rond", "Deltoïde"],
+  posture: ["~Dos à l’horizontale", "Bras qui ne travaille pas posé sur le banc en soutien", "Genou du côté du bras de soutien sur le banc, sous la hanche"],
+  consignes: ["Tirer la charge vers le haut, coude le long du corps", "~Ne pas tourner les épaules", "~Contrôler la descente"],
+  resp: { type: "fin", txt: "Expiration à la fin de la traction du bras", effort: "la traction du bras", retour: "la descente de l’haltère" },
+  rythme: { txt: "Traction en 1 temps ; extension en 2 temps", ph: [["Traction", "1"], ["extension", "2"]] },
+  charge: { f: "6 à 8 kg", g: "8 à 12 kg" },
+  notes: ["Haltère tenu en prise neutre."] },
+
+{ id: "rt", nom: "Redressement du tronc", zone: "tronc", groupe: "arriere", pos: "ventre", page: 6,
+  muscles: ["Muscles spinaux", "Grands fessiers", "Ischio-jambiers"],
+  posture: ["Hanches au-delà du banc", "~Chevilles sous les boudins", "~Mains en croix sur la poitrine ou derrière les oreilles, coudes écartés"],
+  consignes: ["Ne pas dépasser l’horizontale lors du redressement", "~Maintenir le dos en extension (ne pas se laisser aller à la descente)"],
+  resp: { type: "adeq", txt: "Mouvements respiratoires en adéquation avec les mouvements de la cage thoracique", effort: "le redressement", retour: "la descente" },
+  rythme: { txt: "Monter en 2 temps ; descendre en 2 temps", ph: [["Monter", "2"], ["descendre", "2"]] },
+  notes: ["Garder le dos droit (« keep back straight »)."] },
+
+{ id: "dips", nom: "Dips", zone: "haut", groupe: "pousse", pos: "appui", page: 6,
+  muscles: ["Grand pectoral", "Deltoïde antérieur", "Triceps"],
+  posture: ["En appui sur les barres parallèles", "~Bras tendus", "~Jambes dans le vide"],
+  consignes: ["Inspirer et fléchir complètement les avant-bras pour amener la poitrine au niveau des barres", "~Effectuer la répulsion"],
+  resp: { type: "special", txt: "Expiration à la fin de l’effort", bonne: "Inspirer en descendant, expirer à la fin de l’effort (répulsion)", fausses: ["Expirer en descendant, inspirer pendant la répulsion", "Bloquer sa respiration pendant toute la série", "Inspirer à la fin de la répulsion"], exp: "Consigne : « Inspirer et fléchir complètement les AB pour amener la poitrine au niveau des barres », puis « effectuer la répulsion » ; respiration : « expiration à la fin d’effort »." },
+  notes: ["Prudence avec l’articulation de l’épaule."] },
+
+{ id: "pa", nom: "Presse assise", zone: "bas", groupe: "jambes", pos: "assis", page: 7,
+  muscles: ["Quadriceps", "Grands fessiers"],
+  posture: ["~Angle cuisse-jambe de 80 à 90°", "~Pieds à plat, verticaux et complètement en appui sur les surfaces", "~Mains aux poignées"],
+  consignes: ["~Étendre et fléchir les 2 jambes", "~Ne pas aller jusqu’à l’extension complète du genou", "~Ne pas déposer la charge avant la fin de la série"],
+  resp: { type: "fin", txt: "Expiration à la fin de l’extension des jambes", effort: "l’extension des jambes", retour: "la flexion des jambes" },
+  rythme: { txt: "Extension en 1 temps ; flexion en 2 temps", ph: [["Extension", "1"], ["flexion", "2"]] },
+  charge: { f: "48 à 56 kg", g: "64 à 72 kg" } },
+
+{ id: "mp", nom: "Machine à pectoraux", zone: "haut", groupe: "pousse", pos: "assis", page: 7,
+  muscles: ["Grand pectoral", "Deltoïde antérieur", "Dentelé antérieur"],
+  posture: ["~Coudes au niveau des épaules", "~Tête et dos contre le dossier", "~Pieds à plat sur le socle"],
+  consignes: ["Fermer les bras en poussant les coudes", "Freiner l’ouverture des bras", "~Garder le dos et la tête contre le dossier"],
+  resp: { type: "fin", txt: "Expiration à la fin de la fermeture des bras", effort: "la fermeture des bras", retour: "l’ouverture des bras" },
+  rythme: { txt: "Fermeture en 1 temps ; ouverture en 2 temps", ph: [["Fermeture", "1"], ["ouverture", "2"]] },
+  charge: { f: "5 à 10 kg", g: "10 à 20 kg" } },
+
+{ id: "qm", nom: "Quadriceps machine", zone: "bas", groupe: "jambes", pos: "assis", page: 8,
+  muscles: ["Vaste médial", "Vaste latéral", "Vaste intermédiaire"],
+  posture: ["~Dos contre le dossier", "~Pieds sous les boudins", "~Mains aux poignées"],
+  consignes: ["~Étendre les deux jambes sans blocage", "~Freiner la flexion des jambes (descente)", "~Ne pas déposer la charge au cours de la série"],
+  resp: { type: "fin", txt: "Expiration à la fin de l’extension des jambes", effort: "l’extension des jambes", retour: "la flexion des jambes (descente)" },
+  rythme: { txt: "Extension en 1 temps ; flexion en 2 temps", ph: [["Extension", "1"], ["flexion", "2"]] },
+  charge: { f: "15 à 25 kg", g: "25 à 35 kg" },
+  notes: ["Le cours range ces trois vastes sous le titre « Quadriceps »."] },
+
+{ id: "trm", nom: "Triceps machine", zone: "haut", groupe: "bras", pos: "debout", page: 8,
+  muscles: ["Triceps brachial", "Ancôné"],
+  posture: ["~Pieds décalés et jambes légèrement fléchies", "~Abdominaux et fessiers contractés", "~Coudes au corps, avant-bras à l’horizontale"],
+  consignes: ["~Étendre et fléchir les deux avant-bras", "~Garder les coudes au corps", "~Mains et avant-bras alignés"],
+  resp: { type: "fin", txt: "Expiration à la fin de l’extension des bras", effort: "l’extension des bras", retour: "la flexion des avant-bras" },
+  rythme: { txt: "Extension en 1 temps ; flexion en 2 temps", ph: [["Extension", "1"], ["flexion", "2"]] },
+  charge: { f: "10 à 15 kg", g: "15 à 20 kg" },
+  notes: ["Prise en pronation."] },
+
+{ id: "addm", nom: "Adducteurs à la machine", zone: "bas", groupe: "hanche", pos: "assis", page: 9,
+  muscles: ["Pectiné", "Court adducteur", "Long adducteur", "Grand adducteur"],
+  posture: ["~Assis, dos collé au dossier", "~Pieds en flexion dorsale"],
+  consignes: ["Fermer les 2 jambes", "~Ne pas déposer la charge au cours de la série"],
+  resp: { type: "fin", txt: "Expiration à la fin de la fermeture des jambes", effort: "la fermeture des jambes", retour: "l’ouverture des jambes" },
+  rythme: { txt: "Fermeture en 1 temps ; ouverture en 2 temps", ph: [["Fermeture", "1"], ["ouverture", "2"]] },
+  charge: { f: "25 à 35 kg", g: "30 à 40 kg" } },
+
+{ id: "addp", nom: "Adducteurs à la poulie basse", zone: "bas", groupe: "hanche", pos: "debout", page: 9,
+  muscles: ["Pectiné", "Court adducteur", "Long adducteur", "Grand adducteur", "Gracile"],
+  posture: ["Debout sur une jambe, l’autre reliée à la sangle", "La main opposée en appui sur le cadre de la machine"],
+  consignes: ["Ramener la jambe en croisant par-devant celle qui est en appui"] },
+
+{ id: "abdm", nom: "Abducteurs à la machine", zone: "bas", groupe: "hanche", pos: "assis", page: 10,
+  muscles: ["Moyen fessier", "Tenseur du fascia lata"],
+  posture: ["~Assis, dos collé au dossier", "~Pieds en flexion dorsale"],
+  consignes: ["Ouvrir les 2 jambes", "~Freiner la fermeture", "~Ne pas déposer la charge au cours de la série"],
+  resp: { type: "fin", txt: "Expiration à la fin de l’ouverture des jambes", effort: "l’ouverture des jambes", retour: "la fermeture des jambes" },
+  rythme: { txt: "Ouverture en 1 temps ; fermeture en 2 temps", ph: [["Ouverture", "1"], ["fermeture", "2"]] },
+  charge: { f: "25 à 35 kg", g: "30 à 40 kg" } },
+
+{ id: "abhd", nom: "Abduction de la hanche debout à la machine", zone: "bas", groupe: "hanche", pos: "debout", page: 10,
+  muscles: ["Moyen fessier", "Petit fessier"],
+  posture: ["~Debout sur la machine", "~Une jambe en appui", "Le boudin placé sur la face externe de l’autre jambe"],
+  consignes: ["Élever latéralement la jambe le plus haut possible", "~Revenir lentement en position de départ"] },
+
+{ id: "abhs", nom: "Abduction de la hanche au sol", zone: "bas", groupe: "hanche", pos: "cote", page: 11,
+  muscles: ["Moyen fessier", "Petit fessier"],
+  posture: ["~Couché sur le côté, la tête maintenue"],
+  consignes: ["~Effectuer une élévation latérale de la jambe", "~Le genou doit être tendu", "L’abduction ne doit pas dépasser 70°"],
+  notes: ["Trois façons de lever la jambe : verticalement, légèrement en arrière ou légèrement en avant ; la zone sollicitée n’est pas la même."] },
+
+{ id: "rb", nom: "Relevé du bassin au sol", zone: "bas", groupe: "arriere", pos: "dos", page: 12,
+  muscles: ["Ischio-jambiers", "Grands fessiers"],
+  posture: ["~Allongé sur le dos, les mains sur le sol", "~Les bras le long du corps", "~Les genoux fléchis"],
+  consignes: ["Inspirer et décoller les fesses du sol en poussant à fond sur les pieds", "~Maintenir la position", "Redescendre le bassin sans poser les fesses"] },
+
+{ id: "eg", nom: "Élévation genoux", zone: "tronc", groupe: "abdos", pos: "appui", page: 12,
+  muscles: ["Grand droit", "Droit antérieur", "Psoas iliaque"],
+  posture: ["~Dos collé au dossier", "~Bassin en rétroversion"],
+  consignes: ["Monter les genoux fléchis entre les mains", "Ne pas toucher le mur avec les talons en descendant (pointes de pieds entre les montants verticaux)", "~Conserver la rétroversion du bassin"],
+  resp: { type: "fin", txt: "Expiration à la fin de l’élévation des genoux", effort: "l’élévation des genoux", retour: "la descente des jambes" },
+  rythme: { txt: "Grouper en 1 temps ; descendre en 1 ou 2 temps", ph: [["Grouper", "1"], ["descendre", "12"]] } },
+
+{ id: "pompes", nom: "Pompes", zone: "haut", groupe: "pousse", pos: "appui", page: 13,
+  muscles: ["Grand pectoral", "Triceps"],
+  posture: ["En appui face au sol, les bras tendus", "~Mains écartées largeur des épaules ou plus", "~Pieds serrés ou légèrement écartés"],
+  consignes: ["Inspirer et fléchir les bras pour amener la cage thoracique près du sol", "~Ne pas creuser le dos", "~Pousser jusqu’à l’extension complète des bras", "~Expirer en fin de mouvement"],
+  resp: { type: "special", txt: "Inspirer en descendant ; expirer en fin de mouvement", bonne: "Inspirer en descendant, expirer en fin de mouvement (bras tendus)", fausses: ["Expirer en descendant vers le sol, inspirer en poussant", "Bloquer sa respiration pendant toute la série", "Inspirer à la fin de la poussée"], exp: "Consignes : « Inspirer et fléchir les bras pour amener la cage thoracique près du sol… Expirer en fin de mouvement »." },
+  notes: ["Variantes : pieds surélevés → faisceau claviculaire du grand pectoral ; buste surélevé → partie inférieure du grand pectoral ; mains écartées → partie externe du grand pectoral ; mains rapprochées → partie sternale des pectoraux."] },
+
+{ id: "ep", nom: "Extension des poignets à la barre", zone: "haut", groupe: "poignet", pos: "assis", page: 14,
+  muscles: ["Long et court extenseur radial du carpe", "Extenseur des doigts", "Extenseur propre du petit doigt", "Extenseur ulnaire du carpe"],
+  posture: ["Assis, les avant-bras reposant sur les cuisses ou le banc", "~Barre tenue en pronation", "Poignets en flexion passive"],
+  consignes: ["Effectuer une extension des poignets"],
+  notes: ["Excellent pour renforcer l’articulation du poignet."] },
+
+{ id: "tv", nom: "Traction verticale", zone: "haut", groupe: "epaules", pos: "debout", page: 14,
+  muscles: ["Deltoïde moyen", "Deltoïde postérieur", "Trapèze", "Biceps brachial"],
+  posture: ["~Jambes légèrement fléchies", "~Abdos et fessiers contractés", "~Mains rapprochées"],
+  consignes: ["Fléchir les bras, coudes vers l’extérieur, et amener la barre sous le menton", "~Freiner l’extension des bras"],
+  resp: { type: "adeq", txt: "Mouvements respiratoires en adéquation avec les mouvements de la cage thoracique", effort: "la traction", retour: "la descente de la barre" },
+  rythme: { txt: "Traction en 1 temps ; extension en 2 temps", ph: [["Traction", "1"], ["extension", "2"]] },
+  charge: { f: "6 à 10 kg", g: "12 à 15 kg" },
+  notes: ["Dos droit, poitrine sortie, tête haute."] },
+
+{ id: "di", nom: "Développé incliné", zone: "haut", groupe: "pousse", pos: "dos", page: 15,
+  muscles: ["Grand et petit pectoral", "Dentelé antérieur", "Deltoïde antérieur", "Triceps"],
+  posture: ["~Dos à plat sur le banc", "~Jambes fléchies", "~Bras tendus, haltères parallèles"],
+  consignes: ["~Flexion puis extension des 2 bras", "Garder les haltères et les coudes dans le plan des épaules (plan frontal)", "Les haltères pivotent d’un quart de tour pendant la flexion puis l’extension des bras"],
+  resp: { type: "fin", txt: "Expiration à la fin de l’extension", effort: "l’extension des bras", retour: "la flexion des bras" },
+  rythme: { txt: "Flexion en 2 temps ; extension en 1 ou 2 temps", ph: [["Flexion", "2"], ["extension", "12"]] },
+  charge: { f: "2 à 4 kg", g: "4 à 8 kg" } },
+
+{ id: "el", nom: "Élévation latérale", zone: "haut", groupe: "epaules", pos: "assis", page: 15,
+  muscles: ["Deltoïde moyen", "Supra-épineux", "Portion supérieure du trapèze"],
+  posture: ["~Assis sur un banc, pieds à plat au sol", "~Bras légèrement fléchis (environ 15°)"],
+  consignes: ["Élever latéralement les 2 bras", "~Garder les épaules immobiles"],
+  resp: { type: "adeq", txt: "Mouvements respiratoires en adéquation avec les mouvements de la cage thoracique", effort: "l’élévation des bras", retour: "la descente des bras" },
+  rythme: { txt: "Élévation en 1 temps ; descente en 2 temps", ph: [["Élévation", "1"], ["descente", "2"]] },
+  charge: { f: "1 à 2 kg", g: "3 à 5 kg" },
+  notes: ["Haltères en prise neutre, bras fléchis d’environ 15°."] },
+
+{ id: "sq", nom: "Squat", zone: "bas", groupe: "jambes", pos: "debout", page: 16,
+  muscles: ["Quadriceps", "Grands fessiers", "Moyens fessiers", "Adducteurs"],
+  posture: ["Se glisser sous la barre et la placer sur les trapèzes", "~Écartement des mains un peu plus large que les épaules", "~Coudes en arrière", "Reculer et se placer talons surélevés de 2 à 3 cm par une planche (sécurité pour le dos)"],
+  consignes: ["Flexion des jambes : légère antéversion du bassin", "~Inclinaison du tronc vers l’avant", "~Poids du corps sur les talons", "Ne pas s’asseoir sur le banc", "~Étendre les jambes sans les verrouiller (éviter l’hyperextension)"],
+  resp: { type: "fin", txt: "Expiration à la fin de l’élévation de la charge", effort: "l’élévation de la charge (remontée)", retour: "la flexion des jambes (descente)" },
+  rythme: { txt: "Flexion en 2 temps ; extension en 1 ou 2 temps", ph: [["Flexion", "2"], ["extension", "12"]] },
+  charge: { f: "20 kg", g: "30 à 40 kg" },
+  notes: ["Squat nuque : position très facile à obtenir, à aborder en premier avec les débutants.", "Squat clavicule : quadriceps +++.", "Squat complet : amplitude complète, fessiers et quadriceps étirés avant la contraction ; en passant la parallèle au sol : fessiers +++.", "Squat partiel : quadriceps +++.", "Le cours montre aussi trois façons de placer ses pieds : les muscles sollicités changent."] },
+
+{ id: "sqe", nom: "Squat jambes écartées", zone: "bas", groupe: "jambes", pos: "debout", page: 17, poids: 0.7,
+  muscles: ["Quadriceps", "Adducteurs (grand, long, court et petit adducteur, pectiné, gracile)", "Fessiers", "Ischio-jambiers", "Abdos et muscles sacro-lombaires"],
+  posture: ["~Idem que le squat", "~Les jambes sont largement écartées", "Pointes de pieds tournées vers l’extérieur"],
+  consignes: [],
+  notes: ["Dans le cours, « abdos et muscles sacro-lombaires » sont notés entre parenthèses."] },
+
+{ id: "tub", nom: "Triceps un bras", zone: "haut", groupe: "bras", pos: "assis", page: 18,
+  muscles: ["Triceps brachial", "Ancôné"],
+  posture: ["~Assis sur un banc", "Main libre en appui sur le banc, derrière le dos", "~Abdos contractés"],
+  consignes: ["~Fléchir et étendre le bras", "Garder le bras collé à l’oreille"],
+  resp: { type: "fin", txt: "Expiration à la fin de l’extension", effort: "l’extension du bras", retour: "la flexion du bras" },
+  rythme: { txt: "Flexion en 2 temps ; extension en 1 ou 2 temps", ph: [["Flexion", "2"], ["extension", "12"]] },
+  charge: { f: "2 à 3 kg", g: "4 à 6 kg" } },
+
+{ id: "bm", nom: "Biceps machine", zone: "haut", groupe: "bras", pos: "assis", page: 18,
+  muscles: ["Biceps brachial", "Brachial antérieur"],
+  posture: ["~Assis sur un banc", "~Bras légèrement fléchis en position basse"],
+  consignes: ["Fléchir les deux bras en restant assis", "~Ne pas tirer les épaules vers l’arrière", "~Contrôler le retour"],
+  resp: { type: "fin", txt: "Expiration à la fin de la flexion", effort: "la flexion des bras", retour: "le retour (extension des bras)" },
+  rythme: { txt: "Flexion en 1 temps ; extension en 2 temps", ph: [["Flexion", "1"], ["extension", "2"]] },
+  charge: { f: "5 à 10 kg", g: "10 à 20 kg" } },
+
+{ id: "xp", nom: "Extension des pieds", zone: "bas", groupe: "mollet", pos: "debout", page: 19,
+  muscles: ["Triceps sural"],
+  posture: ["Moitié avant des pieds sur une marche", "Jambes tendues afin de solliciter principalement le triceps sural", "~Éventuellement appui des mains sur les espaliers pour s’équilibrer", "~Regarder devant soi"],
+  consignes: ["Monter sur la pointe des pieds (extension des chevilles)", "Descendre en fléchissant la cheville (en deçà de l’horizontale)"],
+  resp: { type: "fin", txt: "À la fin de l’extension", effort: "l’extension (montée sur la pointe des pieds)", retour: "la descente des talons" },
+  rythme: { txt: "Extension en 1 temps ; flexion en 1 ou 2 temps", ph: [["Extension", "1"], ["flexion", "12"]] } },
+
+{ id: "aep", nom: "Arrière des épaules aux poulies côte à côte", zone: "haut", groupe: "epaules", pos: "debout", page: 20,
+  muscles: ["Deltoïde postérieur", "Infra-épineux", "Petit rond", "Trapèze et rhomboïdes (fin de mouvement)"],
+  posture: ["Debout face aux poulies", "~Bras tendus en avant", "Poignée droite saisie à la main gauche", "Poignée gauche saisie à la main droite"],
+  consignes: ["~Écarter les bras", "~Revenir à la position de départ en contrôlant le mouvement et recommencer"],
+  notes: ["Intérêt : rééquilibre postural.", "Trapèze et rhomboïdes travaillent en fin de mouvement (rapprochement des omoplates)."] },
+
+{ id: "aem", nom: "Arrière des épaules à la machine", zone: "haut", groupe: "epaules", pos: "assis", page: 20, poids: 0.8,
+  muscles: ["Deltoïde postérieur", "Infra-épineux", "Petit rond", "Trapèze et rhomboïdes (fin de mouvement)"],
+  posture: ["~Assis face à la machine", "~Buste appuyé sur le dossier", "~Bras tendus en avant", "~Poignées en main"],
+  consignes: ["~Écarter les bras", "Resserrer les omoplates en fin de mouvement"],
+  notes: ["Trapèze et rhomboïdes travaillent en fin de mouvement (rapprochement des omoplates)."] },
+
+{ id: "aa", nom: "Abdos alternatifs", zone: "tronc", groupe: "abdos", pos: "dos", page: 21,
+  muscles: ["Oblique externe", "Oblique interne", "Grand droit", "Psoas iliaque"],
+  posture: ["Une jambe tendue à 30-45°", "L’autre fléchie, talon à hauteur du genou de la jambe tendue", "~Les mains soutiennent la tête (éviter l’hyperflexion de la nuque)"],
+  consignes: ["Rotations du tronc : aller vers le genou opposé avec le coude tout en fléchissant la jambe", "Uniquement tourner le tronc, ne pas se redresser", "~Ne pas tirer sur la nuque"],
+  resp: { type: "special", txt: "Expirer à tous les changements", bonne: "Expirer à chaque changement", fausses: ["Expirer un changement sur deux", "Bloquer sa respiration pendant toute la série", "Inspirer à chaque changement, expirer seulement à la fin de la série"], exp: "Fiche : « Expirer tous les changements », au rythme d’un changement par seconde." },
+  rythme: { txt: "Un changement par seconde", bonne: "Un changement par seconde", fausses: ["Un changement toutes les 5 secondes", "Le plus vite possible", "Un changement toutes les 3 secondes, avec une pause à chaque fois"] } },
+
+{ id: "rbs", nom: "Relevé du buste au sol", zone: "tronc", groupe: "abdos", pos: "dos", page: 21,
+  muscles: ["Droit antérieur", "Psoas", "Tenseur du fascia lata", "Obliques (si mouvement latéral)"],
+  posture: ["~Allongé sur le dos", "~Mains derrière la tête", "~Pieds au sol", "~Genoux fléchis"],
+  consignes: ["Relever le buste en arrondissant le dos", "~Revenir à la position initiale", "~Sans reposer le buste"],
+  resp: { type: "fin", txt: "Expiration en fin d’enroulement", effort: "l’enroulement", retour: "le retour à la position initiale" } },
+
+{ id: "gv", nom: "Gainage ventral", zone: "tronc", groupe: "abdos", pos: "appui", page: 22, poids: 0.6, schema: true,
+  muscles: ["Droit de l’abdomen", "Oblique externe", "Grand dentelé", "Grand fessier", "Moyen fessier", "Biceps fémoral", "Droit de la cuisse"],
+  posture: ["Allongé au sol, en appui sur les coudes et la pointe des pieds", "~Coudes perpendiculaires au sol (angle de 90°)"],
+  consignes: ["~Dos plat et parallèle au sol", "~Contracter la sangle abdominale avec la respiration du vacuum"],
+  resp: { type: "special", txt: "Méthode de respiration du vacuum, sangle abdominale contractée", bonne: "Contracter la sangle abdominale avec la méthode de respiration du vacuum", fausses: ["Bloquer sa respiration le plus longtemps possible", "Gonfler le ventre au maximum à chaque inspiration", "Souffler fort par la bouche toutes les secondes"], exp: "Gainage ventral et latéral : « Contractez votre sangle abdominale en appliquant la méthode de respiration du vacuum »." },
+  notes: ["Muscles indiqués sur le schéma du cours."] },
+
+{ id: "gl", nom: "Gainage latéral", zone: "tronc", groupe: "abdos", pos: "cote", page: 22, poids: 0.6, schema: true,
+  muscles: ["Oblique externe", "Droit de l’abdomen", "Droit de la cuisse"],
+  posture: ["~Allongé sur le côté, en appui sur l’avant-bras", "~Coude à 90°"],
+  consignes: ["Décoller les hanches du sol : seuls l’avant-bras et les chevilles restent en contact avec le sol", "~Contracter la sangle abdominale avec la respiration du vacuum"],
+  resp: { type: "special", txt: "Méthode de respiration du vacuum, sangle abdominale contractée", bonne: "Contracter la sangle abdominale avec la méthode de respiration du vacuum", fausses: ["Bloquer sa respiration le plus longtemps possible", "Gonfler le ventre au maximum à chaque inspiration", "Souffler fort par la bouche toutes les secondes"], exp: "Gainage ventral et latéral : « Contractez votre sangle abdominale en appliquant la méthode de respiration du vacuum »." },
+  notes: ["Muscles indiqués sur le schéma du cours."] },
+
+{ id: "cr", nom: "Enroulement vertébral (crunch)", zone: "tronc", groupe: "abdos", pos: "dos", page: 23,
+  muscles: ["Droit antérieur", "Quadriceps", "Tenseur du fascia lata", "Obliques (si mouvement latéral)"],
+  posture: ["~Allongé sur le dos", "~Mains derrière la tête", "Cuisses à la verticale", "~Genoux fléchis"],
+  consignes: ["Décoller les épaules du sol en rapprochant les genoux de la tête par un enroulement du rachis"],
+  resp: { type: "fin", txt: "Expiration en fin d’enroulement", effort: "l’enroulement", retour: "le retour" } }
+];
+
+/* Familles de muscles : un muscle ne sert jamais de piège à un exercice
+   qui travaille déjà un muscle de la même famille (ex. Ancôné / Triceps). */
+const FAM = {
+  "Grand pectoral": ["pecto"], "Petit pectoral": ["pecto"], "Grand et petit pectoral": ["pecto"],
+  "Deltoïde antérieur": ["delto"], "Deltoïde moyen": ["delto"], "Deltoïde postérieur": ["delto"], "Deltoïde": ["delto"],
+  "Triceps": ["triceps"], "Triceps brachial": ["triceps"], "Triceps (chef long)": ["triceps"], "Ancôné": ["triceps"],
+  "Biceps brachial": ["flex_coude"], "Brachial antérieur": ["flex_coude"],
+  "Grand dorsal": ["dorsal"],
+  "Trapèze": ["dos_haut"], "Portion supérieure du trapèze": ["dos_haut"], "Rhomboïde": ["dos_haut"], "Trapèze et rhomboïdes (fin de mouvement)": ["dos_haut"],
+  "Grand rond": ["ronds"], "Petit rond": ["ronds"], "Grand et petit rond": ["ronds"], "Infra-épineux": ["ronds"], "Supra-épineux": ["ronds"],
+  "Dentelé antérieur": ["dentele"], "Grand dentelé": ["dentele"],
+  "Long et court extenseur radial du carpe": ["avbras"], "Extenseur des doigts": ["avbras"], "Extenseur propre du petit doigt": ["avbras"], "Extenseur ulnaire du carpe": ["avbras"],
+  "Quadriceps": ["quadri"], "Vaste médial": ["quadri"], "Vaste latéral": ["quadri"], "Vaste intermédiaire": ["quadri"],
+  "Droit antérieur": ["quadri", "flex_hanche", "abdos"], "Droit de la cuisse": ["quadri", "flex_hanche"],
+  "Grands fessiers": ["fessiers"], "Grand fessier": ["fessiers"], "Moyen fessier": ["fessiers"], "Moyens fessiers": ["fessiers"], "Petit fessier": ["fessiers"], "Fessiers": ["fessiers"],
+  "Tenseur du fascia lata": ["fessiers", "flex_hanche"],
+  "Adducteurs": ["adduct"], "Pectiné": ["adduct"], "Court adducteur": ["adduct"], "Long adducteur": ["adduct"], "Grand adducteur": ["adduct"], "Gracile": ["adduct"],
+  "Adducteurs (grand, long, court et petit adducteur, pectiné, gracile)": ["adduct"],
+  "Ischio-jambiers": ["ischio"], "Biceps fémoral": ["ischio"],
+  "Gastrocnémiens": ["mollet"], "Triceps sural": ["mollet"],
+  "Muscles spinaux": ["spinaux"], "Abdos et muscles sacro-lombaires": ["abdos", "spinaux"],
+  "Grand droit": ["abdos"], "Droit de l’abdomen": ["abdos"], "Oblique externe": ["abdos"], "Oblique interne": ["abdos"], "Obliques (si mouvement latéral)": ["abdos"],
+  "Psoas iliaque": ["flex_hanche"], "Psoas": ["flex_hanche"]
+};
+const ZONE_FAM = {
+  pecto: "haut", delto: "haut", triceps: "haut", flex_coude: "haut", dorsal: "haut", dos_haut: "haut", ronds: "haut", dentele: "haut", avbras: "haut",
+  quadri: "bas", fessiers: "bas", adduct: "bas", ischio: "bas", mollet: "bas",
+  spinaux: "tronc", abdos: "tronc", flex_hanche: "tronc"
+};
+
+/* =============================================================
+   Outils
+   ============================================================= */
+const propre = s => String(s).replace(/^~/, "");
+const generique = s => String(s).startsWith("~");
+const norm = s => propre(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hasard = a => a[Math.floor(Math.random() * a.length)];
+function melange(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const prendre = (a, n) => melange(a).slice(0, n);
+const premierNombre = s => { const m = String(s).match(/\d+(?:[.,]\d+)?/); return m ? parseFloat(m[0].replace(",", ".")) : -1; };
+const nombres = s => (String(s).match(/\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.replace(",", ".")));
+function compareNombres(a, b) {
+  const x = nombres(a), y = nombres(b);
+  if (!x.length || !y.length) return x.length - y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? -1) - (y[i] ?? -1);
+    if (d) return d;
+  }
+  return 0;
+}
+const EXO = Object.fromEntries(EXOS.map(e => [e.id, e]));
+const famillesDe = m => FAM[m] || [m];
+const famillesExo = e => new Set(e.muscles.flatMap(famillesDe));
+const zoneMuscle = m => ZONE_FAM[famillesDe(m)[0]] || "haut";
+const TOUS_MUSCLES = [...new Set(EXOS.flatMap(e => e.muscles))];
+const cleMuscles = e => e.muscles.map(norm).sort().join("|");
+const lignesExo = e => [...e.posture, ...e.consignes];
+const guill = t => `« ${t} »`;
+
+// Nombre d’exercices où chaque ligne (posture ou consigne) apparaît
+const COMPTE_LIGNES = new Map();
+EXOS.forEach(e => new Set(lignesExo(e).map(norm)).forEach(n => COMPTE_LIGNES.set(n, (COMPTE_LIGNES.get(n) || 0) + 1)));
+const uniquesDe = e => lignesExo(e).filter(l => !generique(l) && COMPTE_LIGNES.get(norm(l)) === 1);
+
+// Muscles pièges : aucune famille commune avec l’exercice, et pas deux pièges de la même famille
+function leurresMuscles(exclure, n, zonePref) {
+  const cands = melange(TOUS_MUSCLES.filter(m => !famillesDe(m).some(f => exclure.has(f))));
+  cands.sort((a, b) => (zoneMuscle(b) === zonePref) - (zoneMuscle(a) === zonePref));
+  const pris = [], famPrises = new Set();
+  for (const m of cands) {
+    if (famillesDe(m).some(f => famPrises.has(f))) continue;
+    pris.push(m); famillesDe(m).forEach(f => famPrises.add(f));
+    if (pris.length === n) break;
+  }
+  return pris;
+}
+
+// Exercices pièges : surtout de la même partie du corps, parfois une autre
+function exosLeurres(e, n, ok) {
+  const cands = melange(EXOS.filter(x => x.id !== e.id && ok(x)));
+  const meme = cands.filter(x => x.zone === e.zone), autres = cands.filter(x => x.zone !== e.zone);
+  const k = Math.random() < 0.35 ? n - 1 : n;
+  const res = [...meme.slice(0, k), ...autres, ...meme.slice(k)].slice(0, n);
+  return res.length === n ? res : null;
+}
+
+// Fabrique une question : mélange les propositions (sauf ordre fixe ou chiffré)
+function Q(o) {
+  o.options = o.options.map(op => ({ ...op }));
+  const vus = new Set(o.options.map(op => norm(op.t)));
+  if (vus.size !== o.options.length || !o.options.some(op => op.ok)) return null;
+  if (o.tri) { o.options = melange(o.options); o.options.sort((a, b) => compareNombres(a.t, b.t)); }
+  else if (!o.fixe) o.options = melange(o.options);
+  return o;
+}
+
+const listeMusclesOptions = noms => `<ul>${noms.map(e => `<li><b>${esc(e.nom)}</b> : ${esc(e.muscles.join(", "))}</li>`).join("")}</ul>`;
+const RYTHME_TXT = { "1": "1 temps", "2": "2 temps", "12": "1 ou 2 temps", "3": "3 temps" };
+const RYTHME_SET = { "1": [1], "2": [2], "12": [1, 2], "3": [3] };
+const disjoint = (a, b) => !RYTHME_SET[a].some(x => RYTHME_SET[b].includes(x));
+const phraseRythme = ph => ph.map(([lib, v]) => lib + " en " + RYTHME_TXT[v]).join(", ");
+const REGLE_SOUFFLE = "Règle du cours : on expire <b>à la fin de la phase d’effort</b> (quand on pousse, tire ou soulève). Exceptions : fentes (expiration au freinage), redressement du tronc, traction verticale et élévation latérale (respiration « en adéquation avec la cage thoracique »).";
+const REGLE_RYTHME = "Repère : l’effort se fait en 1 temps (≈ 1 seconde), le freinage (retour) en 2 temps. Exceptions : développé couché, développé incliné, squat et triceps un bras (descente en 2 temps, remontée en 1 ou 2), redressement du tronc (2 et 2).";
+
+/* =============================================================
+   Générateurs de questions à partir des fiches
+   ============================================================= */
+const GEN = {
+  M1(e) {
+    const bonne = hasard(e.muscles);
+    const leurres = leurresMuscles(famillesExo(e), 3, e.zone);
+    if (leurres.length < 3) return null;
+    return Q({ cle: `M1:${e.id}:${bonne}`, type: "M1", cat: "muscles", exo: e.id,
+      texte: `Lequel de ces muscles est sollicité par l’exercice ${guill(e.nom)} ?`,
+      options: [{ t: bonne, ok: true }, ...leurres.map(t => ({ t, ok: false }))],
+      exp: `<p>Muscles cités pour ${guill(e.nom)} : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
+  },
+  M4(e) {
+    const bons = prendre(e.muscles, 3);
+    const leurre = leurresMuscles(famillesExo(e), 1, e.zone)[0];
+    if (!leurre) return null;
+    return Q({ cle: `M4:${e.id}`, type: "M4", cat: "muscles", exo: e.id,
+      texte: `Lequel de ces muscles n’est PAS cité pour l’exercice ${guill(e.nom)} ?`,
+      options: [...bons.map(t => ({ t, ok: false })), { t: leurre, ok: true }],
+      exp: `<p>${guill(esc(leurre))} n’en fait pas partie. Muscles cités pour ${guill(e.nom)} : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
+  },
+  M5(e) {
+    const leurres = leurresMuscles(famillesExo(e), Math.max(2, 6 - e.muscles.length), e.zone);
+    if (leurres.length < 2) return null;
+    return Q({ cle: `M5:${e.id}`, type: "M5", cat: "muscles", exo: e.id, multi: true,
+      texte: `Coche TOUS les muscles sollicités par l’exercice ${guill(e.nom)}.`,
+      options: [...e.muscles.map(t => ({ t, ok: true })), ...leurres.map(t => ({ t, ok: false }))],
+      exp: `<p>Il fallait cocher les ${e.muscles.length} muscles de la fiche : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
+  },
+  VF(e) {
+    const vrai = Math.random() < 0.5;
+    const m = vrai ? hasard(e.muscles) : leurresMuscles(famillesExo(e), 1, e.zone)[0];
+    if (!m) return null;
+    return Q({ cle: `VF:${e.id}:${m}`, type: "VF", cat: "muscles", exo: e.id, fixe: true,
+      texte: `Vrai ou faux : ${guill(m)} fait partie des muscles sollicités par l’exercice ${guill(e.nom)}.`,
+      options: [{ t: "Vrai", ok: vrai }, { t: "Faux", ok: !vrai }],
+      exp: `<p>${vrai ? "Vrai" : "Faux"}. Muscles cités pour ${guill(e.nom)} : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
+  },
+  M2(e) {
+    const cible = cleMuscles(e);
+    const leurres = exosLeurres(e, 3, x => cleMuscles(x) !== cible);
+    if (!leurres) return null;
+    const memes = EXOS.filter(x => x.id !== e.id && cleMuscles(x) === cible);
+    return Q({ cle: `M2:${e.id}`, type: "M2", cat: "muscles", exo: e.id,
+      texte: `Quel exercice sollicite exactement ces muscles : ${e.muscles.join(", ")} ?`,
+      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
+      exp: `<p>Muscles des exercices proposés :</p>${listeMusclesOptions([e, ...leurres])}` +
+        (memes.length ? `<p class="src">Mêmes muscles que : ${esc(memes.map(x => x.nom).join(", "))} (pas proposé ici).</p>` : ""),
+      fiche: { id: e.id, h: "muscles" } });
+  },
+  M3(e) {
+    const m = hasard(e.muscles);
+    const fm = new Set(famillesDe(m));
+    const leurres = exosLeurres(e, 3, x => !x.muscles.some(mm => famillesDe(mm).some(f => fm.has(f))));
+    if (!leurres) return null;
+    const ou = EXOS.filter(x => x.muscles.includes(m)).map(x => x.nom);
+    return Q({ cle: `M3:${e.id}:${m}`, type: "M3", cat: "muscles", exo: e.id,
+      texte: `Lequel de ces exercices sollicite le muscle ${guill(m)} ?`,
+      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
+      exp: `<p>${guill(esc(m))} est cité pour : <b>${esc(ou.join(", "))}</b>.</p><p>Muscles des exercices proposés :</p>${listeMusclesOptions([e, ...leurres])}`,
+      fiche: { id: e.id, h: "muscles" } });
+  },
+  P1(e) {
+    const bonne = propre(hasard(e.posture));
+    const siens = new Set(lignesExo(e).map(norm));
+    const pool = melange(EXOS.filter(x => x.pos !== e.pos)
+      .flatMap(x => x.posture.filter(l => !generique(l)).map(l => ({ t: propre(l), src: x.id }))))
+      .filter(o => !siens.has(norm(o.t)));
+    const pris = [], sources = new Set();
+    for (const o of pool) { if (sources.has(o.src)) continue; pris.push(o); sources.add(o.src); if (pris.length === 3) break; }
+    if (pris.length < 3) return null;
+    return Q({ cle: `P1:${e.id}:${norm(bonne)}`, type: "P1", cat: "technique", exo: e.id,
+      texte: `Lequel de ces éléments fait partie de la posture de départ de l’exercice ${guill(e.nom)} ?`,
+      options: [{ t: bonne, ok: true }, ...pris.map(o => ({ t: o.t, ok: false, src: o.src }))],
+      exp: `<p>Posture de départ de ${guill(e.nom)} :</p><ul>${e.posture.map(l => `<li>${esc(propre(l))}</li>`).join("")}</ul>`,
+      sources: true, fiche: { id: e.id, h: "posture" } });
+  },
+  C1(e) {
+    if (!e.consignes.length) return null;
+    const bonne = propre(hasard(e.consignes));
+    const siens = new Set(lignesExo(e).map(norm));
+    const pool = melange(EXOS.filter(x => x.zone !== e.zone)
+      .flatMap(x => x.consignes.filter(l => !generique(l)).map(l => ({ t: propre(l), src: x.id }))))
+      .filter(o => !siens.has(norm(o.t)));
+    const pris = [], sources = new Set();
+    for (const o of pool) { if (sources.has(o.src)) continue; pris.push(o); sources.add(o.src); if (pris.length === 3) break; }
+    if (pris.length < 3) return null;
+    return Q({ cle: `C1:${e.id}:${norm(bonne)}`, type: "C1", cat: "technique", exo: e.id,
+      texte: `Laquelle de ces consignes s’applique à l’exercice ${guill(e.nom)} ?`,
+      options: [{ t: bonne, ok: true }, ...pris.map(o => ({ t: o.t, ok: false, src: o.src }))],
+      exp: `<p>Consignes de ${guill(e.nom)} :</p><ul>${e.consignes.map(l => `<li>${esc(propre(l))}</li>`).join("")}</ul>`,
+      sources: true, fiche: { id: e.id, h: "consignes" } });
+  },
+  I1(e) {
+    const uniques = uniquesDe(e);
+    if (!uniques.length) return null;
+    const l1 = hasard(uniques);
+    const lignes = [l1];
+    const autres = lignesExo(e).filter(l => l !== l1);
+    if (autres.length && Math.random() < 0.6) lignes.push(hasard(autres));
+    lignes.sort((a, b) => (e.posture.includes(b) ? 1 : 0) - (e.posture.includes(a) ? 1 : 0));
+    const vues = new Set(lignes.map(norm));
+    // pièges : jamais un exercice du même type de mouvement (trop proche pour trancher sur 1 ou 2 lignes)
+    const leurres = exosLeurres(e, 3, x => x.groupe !== e.groupe && !lignesExo(x).some(l => vues.has(norm(l))));
+    if (!leurres) return null;
+    return Q({ cle: `I1:${e.id}:${norm(l1)}`, type: "I1", cat: "technique", exo: e.id,
+      texte: "De quel exercice s’agit-il ?",
+      lignes: lignes.map(l => ({ etiquette: e.posture.includes(l) ? "Posture de départ" : "Consigne", t: propre(l) })),
+      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
+      exp: `<p>Ces lignes viennent de la fiche ${guill(e.nom)}.</p>`, fiche: { id: e.id, h: e.posture.includes(l1) ? "posture" : "consignes" } });
+  },
+  R1(e) {
+    const r = e.resp;
+    if (!r) return null;
+    let bonne, fausses, exp;
+    if (r.type === "fin") {
+      bonne = `Expirer à la fin de ${r.effort}`;
+      fausses = prendre([`Expirer pendant ${r.retour}`, `Inspirer à la fin de ${r.effort}`, "Bloquer sa respiration pendant toute la série", `Expirer au tout début de ${r.effort}`], 3);
+      exp = `<p>Fiche : ${guill(esc(r.txt))}.</p><p class="memo-regle">${REGLE_SOUFFLE}</p>`;
+    } else if (r.type === "adeq") {
+      bonne = "Respiration en adéquation avec les mouvements de la cage thoracique";
+      fausses = [`Bloquer sa respiration pendant ${r.effort}`, `Expirer uniquement pendant ${r.retour}`, `Inspirer à la fin de ${r.effort}`];
+      exp = `<p>Fiche : ${guill(esc(r.txt))}. Le cours le dit pour trois exercices : redressement du tronc, traction verticale et élévation latérale.</p>`;
+    } else {
+      bonne = r.bonne; fausses = r.fausses; exp = `<p>${r.exp}</p>`;
+    }
+    return Q({ cle: `R1:${e.id}`, type: "R1", cat: "souffle", exo: e.id,
+      texte: `Quelle respiration le cours indique-t-il pour l’exercice ${guill(e.nom)} ?`,
+      options: [{ t: bonne, ok: true }, ...fausses.map(t => ({ t, ok: false }))],
+      exp, fiche: { id: e.id, h: "respiration" } });
+  },
+  R2(e) {
+    const r = e.rythme;
+    if (!r) return null;
+    let bonne, fausses;
+    if (r.ph) {
+      bonne = phraseRythme(r.ph);
+      const vals = ["1", "2", "12"], combis = [];
+      vals.forEach(a => vals.concat("3").forEach(b => combis.push([a, b])));
+      const inverse = [r.ph[1][1], r.ph[0][1]];
+      const valide = c => c.some((v, i) => disjoint(v, r.ph[i][1]));
+      const cands = [inverse, ...melange(combis.filter(c => c[1] !== "3")), ...melange(combis.filter(c => c[1] === "3"))]
+        .filter(valide).map(c => phraseRythme([[r.ph[0][0], c[0]], [r.ph[1][0], c[1]]]));
+      fausses = [...new Set(cands)].filter(t => t !== bonne).slice(0, 3);
+    } else { bonne = r.bonne; fausses = r.fausses; }
+    if (fausses.length < 3) return null;
+    return Q({ cle: `R2:${e.id}`, type: "R2", cat: "souffle", exo: e.id,
+      texte: `Quel est le rythme de l’exercice ${guill(e.nom)} ?`,
+      options: [{ t: bonne, ok: true }, ...fausses.map(t => ({ t, ok: false }))],
+      exp: `<p>Fiche : ${guill(esc(r.txt))}.</p><p class="memo-regle">${REGLE_RYTHME}</p>`, fiche: { id: e.id, h: "rythme" } });
+  },
+  CH1(e) {
+    const c = e.charge;
+    if (!c) return null;
+    const sexe = Math.random() < 0.5 ? "f" : "g";
+    const bonne = c[sexe];
+    const autreSexe = c[sexe === "f" ? "g" : "f"];
+    const pool = [...new Set(EXOS.filter(x => x.charge).flatMap(x => [x.charge.f, x.charge.g]))].filter(v => norm(v) !== norm(bonne));
+    const ref = premierNombre(bonne);
+    const proches = melange(pool).sort((a, b) => Math.abs(premierNombre(a) - ref) - Math.abs(premierNombre(b) - ref)).slice(0, 6);
+    let fausses = prendre(proches, 3);
+    if (norm(autreSexe) !== norm(bonne) && !fausses.includes(autreSexe) && Math.random() < 0.6) fausses = [autreSexe, ...fausses.slice(0, 2)];
+    return Q({ cle: `CH1:${e.id}:${sexe}`, type: "CH1", cat: "charges", exo: e.id, tri: true,
+      texte: `Charge de départ pour les ${sexe === "f" ? "filles" : "garçons"} à l’exercice ${guill(e.nom)} ?`,
+      options: [{ t: bonne, ok: true }, ...fausses.map(t => ({ t, ok: false }))],
+      exp: `<p>${guill(e.nom)} : filles <b>${esc(c.f)}</b>, garçons <b>${esc(c.g)}</b>.${c.note ? " " + esc(c.note) : ""}</p>`, fiche: { id: e.id, h: "charge" } });
+  },
+  CH2(e) {
+    const c = e.charge;
+    if (!c) return null;
+    const cle = x => norm(x.charge.f) + "|" + norm(x.charge.g);
+    const leurres = exosLeurres(e, 3, x => x.charge && cle(x) !== cle(e));
+    if (!leurres) return null;
+    const memes = EXOS.filter(x => x.id !== e.id && x.charge && cle(x) === cle(e));
+    return Q({ cle: `CH2:${e.id}`, type: "CH2", cat: "charges", exo: e.id,
+      texte: `Charge de départ : filles ${c.f}, garçons ${c.g}. De quel exercice s’agit-il ?`,
+      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
+      exp: `<p>Charges des exercices proposés :</p><ul>${[e, ...leurres].map(x => `<li><b>${esc(x.nom)}</b> : filles ${esc(x.charge.f)}, garçons ${esc(x.charge.g)}</li>`).join("")}</ul>` +
+        (memes.length ? `<p class="src">Mêmes charges pour : ${esc(memes.map(x => x.nom).join(", "))} (pas proposé ici).</p>` : ""),
+      fiche: { id: e.id, h: "charge" } });
+  }
+};
+
+const TYPES = {
+  M1: { cat: "muscles", poids: 1, ok: e => e.muscles.length > 0 && !e.schema },
+  M2: { cat: "muscles", poids: 0.9, ok: () => true },
+  M3: { cat: "muscles", poids: 1, ok: () => true },
+  M4: { cat: "muscles", poids: 0.7, ok: e => e.muscles.length >= 3 && !e.schema },
+  M5: { cat: "muscles", poids: 1, ok: e => e.muscles.length >= 2 && e.muscles.length <= 7 && !e.schema },
+  VF: { cat: "muscles", poids: 0.5, ok: e => !e.schema },
+  P1: { cat: "technique", poids: 0.8, ok: e => e.posture.length > 0 },
+  C1: { cat: "technique", poids: 0.8, ok: e => e.consignes.length > 0 },
+  I1: { cat: "technique", poids: 1, ok: e => uniquesDe(e).length > 0 },
+  R1: { cat: "souffle", poids: 0.9, ok: e => !!e.resp },
+  R2: { cat: "souffle", poids: 0.8, ok: e => !!e.rythme },
+  CH1: { cat: "charges", poids: 1, ok: e => !!e.charge },
+  CH2: { cat: "charges", poids: 0.5, ok: e => !!e.charge }
+};
+
+/* =============================================================
+   Questions rédigées (avec explication)
+   ============================================================= */
+const POMPES_VAR = [
+  ["Pieds surélevés", "Le faisceau claviculaire (haut) du grand pectoral"],
+  ["Buste surélevé", "La partie inférieure du grand pectoral"],
+  ["Mains écartées", "La partie externe du grand pectoral"],
+  ["Mains rapprochées", "La partie sternale des pectoraux"]
+];
+const EXP_POMPES = `<ul>${POMPES_VAR.map(([v, c]) => `<li><b>${v}</b> → ${c.charAt(0).toLowerCase() + c.slice(1)}</li>`).join("")}</ul>`;
+const EXP_SQUATS = "<ul><li><b>Squat nuque</b> : position très facile à obtenir, à aborder en premier avec les débutants</li><li><b>Squat clavicule</b> : quadriceps +++</li><li><b>Squat complet</b> : amplitude complète, fessiers et quadriceps étirés avant la contraction ; en passant la parallèle au sol : fessiers +++</li><li><b>Squat partiel</b> : quadriceps +++</li></ul>";
+const EXP_PRISES = "<p><b>Pronation</b> : paumes vers le bas (dos des mains vers le haut). <b>Supination</b> : paumes vers le haut. <b>Prise neutre</b> : paumes face à face, pouces vers le haut.</p><p>Dans le cours : pronation pour la traction nuque, le tirage bras tendus, le pull over, l’extension des poignets et le triceps machine ; prise neutre pour la tondeuse, l’élévation latérale et la traction assise.</p>";
+
+const QR = [
+  // Développé couché
+  { exo: "dc", cat: "technique", h: "posture", q: "Développé couché : quelle largeur de prise de barre ?", bonne: "Assez large : environ 1,5 × la largeur des épaules", fausses: ["Serrée : mains collées au milieu de la barre", "Exactement la largeur du bassin", "Très large : 3 × la largeur des épaules"], exp: "Posture de départ : « prise de barre assez large (1,5 × la largeur des épaules) »." },
+  { exo: "dc", cat: "technique", h: "consignes", q: "Développé couché : à quel niveau amène-t-on la barre ?", bonne: "Au niveau du sternum", fausses: ["Au niveau du cou", "Au niveau du nombril", "Au niveau du front"], exp: "« Fléchir les bras en écartant les coudes et amener la charge au niveau du sternum », puis étendre les bras à la verticale." },
+  { exo: "dc", cat: "technique", h: "posture", q: "Développé couché : pourquoi croiser les jambes, hanches et genoux fléchis à 90° ?", bonne: "Pour éviter l’hyperlordose (bas du dos trop cambré)", fausses: ["Pour pouvoir pousser avec les jambes", "Pour étirer les ischio-jambiers", "Pour faire travailler les abdominaux en même temps"], exp: "La fiche : « Jambes croisées, hanches et genoux fléchis à 90° (éviter l’hyperlordose) »." },
+  { exo: "dc", cat: "technique", h: "posture", q: "Développé couché : où se trouvent les yeux au départ ?", bonne: "Sous la barre", fausses: ["Au niveau de la poitrine, barre au-dessus du ventre", "Au-dessus de la tête, barre derrière soi", "Au niveau du nombril"], exp: "« Couché sur le banc, les yeux sous la barre »." },
+  { exo: "dc", cat: "technique", h: "posture", q: "Développé couché : que faire avec les poignets ?", bonne: "Les garder bien droits, sans les casser", fausses: ["Les casser vers l’arrière pour mieux tenir la barre", "Les fléchir vers l’avant à chaque répétition", "Les tourner vers l’extérieur en fin de mouvement"], exp: "« Ne pas casser les poignets, garder les poignets bien droits »." },
+  // Traction assise
+  { exo: "ta", cat: "technique", h: "consignes", q: "Traction assise : où amène-t-on la charge ?", bonne: "Au nombril, coudes au corps", fausses: ["À la poitrine, coudes écartés à l’horizontale", "Derrière la nuque", "Au-dessus de la tête, bras tendus"], exp: "« Amener la charge au nombril, coudes au corps » et « conserver les épaules immobiles durant toute l’exécution »." },
+  { exo: "ta", cat: "technique", h: "posture", q: "Traction assise : quelle position du dos ?", bonne: "Se grandir et maintenir le dos en extension", fausses: ["Dos arrondi pour aller chercher la poignée plus loin", "Se pencher loin en arrière à chaque traction", "Dos rond et épaules relâchées"], exp: "Posture : « Assis, jambes légèrement fléchies ; se grandir et maintenir le dos en extension »." },
+  { exo: "ta", cat: "technique", h: "consignes", q: "Traction assise : que font les épaules pendant l’exercice ?", bonne: "Elles restent immobiles du début à la fin", fausses: ["Elles se haussent à chaque traction", "Elles partent vers l’avant à chaque retour", "Elles tournent pour aider le bras"], exp: "« Conserver les épaules immobiles durant toute l’exécution »." },
+  // Stepping
+  { exo: "step", cat: "technique", h: "posture", q: "Stepping une jambe : comment placer le pied sur le banc ?", bonne: "Tout le pied sur le banc", fausses: ["Seulement la pointe du pied", "Seulement le talon", "Le pied à moitié dans le vide"], exp: "« Placer tout le pied sur le banc », abdominaux et fessiers contractés, puis extension complète de la jambe." },
+  // Fentes
+  { exos: ["fm", "fa"], exo: "fm", cat: "technique", h: "consignes", q: "Fentes : où doit se trouver le genou avant pendant la flexion ?", bonne: "Au-dessus du talon", fausses: ["Loin devant la pointe du pied", "Rentré vers l’intérieur", "Tendu, sans flexion"], exp: "« Garder le genou au-dessus du talon lors de la flexion »." },
+  { exos: ["fm", "fa"], exo: "fm", cat: "technique", h: "consignes", q: "Fentes : jusqu’où descend-on ?", bonne: "Jusqu’à ce que la cuisse avant soit à l’horizontale", fausses: ["Jusqu’à poser brutalement le genou arrière au sol", "De 10 cm seulement", "Jusqu’à s’asseoir sur le talon arrière"], exp: "« Descendre à l’horizontale avec la cuisse avant », en fléchissant la jambe arrière en freinant." },
+  { exos: ["fm", "fa"], exo: "fm", cat: "technique", h: "consignes", q: "Fentes : pourquoi contracter les abdominaux et les fessiers ?", bonne: "Pour se gainer et éviter l’hyperlordose", fausses: ["Pour aller plus vite", "Pour étirer les mollets", "Pour pouvoir bloquer la respiration"], exp: "« Contracter les abdominaux et fessiers (gainage : éviter l’hyperlordose) »." },
+  // Leg curl
+  { exo: "lc", cat: "technique", h: "consignes", q: "Ischios machine (leg curl) : que faire au retour ?", bonne: "Ne pas étendre complètement les jambes : garder quelques degrés de flexion", fausses: ["Étendre complètement et verrouiller les genoux", "Lâcher la charge pour la laisser redescendre seule", "Soulever les hanches pour finir le mouvement"], exp: "« Ne pas étendre complètement les jambes au retour, garder quelques degrés de flexion »." },
+  { exo: "lc", cat: "technique", h: "consignes", q: "Leg curl : jusqu’où fléchit-on les jambes ?", bonne: "Jusqu’à toucher les fesses avec les talons", fausses: ["Jusqu’à 45° seulement", "Jusqu’à 90° seulement", "Le moins possible, pour protéger les genoux"], exp: "« Flexion des 2 jambes jusqu’à toucher les fesses avec les talons »." },
+  { exo: "lc", cat: "technique", h: "posture", q: "Leg curl : comment éviter l’hyperlordose ?", bonne: "Relâcher la tête et contracter les abdominaux", fausses: ["Relever la tête et cambrer le dos", "Soulever le bassin du banc", "Bloquer la respiration"], exp: "Posture : couché sur le ventre, mains aux poignées, chevilles sous les boudins ; « relâcher la tête et contracter les abdominaux afin d’éviter l’hyperlordose »." },
+  // Traction nuque / tirage / pull over / tondeuse
+  { exo: "tn", cat: "technique", h: "posture", q: "Traction nuque : quelle prise de barre ?", bonne: "Mains écartées, en pronation", fausses: ["Mains serrées, en supination", "Prise neutre, mains face à face", "Une main en pronation, l’autre en supination"], exp: "« Prise de barre mains écartées, en pronation »." },
+  { exo: "tn", cat: "technique", h: "consignes", q: "Traction nuque : jusqu’où descend la barre ?", bonne: "Jusqu’à toucher légèrement la nuque", fausses: ["Jusqu’au nombril", "Jusqu’aux cuisses, bras tendus", "Jusqu’au menton, devant le visage"], exp: "« Tirer la charge vers le bas ; toucher légèrement la nuque »." },
+  { exo: "tn", cat: "technique", h: "posture", q: "Traction nuque : position du tronc au départ ?", bonne: "Colonne droite, tronc légèrement incliné vers l’avant", fausses: ["Tronc penché loin en arrière", "Dos rond, tête rentrée", "Tronc couché à l’horizontale"], exp: "« Contracter abdominaux et fessiers, colonne droite et tronc légèrement incliné vers l’avant »." },
+  { exo: "tbt", cat: "technique", h: "consignes", q: "Tirage bras tendus à la poulie haute : que font les bras ?", bonne: "Ils restent tendus : on ramène la barre jusqu’aux cuisses", fausses: ["Ils se plient pour amener la barre à la poitrine", "Ils se plient pour amener la barre derrière la nuque", "Ils s’écartent sur les côtés"], exp: "« Inspirer et ramener la barre jusqu’aux cuisses en conservant les bras tendus »." },
+  { exo: "tbt", cat: "muscles", h: "muscles", q: "Tirage bras tendus : quelle portion du triceps est citée ?", bonne: "Le chef long", fausses: ["Le chef latéral", "Le chef médial", "Aucune : le triceps ne travaille pas ici"], exp: "La fiche cite « Triceps (chef long) ». C’est le seul chef du triceps qui croise l’épaule : il aide à ramener le bras vers le bas. On le retrouve aussi au pull over." },
+  { exo: "po", cat: "technique", h: "consignes", q: "Pull over : comment descend-on la barre derrière la tête ?", bonne: "En fléchissant légèrement les coudes", fausses: ["Bras verrouillés, sans aucune flexion", "En pliant les coudes au maximum", "En décollant le dos du banc"], exp: "« Descendre la barre derrière la tête en fléchissant légèrement les coudes », après avoir inspiré en gonflant la poitrine au maximum." },
+  { exo: "ton", cat: "technique", h: "posture", q: "La tondeuse : où place-t-on le genou ?", bonne: "Sur le banc, du côté du bras de soutien, sous la hanche", fausses: ["Sur le banc, du côté du bras qui travaille", "Au sol, les deux genoux fléchis", "Sur le banc, loin devant la main"], exp: "Posture : dos à l’horizontale ; bras qui ne travaille pas posé sur le banc en soutien ; genou du même côté que ce bras, sur le banc, sous la hanche." },
+  { exo: "ton", cat: "technique", h: "consignes", q: "La tondeuse : que ne faut-il PAS faire ?", bonne: "Tourner les épaules", fausses: ["Garder le coude le long du corps", "Contrôler la descente", "Garder le dos à l’horizontale"], exp: "« Tirer la charge vers le haut coude le long du corps ; ne pas tourner les épaules ; contrôler la descente »." },
+  // Redressement du tronc
+  { exo: "rt", cat: "technique", h: "consignes", q: "Redressement du tronc : jusqu’où remonte-t-on ?", bonne: "Jusqu’à l’horizontale, sans la dépasser", fausses: ["Le plus haut possible, en cambrant au maximum", "Bien au-dessus de l’horizontale, tête vers le plafond", "À mi-chemin, jamais jusqu’à l’horizontale"], exp: "« Ne pas dépasser l’horizontale lors du redressement »." },
+  { exo: "rt", cat: "technique", h: "consignes", q: "Redressement du tronc : que faire à la descente ?", bonne: "Maintenir le dos en extension, sans se laisser aller", fausses: ["Relâcher complètement et se laisser tomber", "Arrondir le dos au maximum", "Lâcher les boudins"], exp: "« Maintenir le dos en extension (ne pas se laisser aller à la descente) »." },
+  { exo: "rt", cat: "technique", h: "posture", q: "Redressement du tronc : où sont les hanches ?", bonne: "Au-delà du banc", fausses: ["Bien calées sur le banc, ventre posé", "Au sol", "Sous les boudins"], exp: "Posture : « hanches au-delà du banc ; chevilles sous les boudins ; mains en croix sur la poitrine ou derrière les oreilles, coudes écartés »." },
+  // Dips
+  { exo: "dips", cat: "technique", h: "notes", q: "Dips : quelle précaution le cours indique-t-il ?", bonne: "Être prudent avec l’articulation de l’épaule", fausses: ["Être prudent avec les genoux", "Ne jamais fléchir les bras", "Garder les pieds au sol"], exp: "« NB : prudence articulation épaule »." },
+  { exo: "dips", cat: "technique", h: "consignes", q: "Dips : jusqu’où descendre ?", bonne: "Jusqu’à amener la poitrine au niveau des barres", fausses: ["Jusqu’à poser les pieds au sol", "Quelques centimètres seulement, bras presque tendus", "Jusqu’à ce que le menton touche les barres"], exp: "« Inspirer et fléchir complètement les AB (avant-bras) pour amener la poitrine au niveau des barres », puis effectuer la répulsion." },
+  // Presse
+  { exo: "pa", cat: "technique", h: "posture", tri: true, q: "Presse assise : angle cuisse-jambe au départ ?", bonne: "80 à 90°", fausses: ["30 à 45°", "120 à 130°", "160 à 180°"], exp: "Posture : « angle cuisse-jambe de 80 à 90° ; pieds à plat, verticaux et complètement en appui sur les surfaces ; mains aux poignées »." },
+  { exo: "pa", cat: "technique", h: "consignes", q: "Presse assise : jusqu’où étend-on les jambes ?", bonne: "Sans aller jusqu’à l’extension complète du genou", fausses: ["Jusqu’à verrouiller complètement les genoux", "À mi-chemin seulement", "Jusqu’à décoller les fesses du siège"], exp: "« Ne pas aller jusqu’à l’extension complète du genou » et « ne pas déposer la charge avant la fin de la série »." },
+  { exo: "pa", cat: "technique", h: "posture", q: "Presse assise : comment placer les pieds ?", bonne: "À plat, verticaux et complètement en appui", fausses: ["Seulement la pointe des pieds sur le plateau", "Talons dans le vide", "Pieds croisés"], exp: "« Pieds à plat, verticaux et complètement en appui sur les surfaces »." },
+  { exos: ["pa", "qm", "addm", "abdm"], exo: "pa", cat: "technique", h: "consignes", q: "Presse, quadriceps machine, adducteurs et abducteurs à la machine : quelle consigne ont-ils en commun ?", bonne: "Ne pas déposer la charge au cours de la série", fausses: ["Verrouiller les genoux à chaque répétition", "Bloquer la respiration pendant la série", "Lâcher les poignées à la fin de chaque répétition"], exp: "Ces quatre fiches demandent de ne pas déposer la charge avant la fin de la série." },
+  // Machine à pectoraux
+  { exo: "mp", cat: "technique", h: "posture", q: "Machine à pectoraux : où sont les coudes au départ ?", bonne: "Au niveau des épaules", fausses: ["Au niveau des hanches", "Au-dessus de la tête", "Collés au corps"], exp: "Posture : « coudes au niveau des épaules ; tête et dos contre le dossier ; pieds à plat sur le socle »." },
+  { exo: "mp", cat: "technique", h: "consignes", q: "Machine à pectoraux : comment ferme-t-on les bras ?", bonne: "En poussant avec les coudes", fausses: ["En tirant avec les mains", "En décollant le dos du dossier", "En penchant la tête en avant"], exp: "« Fermer les bras en poussant les coudes ; freiner l’ouverture des bras ; garder le dos et la tête contre le dossier »." },
+  // Quadriceps / triceps machine
+  { exo: "qm", cat: "muscles", h: "muscles", q: "Quadriceps machine : quels muscles le cours cite-t-il ?", bonne: "Vaste médial, vaste latéral, vaste intermédiaire", fausses: ["Biceps fémoral, semi-tendineux, semi-membraneux", "Pectiné, gracile, grand adducteur", "Moyen fessier, petit fessier, tenseur du fascia lata"], exp: "La fiche cite les trois vastes sous le titre « Quadriceps ». Le quadriceps a 4 chefs : droit antérieur + vaste médial, latéral et intermédiaire." },
+  { exo: "qm", cat: "technique", h: "consignes", q: "Quadriceps machine : comment étendre les jambes ?", bonne: "Les deux jambes ensemble, sans blocage", fausses: ["En verrouillant les genoux en fin de mouvement", "En donnant un coup pour lancer la charge", "Une jambe après l’autre"], exp: "« Étendre les deux jambes sans blocage ; freiner la flexion des jambes (descente) ; ne pas déposer la charge au cours de la série »." },
+  { exo: "trm", cat: "technique", h: "posture", q: "Triceps machine : position des bras au départ ?", bonne: "Coudes au corps, avant-bras à l’horizontale", fausses: ["Coudes écartés, bras au-dessus de la tête", "Bras tendus vers le bas", "Coudes en avant, à hauteur des épaules"], exp: "Posture : pieds décalés, jambes légèrement fléchies, abdos et fessiers contractés, « coudes au corps, avant-bras à l’horizontale »." },
+  { exo: "trm", cat: "technique", h: "consignes", q: "Triceps machine : que faut-il garder alignés ?", bonne: "Les mains et les avant-bras", fausses: ["Les coudes et les genoux", "Les épaules et les hanches", "Les mains et le menton"], exp: "« Étendre et fléchir les deux avant-bras ; garder les coudes au corps ; mains et avant-bras alignés »." },
+  // Adducteurs / abducteurs
+  { exo: "addm", cat: "technique", h: "posture", q: "Machines à adducteurs et à abducteurs : position des pieds ?", bonne: "En flexion dorsale", fausses: ["En extension, pointes tendues", "En rotation interne", "Posés au sol"], exp: "« Assis, dos collé au dossier ; pieds en flexion dorsale » (pointe du pied relevée vers le tibia). Même posture pour les deux machines.", exos: ["addm", "abdm"] },
+  { exo: "addm", cat: "technique", h: "consignes", q: "Machine à adducteurs : quel mouvement ?", bonne: "Fermer les 2 jambes", fausses: ["Ouvrir les 2 jambes", "Tendre les 2 jambes", "Fléchir les 2 genoux"], exp: "Adducteurs = rapprocher (fermer les jambes). Abducteurs = écarter (ouvrir les jambes)." },
+  { exo: "abdm", cat: "technique", h: "consignes", q: "Machine à abducteurs : quel mouvement ?", bonne: "Ouvrir les 2 jambes, puis freiner la fermeture", fausses: ["Fermer les 2 jambes, puis freiner l’ouverture", "Tendre les jambes", "Monter les genoux vers la poitrine"], exp: "« Ouvrir les 2 jambes ; freiner la fermeture ; ne pas déposer la charge au cours de la série »." },
+  { exo: "addp", cat: "technique", h: "consignes", q: "Adducteurs à la poulie basse : quel mouvement ?", bonne: "Ramener la jambe en croisant par-devant celle qui est en appui", fausses: ["Écarter la jambe sur le côté", "Lancer la jambe vers l’arrière", "Fléchir le genou vers la poitrine"], exp: "Posture : debout sur une jambe, l’autre reliée à la sangle, la main opposée en appui sur le cadre. Consigne : « ramener la jambe en croisant par-devant celle qui est en appui »." },
+  { exo: "addp", cat: "muscles", h: "muscles", q: "Quel muscle est cité pour les adducteurs à la poulie basse mais pas pour la machine à adducteurs ?", bonne: "Le gracile", fausses: ["Le pectiné", "Le long adducteur", "Le grand adducteur"], exp: "Machine : pectiné, court, long et grand adducteur. Poulie basse : les mêmes + le gracile.", exos: ["addp", "addm"] },
+  { exo: "abdm", cat: "muscles", h: "muscles", q: "Abducteurs à la machine : quels muscles ?", bonne: "Moyen fessier et tenseur du fascia lata", fausses: ["Pectiné et long adducteur", "Grand fessier et ischio-jambiers", "Quadriceps et gastrocnémiens"], exp: "Abducteurs à la machine : moyen fessier et tenseur du fascia lata. Abduction debout et au sol : moyen fessier et petit fessier." },
+  { exo: "abhs", cat: "technique", h: "consignes", tri: true, q: "Abduction de la hanche au sol : limite d’amplitude ?", bonne: "Ne pas dépasser 70°", fausses: ["Ne pas dépasser 20°", "Ne pas dépasser 45°", "Aller jusqu’à 120°"], exp: "« Effectuer une élévation latérale de la jambe ; le genou devra être tendu ; l’abduction ne doit pas dépasser 70° »." },
+  { exo: "abhs", cat: "technique", h: "consignes", q: "Abduction de la hanche au sol : comment est le genou ?", bonne: "Tendu", fausses: ["Fléchi à 90°", "Ramené vers la poitrine", "Posé au sol"], exp: "« Le genou devra être tendu »." },
+  { exo: "abhs", cat: "vocab", h: "notes", q: "Abduction au sol : pourquoi le cours montre-t-il trois façons de lever la jambe ?", bonne: "Chaque façon sollicite une zone différente", fausses: ["Pour aller plus vite", "Pour reposer le genou", "Ce sont trois exercices pour les adducteurs"], exp: "Jambe levée verticalement, légèrement en arrière ou légèrement en avant : la zone sollicitée change (schéma « zones sollicitées »). Muscles : moyen et petit fessier." },
+  { exo: "abhd", cat: "technique", h: "consignes", q: "Abduction de la hanche debout à la machine : où est placé le boudin ?", bonne: "Sur la face externe de la jambe qui travaille", fausses: ["Sur la face interne de la jambe", "Derrière la cheville d’appui", "Sous le pied d’appui"], exp: "Posture : debout sur la machine, une jambe en appui, « le boudin placé sur la face externe de l’autre jambe » ; élever latéralement la jambe le plus haut possible." },
+  // Relevé du bassin, élévation genoux
+  { exo: "rb", cat: "technique", h: "consignes", q: "Relevé du bassin au sol : comment redescendre ?", bonne: "Redescendre le bassin sans poser les fesses", fausses: ["Se laisser retomber et poser les fesses à chaque fois", "Redescendre en tendant les jambes", "Redescendre en levant les bras"], exp: "« Maintenir la position ; redescendre le bassin sans poser les fesses »." },
+  { exo: "rb", cat: "technique", h: "consignes", q: "Relevé du bassin au sol : comment monte-t-on ?", bonne: "Inspirer et décoller les fesses en poussant à fond sur les pieds", fausses: ["Tirer avec les bras", "Lancer les jambes vers le haut", "Pousser sur la tête et la nuque"], exp: "« Inspirer et décoller les fesses du sol en poussant à fond sur les pieds ». Posture : allongé sur le dos, bras le long du corps, genoux fléchis." },
+  { exo: "eg", cat: "technique", h: "posture", q: "Élévation genoux : quelle position du bassin ?", bonne: "En rétroversion, à conserver pendant tout l’exercice", fausses: ["En antéversion (bas du dos cambré)", "Libre, sans consigne", "En rétroversion au départ puis en antéversion en haut"], exp: "Posture : dos collé au dossier, bassin en rétroversion ; consigne : « conserver la rétroversion du bassin ». Rétroversion = bassin basculé vers l’arrière, cambrure effacée." },
+  { exo: "eg", cat: "technique", h: "consignes", q: "Élévation genoux : que ne faut-il PAS faire en descendant ?", bonne: "Toucher le mur avec les talons", fausses: ["Garder les genoux fléchis", "Garder le dos collé au dossier", "Garder les pointes de pieds entre les montants"], exp: "« Ne pas toucher le mur avec les talons en descendant (pointes de pieds entre les montants verticaux) »." },
+  // Pompes
+  { exo: "pompes", cat: "technique", h: "consignes", q: "Pompes : quelle consigne pour le dos ?", bonne: "Ne pas creuser le dos", fausses: ["Creuser le dos pour descendre plus bas", "Arrondir le dos au maximum", "Lever les fesses le plus haut possible"], exp: "Consignes : inspirer et fléchir les bras pour amener la cage thoracique près du sol, « ne pas creuser le dos », pousser jusqu’à l’extension complète des bras." },
+  { exo: "pompes", cat: "technique", h: "consignes", q: "Pompes : jusqu’où pousse-t-on ?", bonne: "Jusqu’à l’extension complète des bras", fausses: ["Jusqu’à mi-chemin", "Jusqu’à décoller les mains du sol", "Jusqu’à 90° aux coudes"], exp: "« Pousser jusqu’à l’extension complète des bras » et expirer en fin de mouvement." },
+  // Poignets, traction verticale, développé incliné, élévation latérale
+  { exo: "ep", cat: "technique", h: "notes", q: "Extension des poignets à la barre : intérêt cité dans le cours ?", bonne: "Renforcer l’articulation du poignet", fausses: ["Développer les pectoraux", "Assouplir les épaules", "Renforcer les mollets"], exp: "« NB : excellent pour renforcer l’articulation du poignet »." },
+  { exo: "ep", cat: "technique", h: "posture", q: "Extension des poignets : position de départ ?", bonne: "Avant-bras sur les cuisses ou le banc, barre en pronation, poignets en flexion passive", fausses: ["Debout, bras tendus, barre en supination", "Couché sur le dos, barre au-dessus de la poitrine", "Assis, poignets déjà en extension, prise neutre"], exp: "Posture : « assis, les AB (avant-bras) reposant sur les cuisses ou le banc ; barre tenue en pronation ; poignets en flexion passive »." },
+  { exo: "tv", cat: "technique", h: "consignes", q: "Traction verticale : jusqu’où monte la barre ?", bonne: "Sous le menton, coudes vers l’extérieur", fausses: ["Au niveau du nombril, coudes au corps", "Au-dessus de la tête, bras tendus", "Au niveau du sternum, coudes collés au corps"], exp: "« Fléchir les bras, coudes vers l’extérieur, et amener la barre sous le menton ; freiner l’extension des bras »." },
+  { exo: "tv", cat: "technique", h: "posture", q: "Traction verticale : position des mains sur la barre ?", bonne: "Rapprochées", fausses: ["Très écartées (2 × la largeur des épaules)", "Aux deux extrémités de la barre", "Une main au-dessus de l’autre"], exp: "Posture : jambes légèrement fléchies, abdos et fessiers contractés, « mains rapprochées »." },
+  { exo: "di", cat: "technique", h: "consignes", q: "Développé incliné : que font les haltères pendant le mouvement ?", bonne: "Ils pivotent d’un quart de tour", fausses: ["Ils restent parallèles sans tourner", "Ils font un tour complet", "Ils se touchent en bas du mouvement"], exp: "« Les haltères pivotent d’un quart de tour pendant la flexion puis l’extension des bras »." },
+  { exo: "di", cat: "technique", h: "consignes", q: "Développé incliné : dans quel plan garder haltères et coudes ?", bonne: "Dans le plan des épaules (plan frontal)", fausses: ["Dans le plan des hanches", "Devant le visage", "Derrière la tête"], exp: "« Garder les haltères et les coudes dans le plan des épaules (plan frontale) »." },
+  { exo: "el", cat: "technique", h: "posture", tri: true, q: "Élévation latérale : flexion des bras au départ ?", bonne: "Légèrement fléchis (environ 15°)", fausses: ["Tendus et verrouillés (0°)", "Fléchis à 45°", "Fléchis à 90°"], exp: "Posture : assis sur un banc, pieds à plat, « bras légèrement fléchis » (le schéma indique 15°), prise neutre." },
+  { exo: "el", cat: "technique", h: "consignes", q: "Élévation latérale : que font les épaules ?", bonne: "Elles restent immobiles", fausses: ["Elles se haussent vers les oreilles", "Elles tournent vers l’avant", "Elles descendent à chaque élévation"], exp: "« Élever latéralement les 2 bras ; garder les épaules immobiles »." },
+  // Squat
+  { exo: "sq", cat: "technique", h: "posture", q: "Squat : où place-t-on la barre ?", bonne: "Sur les trapèzes", fausses: ["Sur les vertèbres du cou", "Dans les mains, bras tendus devant soi", "Au niveau des lombaires"], exp: "« Se glisser sous la barre et la placer sur les trapèzes », mains un peu plus écartées que les épaules, coudes en arrière." },
+  { exo: "sq", cat: "technique", h: "posture", tri: true, q: "Squat : de combien surélever les talons avec une planche ?", bonne: "2 à 3 cm", fausses: ["8 à 10 cm", "15 cm", "Jamais : talons toujours à plat"], exp: "« Reculer et se placer talons surélevés de 2 à 3 cm par une planche (sécurité pour le dos) »." },
+  { exo: "sq", cat: "technique", h: "consignes", q: "Squat : où est le poids du corps ?", bonne: "Sur les talons", fausses: ["Sur la pointe des pieds", "Sur le bord externe des pieds", "Sur les orteils, talons décollés"], exp: "« Poids du corps sur les talons »." },
+  { exo: "sq", cat: "technique", h: "consignes", q: "Squat : comment finit-on l’extension des jambes ?", bonne: "Sans verrouiller les genoux (éviter l’hyperextension)", fausses: ["En verrouillant fort les genoux", "En sautant", "En montant sur la pointe des pieds"], exp: "« Étendre les jambes sans les verrouiller (éviter l’hyperextension) »." },
+  { exo: "sq", cat: "technique", h: "consignes", q: "Squat : position du bassin pendant la flexion ?", bonne: "Légère antéversion", fausses: ["Rétroversion, dos arrondi", "Forte antéversion, dos très cambré", "Aucune consigne sur le bassin"], exp: "« Flexion des jambes : légère antéversion du bassin ; inclinaison du tronc vers l’avant ; poids du corps sur les talons »." },
+  { exo: "sq", cat: "technique", h: "consignes", q: "Squat : que ne faut-il PAS faire en bas du mouvement ?", bonne: "S’asseoir sur le banc", fausses: ["Garder le poids sur les talons", "Incliner le tronc vers l’avant", "Garder une légère antéversion du bassin"], exp: "« Ne pas s’asseoir sur le banc »." },
+  { exo: "sq", cat: "vocab", h: "notes", q: "Quel squat aborder en premier avec des débutants ?", bonne: "Le squat nuque", fausses: ["Le squat clavicule", "Le squat complet", "Le squat partiel"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "vocab", h: "notes", q: "Quel squat sollicite le plus les fessiers (fessiers +++) ?", bonne: "Le squat complet", fausses: ["Le squat nuque", "Le squat clavicule", "Le squat partiel"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "vocab", h: "notes", q: "Le squat clavicule sollicite surtout…", bonne: "Les quadriceps (+++)", fausses: ["Les fessiers (+++)", "Les ischio-jambiers (+++)", "Les mollets (+++)"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "vocab", h: "notes", q: "Le squat partiel sollicite surtout…", bonne: "Les quadriceps (+++)", fausses: ["Les fessiers (+++)", "Les adducteurs (+++)", "Les abdominaux (+++)"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "vocab", h: "notes", q: "Pourquoi le squat complet sollicite-t-il davantage les fessiers ?", bonne: "Amplitude complète : fessiers et quadriceps sont étirés avant la contraction, en passant la parallèle au sol", fausses: ["Parce que la barre est posée sur les clavicules", "Parce qu’on ne descend que de quelques centimètres", "Parce que les talons sont décollés du sol"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "vocab", h: "notes", q: "Quel est l’intérêt du squat nuque ?", bonne: "Position très facile à obtenir", fausses: ["Quadriceps +++", "Fessiers +++ grâce à l’amplitude complète", "Il ne travaille que les mollets"], exp: EXP_SQUATS },
+  { exo: "sqe", cat: "technique", h: "posture", q: "Squat jambes écartées : comment placer les pieds ?", bonne: "Jambes largement écartées, pointes de pieds tournées vers l’extérieur", fausses: ["Pieds serrés, pointes vers l’intérieur", "Pieds écartés largeur du bassin, pointes droites", "Un pied devant l’autre"], exp: "Posture : « idem que le squat ; les jambes sont largement écartées ; pointes de pieds tournées vers l’extérieur »." },
+  // Bras
+  { exo: "tub", cat: "technique", h: "consignes", q: "Triceps un bras : où garder le bras ?", bonne: "Collé à l’oreille", fausses: ["Le long du corps", "Tendu devant soi à l’horizontale", "Derrière le dos"], exp: "« Fléchir et étendre le bras ; garder le bras collé à l’oreille ». La main libre est en appui sur le banc, derrière le dos." },
+  { exo: "bm", cat: "technique", h: "consignes", q: "Biceps machine : que ne faut-il PAS faire ?", bonne: "Tirer les épaules vers l’arrière", fausses: ["Rester assis", "Contrôler le retour", "Fléchir les deux bras ensemble"], exp: "« Fléchir les deux bras en restant assis ; ne pas tirer les épaules vers l’arrière ; contrôler le retour »." },
+  // Extension des pieds
+  { exo: "xp", cat: "technique", h: "posture", q: "Extension des pieds : comment se placer sur la marche ?", bonne: "Moitié avant des pieds sur la marche, jambes tendues", fausses: ["Talons sur la marche, pointes dans le vide", "Pieds entiers sur la marche, genoux fléchis", "Pieds au sol, genoux fléchis à 90°"], exp: "« Moitié avant des pieds sur une marche ; jambes tendues afin de solliciter principalement le triceps sural »." },
+  { exo: "xp", cat: "technique", h: "consignes", q: "Extension des pieds : jusqu’où descend-on ?", bonne: "En deçà de l’horizontale (talons plus bas que la marche)", fausses: ["Jusqu’à l’horizontale seulement", "On ne descend pas : on reste sur la pointe des pieds", "Jusqu’à fléchir les genoux"], exp: "« Monter sur pointes des pieds (extension chevilles) ; descendre en fléchissant la cheville (en deçà de l’horizontale) »." },
+  { exo: "xp", cat: "muscles", h: "posture", q: "Extension des pieds : pourquoi garder les jambes tendues ?", bonne: "Pour solliciter principalement le triceps sural", fausses: ["Pour solliciter les quadriceps", "Pour soulager le dos", "Pour travailler les ischio-jambiers"], exp: "Triceps sural = gastrocnémiens (jumeaux) + soléaire : le muscle du mollet." },
+  // Arrière des épaules
+  { exo: "aep", cat: "technique", h: "posture", q: "Arrière des épaules aux poulies côte à côte : comment saisir les poignées ?", bonne: "Poignée droite à la main gauche, poignée gauche à la main droite", fausses: ["Poignée droite à la main droite, poignée gauche à la main gauche", "Les deux poignées dans la même main", "Les poignées derrière la tête"], exp: "Posture : debout face aux poulies, bras tendus en avant, câbles croisés : poignée droite à la main gauche et inversement." },
+  { exo: "aep", exos: ["aep", "aem"], cat: "technique", h: "notes", q: "Arrière des épaules : quel intérêt le cours cite-t-il ?", bonne: "Rééquilibre postural", fausses: ["Assouplir les hanches", "Renforcer les mollets", "Travailler le cardio"], exp: "« Rééquilibre postural ». Muscles : deltoïde postérieur, infra-épineux, petit rond, puis trapèze et rhomboïdes en fin de mouvement." },
+  { exo: "aem", cat: "technique", h: "consignes", q: "Arrière des épaules à la machine : que faire en fin de mouvement ?", bonne: "Resserrer les omoplates", fausses: ["Hausser les épaules", "Lâcher les poignées", "Arrondir le dos"], exp: "« Écarter les bras ; resserrer les omoplates en fin de mouvement » (c’est là que travaillent trapèze et rhomboïdes)." },
+  // Abdos et gainage
+  { exo: "aa", cat: "technique", h: "posture", tri: true, q: "Abdos alternatifs : angle de la jambe tendue ?", bonne: "30 à 45°", fausses: ["0° (posée au sol)", "60 à 70°", "90° (verticale)"], exp: "Posture : « une jambe tendue à 30-45 ; l’autre fléchie, talon à hauteur du genou de la jambe tendue ; les mains soutiennent la tête »." },
+  { exo: "aa", cat: "technique", h: "consignes", q: "Abdos alternatifs : quel mouvement ?", bonne: "Tourner uniquement le tronc, coude vers le genou opposé, sans se redresser", fausses: ["Se redresser complètement à chaque fois", "Amener le coude vers le genou du même côté", "Tirer sur la nuque avec les mains"], exp: "« Rotations du tronc : aller vers le genou opposé avec le coude tout en fléchissant la jambe ; uniquement tourner le tronc, ne pas se redresser ; ne pas tirer sur la nuque »." },
+  { exo: "aa", cat: "technique", h: "posture", q: "Abdos alternatifs : pourquoi les mains soutiennent-elles la tête ?", bonne: "Pour éviter l’hyperflexion de la nuque", fausses: ["Pour tirer sur la tête et monter plus haut", "Pour travailler les bras", "Pour bloquer la respiration"], exp: "« Les mains soutiennent la tête (éviter l’hyper flexion de la nuque) » et « ne pas tirer sur la nuque »." },
+  { exo: "rbs", cat: "technique", h: "consignes", q: "Relevé du buste au sol : comment relève-t-on le buste ?", bonne: "En arrondissant le dos, sans reposer le buste entre les répétitions", fausses: ["Dos bien droit et plat", "En tirant sur la nuque", "En se reposant au sol à chaque répétition"], exp: "« Relever le buste en arrondissant le dos ; revenir à la position initiale ; sans reposer le buste »." },
+  { exo: "cr", cat: "technique", h: "posture", q: "Crunch : position des cuisses au départ ?", bonne: "À la verticale, genoux fléchis", fausses: ["Tendues au sol", "Pieds au sol, genoux fléchis", "Jambes tendues à la verticale"], exp: "Posture : allongé sur le dos, mains derrière la tête, « cuisses à la verticale, genoux fléchis ». (Pieds au sol, c’est le relevé du buste.)" },
+  { exo: "cr", cat: "technique", h: "consignes", q: "Crunch : quel mouvement ?", bonne: "Décoller les épaules en rapprochant les genoux de la tête (enroulement du rachis)", fausses: ["Monter jusqu’à la position assise, dos droit", "Lever les jambes tendues", "Tourner le tronc d’un côté puis de l’autre"], exp: "« Décoller les épaules du sol en rapprochant les genoux de la tête par un enroulement du rachis »." },
+  { exo: "cr", exos: ["cr", "rbs"], cat: "muscles", h: "muscles", q: "Crunch et relevé du buste : quand les obliques travaillent-ils ?", bonne: "Si on fait un mouvement latéral", fausses: ["Jamais", "Uniquement pendant l’inspiration", "Seulement si les jambes sont tendues"], exp: "Les deux fiches notent « Obliques (si mvt latéral) »." },
+  { exo: "gv", cat: "technique", h: "posture", q: "Gainage ventral : position des coudes ?", bonne: "Perpendiculaires au sol (angle de 90°)", fausses: ["Bras tendus, mains au sol", "Coudes très en avant de la tête", "Coudes écartés à 45°"], exp: "« Allongez-vous sur le sol en prenant appui sur vos coudes et la pointe des pieds. Les coudes doivent être perpendiculaires au sol (angle de 90°). »" },
+  { exo: "gv", cat: "technique", h: "consignes", q: "Gainage ventral : position du dos ?", bonne: "Plat et parallèle au sol", fausses: ["Fesses relevées vers le plafond", "Dos creusé", "Dos arrondi"], exp: "« Placez votre dos plat et parallèle au sol »." },
+  { exo: "gl", cat: "technique", h: "consignes", q: "Gainage latéral : qu’est-ce qui reste en contact avec le sol ?", bonne: "Seulement l’avant-bras et les chevilles", fausses: ["L’avant-bras, les hanches et les chevilles", "Les deux mains et les pieds", "Le coude et les genoux"], exp: "« Décollez vos hanches du sol. Seuls l’avant-bras et les chevilles restent en contact avec le sol. » Le coude forme un angle de 90°." },
+  // Charges
+  { cat: "charges", q: "Quel exercice a la charge de départ la plus lourde ?", bonne: "Presse assise", fausses: ["Squat", "Adducteurs à la machine", "Traction nuque"], exp: "Presse assise : filles 48 à 56 kg, garçons 64 à 72 kg. Squat : filles 20 kg, garçons 30 à 40 kg. Adducteurs machine : 25 à 35 / 30 à 40 kg. Traction nuque : 15 à 25 / 25 à 35 kg.", exo: "pa", h: "charge" },
+  { exo: "el", cat: "charges", h: "charge", q: "Quel exercice a la charge de départ la plus légère ?", bonne: "Élévation latérale", fausses: ["Développé incliné", "Triceps un bras", "Stepping une jambe"], exp: "Élévation latérale : filles 1 à 2 kg, garçons 3 à 5 kg. Développé incliné : 2 à 4 / 4 à 8 kg. Triceps un bras : 2 à 3 / 4 à 6 kg. Stepping : 2 à 4 / 4 à 10 kg." },
+  // Règles générales
+  { cat: "souffle", q: "Règle générale du cours : quand expire-t-on ?", bonne: "À la fin de la phase d’effort (quand on pousse, tire ou soulève)", fausses: ["Au début du freinage (retour)", "Jamais : on bloque la respiration", "Uniquement entre deux séries"], exp: REGLE_SOUFFLE },
+  { cat: "souffle", q: "Règle générale : la phase de freinage (retour) se fait le plus souvent en…", bonne: "2 temps", fausses: ["1 temps", "4 temps", "Le plus vite possible"], exp: REGLE_RYTHME, ordre: ["1 temps", "2 temps", "4 temps", "Le plus vite possible"] },
+  { cat: "vocab", q: "Dans les rythmes du cours, « 1 temps » correspond à environ…", bonne: "1 seconde", fausses: ["5 secondes", "10 secondes", "Une série complète"], exp: "Fiche du développé couché : « Descendre la charge en 2 temps (2 secondes) ; la remonter en 1 ou 2 temps (1 ou 2 secondes) »." },
+  // Vocabulaire
+  { cat: "vocab", q: "Que veut dire « hyperlordose » ?", bonne: "Une cambrure excessive du bas du dos", fausses: ["Un dos trop arrondi au niveau des épaules", "Une inclinaison de la colonne sur le côté", "Un blocage de la respiration pendant l’effort"], exp: "Hyperlordose = creux lombaire trop marqué. Le cours cherche à l’éviter au développé couché (jambes croisées, hanches et genoux à 90°), aux fentes (gainage) et au leg curl (contracter les abdominaux)." },
+  { cat: "vocab", q: "Une prise en pronation, c’est…", bonne: "Paumes tournées vers le bas (dos des mains vers le haut)", fausses: ["Paumes tournées vers le haut", "Paumes face à face, pouces vers le haut", "Une main vers le haut, l’autre vers le bas"], exp: EXP_PRISES },
+  { cat: "vocab", q: "Une prise neutre, c’est…", bonne: "Paumes face à face, pouces vers le haut", fausses: ["Paumes vers le bas", "Paumes vers le haut", "Mains croisées l’une sur l’autre"], exp: EXP_PRISES },
+  { cat: "vocab", q: "Le bassin en rétroversion, c’est…", bonne: "Bassin basculé vers l’arrière : la cambrure lombaire s’efface", fausses: ["Bassin basculé vers l’avant : le bas du dos se creuse", "Bassin tourné sur le côté", "Bassin décollé du support"], exp: "Rétroversion : demandée à l’élévation des genoux. Antéversion (bascule vers l’avant) : légère au squat." },
+  { cat: "vocab", q: "Les pieds en flexion dorsale, c’est…", bonne: "Pointe des pieds relevée vers le tibia", fausses: ["Pointe des pieds tendue vers le bas", "Pieds tournés vers l’intérieur", "Pieds posés à plat au sol"], exp: "Demandée aux machines à adducteurs et à abducteurs." },
+  { cat: "vocab", q: "Le triceps sural regroupe…", bonne: "Les gastrocnémiens (jumeaux) et le soléaire", fausses: ["Les trois chefs du triceps du bras", "Le biceps fémoral et le semi-tendineux", "Le droit antérieur et les vastes"], exp: "C’est le muscle du mollet, travaillé à l’extension des pieds (jambes tendues). Les gastrocnémiens sont aussi cités au stepping." },
+  { cat: "vocab", q: "Le quadriceps est formé de…", bonne: "Droit antérieur, vaste médial, vaste latéral, vaste intermédiaire", fausses: ["Biceps fémoral, semi-tendineux, semi-membraneux, gracile", "Grand, moyen et petit fessier, tenseur du fascia lata", "Pectiné, court, long et grand adducteur"], exp: "Quatre chefs. La fiche « quadriceps machine » cite les trois vastes." },
+  { cat: "vocab", q: "Dans les fiches, que signifie « AB » (ex. « les AB reposant sur les cuisses ») ?", bonne: "Avant-bras", fausses: ["Abdominaux", "Abducteurs", "Articulation du bassin"], exp: "Extension des poignets : « les AB reposant sur les cuisses ou banc ». Dips : « fléchir complètement les AB pour amener la poitrine au niveau des barres »." },
+  { cat: "vocab", q: "Adduction et abduction : quelle est la bonne définition ?", bonne: "Adduction = rapprocher le membre du corps ; abduction = l’écarter", fausses: ["Adduction = écarter le membre ; abduction = le rapprocher", "Les deux veulent dire écarter", "Ce sont deux mots pour la flexion de la hanche"], exp: "Machine à adducteurs : fermer les jambes. Machine à abducteurs : ouvrir les jambes. Abduction au sol : élévation latérale de la jambe." }
+];
+
+// Questions rédigées construites à partir de listes (variantes de pompes, exceptions)
+POMPES_VAR.forEach(([variante, cible]) => {
+  QR.push({ exo: "pompes", cat: "vocab", h: "notes", q: `Pompes, variante « ${variante.toLowerCase()} » : quelle partie est surtout ciblée ?`, bonne: cible, fausses: POMPES_VAR.filter(v => v[1] !== cible).map(v => v[1]), exp: EXP_POMPES });
+  QR.push({ exo: "pompes", cat: "vocab", h: "notes", q: `Pompes : quelle variante pour cibler ${cible.charAt(0).toLowerCase() + cible.slice(1)} ?`, bonne: variante, fausses: POMPES_VAR.filter(v => v[0] !== variante).map(v => v[0]), exp: EXP_POMPES });
+});
+QR.push({ cat: "souffle", gen: () => {
+  const bonne = hasard(EXOS.filter(e => e.resp && e.resp.type === "adeq"));
+  const fausses = prendre(EXOS.filter(e => e.resp && e.resp.type === "fin"), 3);
+  return Q({ cle: "G:adeq:" + bonne.id, type: "H", cat: "souffle", exo: null,
+    texte: "Pour quel exercice la respiration est-elle « en adéquation avec les mouvements de la cage thoracique » ?",
+    options: [{ t: bonne.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
+    exp: "<p>Trois fiches donnent cette respiration : <b>redressement du tronc, traction verticale, élévation latérale</b>. Pour les autres, on expire à la fin de l’effort.</p>", fiche: { id: bonne.id, h: "respiration" } });
+} });
+QR.push({ cat: "souffle", gen: () => {
+  const bonne = hasard([EXO.fm, EXO.fa]);
+  const fausses = prendre(EXOS.filter(e => e.resp && e.resp.type === "fin"), 3);
+  return Q({ cle: "G:freinage", type: "H", cat: "souffle", exo: null,
+    texte: "Dans quel exercice expire-t-on à la descente des hanches, c’est-à-dire au freinage ?",
+    options: [{ t: bonne.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
+    exp: "<p>Les fentes (marchées et alternées) : « expiration à la descente des hanches (= freinage) ». Pour les autres exercices proposés, on expire à la fin de l’effort.</p>", fiche: { id: bonne.id, h: "respiration" } });
+} });
+QR.push({ cat: "souffle", gen: () => {
+  const fausses = prendre(EXOS.filter(e => e.rythme && e.rythme.ph && e.id !== "rt"), 3);
+  return Q({ cle: "G:2et2", type: "H", cat: "souffle", exo: null,
+    texte: "Pour quel exercice monte-t-on en 2 temps ET descend-on en 2 temps ?",
+    options: [{ t: EXO.rt.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
+    exp: `<p>Redressement du tronc : « monter en 2 temps, descendre en 2 temps ».</p><ul>${fausses.map(x => `<li><b>${esc(x.nom)}</b> : ${esc(x.rythme.txt)}</li>`).join("")}</ul>`, fiche: { id: "rt", h: "rythme" } });
+} });
+
+function genererH(h, i) {
+  if (h.gen) return h.gen();
+  const q = Q({ cle: "H" + i, type: "H", cat: h.cat, exo: h.exo || null, texte: h.q, tri: !!h.tri, fixe: !!h.ordre,
+    options: [{ t: h.bonne, ok: true }, ...h.fausses.map(t => ({ t, ok: false }))],
+    exp: h.exp.startsWith("<") ? h.exp : `<p>${h.exp}</p>`,
+    fiche: h.exo ? { id: h.exo, h: h.h } : null });
+  if (q && h.ordre) q.options.sort((a, b) => h.ordre.indexOf(a.t) - h.ordre.indexOf(b.t));
+  return q;
+}
+
+/* =============================================================
+   Tirage d’une série
+   ============================================================= */
+function construireCandidats(f) {
+  const c = [];
+  for (const e of EXOS) {
+    if (f.exo ? e.id !== f.exo : !f.zones.has(e.zone)) continue;
+    for (const [type, info] of Object.entries(TYPES)) {
+      if (!f.cats.has(info.cat) || !info.ok(e)) continue;
+      c.push({ k: type + ":" + e.id, type, exo: e.id, cat: info.cat, poids: info.poids * (e.poids || 1) });
+    }
+  }
+  QR.forEach((h, i) => {
+    if (!f.cats.has(h.cat)) return;
+    const lies = h.exos || (h.exo ? [h.exo] : []);
+    if (f.exo) { if (!lies.includes(f.exo)) return; }
+    else if (lies.length && !lies.some(id => f.zones.has(EXO[id].zone))) return;
+    c.push({ k: "H" + i, type: "H", idx: i, exo: h.exo || null, cat: h.cat, poids: 1.5 });
+  });
+  return c;
+}
+
+function tirerPondere(pool) {
+  let total = pool.reduce((s, c) => s + c.poids, 0), r = Math.random() * total;
+  for (const c of pool) { r -= c.poids; if (r <= 0) return c; }
+  return pool[pool.length - 1];
+}
+
+const genererCandidat = c => c.type === "H" ? genererH(QR[c.idx], c.idx) : GEN[c.type](EXO[c.exo]);
+
+function tirerQuestion(s) {
+  const nbExos = new Set(s.candidats.map(c => c.exo).filter(Boolean)).size || 1;
+  const longueur = s.total === Infinity ? 40 : s.total;
+  const maxParExo = s.filtre.exo ? Infinity : Math.max(2, Math.ceil(longueur / nbExos) + 1);
+  for (let essai = 0; essai < 300; essai++) {
+    const pool = s.candidats.filter(c => !s.utilises.has(c.k) &&
+      (s.filtre.exo || !c.exo || (c.exo !== s.dernierExo && (s.parExo[c.exo] || 0) < maxParExo)));
+    if (!pool.length) {
+      if (!s.utilises.size) return null;
+      s.utilises.clear(); s.parExo = {};
+      const derniere = s.q && s.q.cle; s.cles.clear(); if (derniere) s.cles.add(derniere);
+      continue;
+    }
+    const c = tirerPondere(pool);
+    s.utilises.add(c.k);
+    const q = genererCandidat(c);
+    if (!q || s.cles.has(q.cle)) continue;
+    s.cles.add(q.cle);
+    if (c.exo) s.parExo[c.exo] = (s.parExo[c.exo] || 0) + 1;
+    s.dernierExo = c.exo;
+    return q;
+  }
+  return null;
+}
+
+// Même question, propositions remélangées (pour « refaire mes erreurs »)
+function rebattre(q) {
+  const copie = { ...q, options: q.options.map(o => ({ ...o })) };
+  if (!q.tri && !q.fixe) copie.options = melange(copie.options);
+  return copie;
+}
+
+/* =============================================================
+   Affichage
+   ============================================================= */
+const $ = id => document.getElementById(id);
+const S = { nb: 20, cats: new Set(Object.keys(CATS)), zones: new Set(Object.keys(ZONES)), serie: null, derniersOpts: {} };
+const VUES = ["accueil", "quiz", "fin", "fiches"];
+
+function afficherVue(v) {
+  VUES.forEach(n => { $("vue-" + n).hidden = n !== v; });
+  document.querySelectorAll(".onglets button").forEach(b => b.classList.toggle("actif", b.dataset.onglet === (v === "fiches" ? "fiches" : "accueil")));
+  window.scrollTo({ top: 0 });
+}
+
+function ficheHTML(e, h) {
+  const sec = (cle, titre, contenu) => contenu ? `<div class="f-sec${h === cle ? " surligne" : ""}"><h4>${titre}</h4>${contenu}</div>` : "";
+  const liste = a => a && a.length ? `<ul>${a.map(l => `<li>${esc(propre(l))}</li>`).join("")}</ul>` : "";
+  return `<div class="fiche-corps">` +
+    sec("muscles", "Muscles sollicités", `<div class="muscles">${e.muscles.map(m => `<span>${esc(m)}</span>`).join("")}</div>`) +
+    sec("posture", "Posture de départ", liste(e.posture)) +
+    sec("consignes", "Consignes", liste(e.consignes)) +
+    sec("respiration", "Respiration", e.resp ? `<p>${esc(e.resp.txt)}</p>` : "") +
+    sec("rythme", "Rythme", e.rythme ? `<p>${esc(e.rythme.txt)}</p>` : "") +
+    sec("charge", "Charge de départ", e.charge ? `<p>Filles : <b>${esc(e.charge.f)}</b> · Garçons : <b>${esc(e.charge.g)}</b></p>` : "") +
+    sec("notes", "À noter", liste(e.notes)) +
+    `<p class="f-page">Cours, page ${e.page}</p></div>`;
+}
+
+function demarrer(opts = {}) {
+  S.derniersOpts = opts.liste ? S.derniersOpts : opts;
+  const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null };
+  const total = opts.liste ? opts.liste.length : (opts.exo ? 10 : (S.nb || Infinity));
+  const s = { filtre, total, liste: opts.liste || null, index: 0, score: 0, reponses: [],
+    candidats: opts.liste ? [] : construireCandidats(filtre), utilises: new Set(), cles: new Set(), parExo: {}, dernierExo: null,
+    q: null, repondu: false, selection: new Set(), enCours: true };
+  if (!s.liste && !s.candidats.length) {
+    $("avert-choix").textContent = "Aucune question pour ce choix (ex. pas de charges en tronc & abdos) : ajoute un thème ou une partie du corps.";
+    $("avert-choix").hidden = false;
+    return;
+  }
+  S.serie = s;
+  afficherVue("quiz");
+  prochaine();
+}
+
+function prochaine() {
+  const s = S.serie;
+  if (s.total !== Infinity && s.index >= s.total) return terminer();
+  const q = s.liste ? rebattre(s.liste[s.index]) : tirerQuestion(s);
+  if (!q) return terminer();
+  s.q = q; s.repondu = false; s.selection = new Set();
+  rendreQuestion();
+}
+
+function rendreQuestion() {
+  const s = S.serie, q = s.q;
+  const num = s.index + 1;
+  $("compteur").textContent = s.total === Infinity ? `Question ${num}` : `Question ${num} / ${s.total}`;
+  $("score-live").textContent = `${s.score} ✓`;
+  $("prog").style.width = s.total === Infinity ? "100%" : `${(s.index / s.total) * 100}%`;
+  $("q-cat").textContent = CATS[q.cat];
+  const exo = q.exo ? EXO[q.exo] : null;
+  // le nom de l’exercice n’est pas affiché quand c’est lui la réponse
+  const cache = ["M2", "M3", "I1", "CH2"].includes(q.type);
+  $("q-exo").textContent = exo && !cache ? exo.nom : "";
+  $("q-exo").hidden = !exo || cache;
+  $("q-texte").textContent = q.texte;
+  const ul = $("q-lignes");
+  if (q.lignes) {
+    ul.innerHTML = q.lignes.map(l => `<li><small>${esc(l.etiquette)}</small>${esc(l.t)}</li>`).join("");
+    ul.hidden = false;
+  } else { ul.hidden = true; ul.innerHTML = ""; }
+  $("q-multi").hidden = !q.multi;
+  const box = $("q-options");
+  box.innerHTML = "";
+  q.options.forEach((op, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.dataset.i = i;
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<span class="lettre">${q.type === "VF" ? op.t.charAt(0) : String.fromCharCode(65 + i)}</span><span>${esc(op.t)}</span><span class="signe"></span>`;
+    b.addEventListener("click", () => choisir(i));
+    box.appendChild(b);
+  });
+  $("btn-valider").hidden = !q.multi;
+  $("btn-valider").disabled = true;
+  $("q-retour").hidden = true;
+  $("q-retour").innerHTML = "";
+  $("btn-suivant").hidden = true;
+  $("btn-terminer").hidden = true;
+  if (window.scrollY > 120) $("vue-quiz").scrollIntoView({ block: "start" });
+}
+
+function choisir(i) {
+  const s = S.serie;
+  if (!s || s.repondu) return;
+  if (i < 0 || i >= s.q.options.length) return;
+  if (s.q.multi) {
+    if (s.selection.has(i)) s.selection.delete(i); else s.selection.add(i);
+    document.querySelectorAll("#q-options .opt").forEach(b => b.setAttribute("aria-pressed", s.selection.has(+b.dataset.i) ? "true" : "false"));
+    $("btn-valider").disabled = s.selection.size === 0;
+    return;
+  }
+  valider(new Set([i]));
+}
+
+function valider(choisis) {
+  const s = S.serie, q = s.q;
+  const ok = q.options.every((op, i) => op.ok === choisis.has(i));
+  s.repondu = true;
+  if (ok) s.score++;
+  s.reponses.push({ q, ok, choix: [...choisis] });
+  s.index++;
+
+  document.querySelectorAll("#q-options .opt").forEach(b => {
+    const i = +b.dataset.i, op = q.options[i], pris = choisis.has(i);
+    b.disabled = true;
+    b.setAttribute("aria-pressed", "false");
+    const signe = b.querySelector(".signe");
+    if (op.ok && pris) { b.classList.add("juste"); signe.textContent = "✓"; }
+    else if (op.ok) { b.classList.add("juste"); if (q.multi) { b.classList.add("manque"); signe.textContent = "oublié"; } else signe.textContent = "✓ bonne réponse"; }
+    else if (pris) { b.classList.add("faux"); signe.textContent = "✗"; }
+    else b.classList.add("terne");
+  });
+
+  const bonnes = q.options.filter(o => o.ok).map(o => o.t);
+  let html = `<div class="verdict ${ok ? "ok" : "ko"}">${ok ? "✓ Bonne réponse" : "✗ Raté"}</div>`;
+  if (!ok) html += `<p class="bonne-rep">${bonnes.length > 1 ? "Les bonnes réponses" : "La bonne réponse"} : <b>${esc(bonnes.join(" · "))}</b></p>`;
+  html += `<div class="exp">${q.exp}${sourcesHTML(q, choisis)}</div>`;
+  if (q.fiche && EXO[q.fiche.id]) html += `<details class="fiche-mini"><summary>Voir la fiche « ${esc(EXO[q.fiche.id].nom)} »</summary>${ficheHTML(EXO[q.fiche.id], q.fiche.h)}</details>`;
+  $("q-retour").innerHTML = html;
+  $("q-retour").hidden = false;
+  $("btn-valider").hidden = true;
+  const fini = s.total !== Infinity && s.index >= s.total;
+  $("btn-suivant").textContent = fini ? "Voir le bilan" : "Question suivante →";
+  $("btn-suivant").hidden = false;
+  $("btn-terminer").hidden = s.total !== Infinity;
+  $("score-live").textContent = `${s.score} ✓`;
+  if (s.total !== Infinity) $("prog").style.width = `${(s.index / s.total) * 100}%`;
+  requestAnimationFrame(() => {
+    const r = $("q-retour").getBoundingClientRect();
+    if (r.top > window.innerHeight - 140) window.scrollBy({ top: r.top - window.innerHeight * 0.45, behavior: "smooth" });
+  });
+}
+
+// D’où viennent les mauvaises propositions (postures et consignes)
+function sourcesHTML(q, choisis) {
+  if (!q.sources) return "";
+  const items = q.options.filter(o => !o.ok && o.src && EXO[o.src]);
+  if (!items.length) return "";
+  return `<p class="src" style="margin-top:8px">Les autres propositions viennent de :</p><ul class="src">${items.map(o => `<li>${esc(o.t)} → <b>${esc(EXO[o.src].nom)}</b></li>`).join("")}</ul>`;
+}
+
+function terminer() {
+  const s = S.serie;
+  s.enCours = false;
+  const n = s.reponses.length;
+  if (!n) { afficherVue("accueil"); return; }
+  const pct = Math.round((s.score / n) * 100);
+  afficherVue("fin");
+  const c = 2 * Math.PI * 52;
+  const val = $("anneau-val");
+  val.style.strokeDasharray = c;
+  val.style.strokeDashoffset = c;
+  requestAnimationFrame(() => requestAnimationFrame(() => { val.style.strokeDashoffset = c * (1 - s.score / n); }));
+  $("anneau-txt").textContent = pct + "%";
+  $("fin-titre").textContent = pct >= 90 ? "Excellent, c’est maîtrisé !" : pct >= 70 ? "Bien joué !" : pct >= 50 ? "Ça vient !" : "Courage, on s’accroche";
+  $("fin-texte").textContent = `${s.score} bonne${s.score > 1 ? "s" : ""} réponse${s.score > 1 ? "s" : ""} sur ${n}. ` +
+    (pct >= 90 ? "Lance une autre série pour vérifier que ça tient." : pct >= 70 ? "Refais tes erreurs, puis une nouvelle série." : "Relis les erreurs ci-dessous, puis refais-les.");
+  const parCat = {};
+  s.reponses.forEach(r => { const k = r.q.cat; parCat[k] = parCat[k] || { ok: 0, n: 0 }; parCat[k].n++; if (r.ok) parCat[k].ok++; });
+  $("fin-themes").innerHTML = Object.keys(CATS).filter(k => parCat[k]).map(k =>
+    `<div class="pt-ligne"><span>${CATS[k]}</span><b>${parCat[k].ok} / ${parCat[k].n}</b><div class="pt-barre"><div style="width:${(parCat[k].ok / parCat[k].n) * 100}%"></div></div></div>`).join("");
+  const erreurs = s.reponses.filter(r => !r.ok);
+  $("btn-erreurs").hidden = !erreurs.length;
+  $("btn-erreurs").textContent = `Refaire mes erreurs (${erreurs.length})`;
+  $("carte-erreurs").hidden = !erreurs.length;
+  $("fin-erreurs").innerHTML = erreurs.map(r => {
+    const donne = r.choix.map(i => r.q.options[i].t);
+    const bonnes = r.q.options.filter(o => o.ok).map(o => o.t);
+    return `<div class="erreur"><p class="e-q">${esc(r.q.texte)}</p>` +
+      (r.q.lignes ? `<ul class="lignes" style="margin:0 0 8px">${r.q.lignes.map(l => `<li><small>${esc(l.etiquette)}</small>${esc(l.t)}</li>`).join("")}</ul>` : "") +
+      `<p class="e-rep">Ta réponse : <b class="ko">${esc(donne.join(" · ") || "aucune")}</b></p>` +
+      `<p class="e-rep">Bonne réponse : <b class="ok">${esc(bonnes.join(" · "))}</b></p>` +
+      `<div class="exp">${r.q.exp}</div></div>`;
+  }).join("");
+  S.erreurs = erreurs.map(r => r.q);
+}
+
+/* Fiches */
+function rendreFiches() {
+  const txt = norm($("fiche-cherche").value);
+  const zone = S.ficheZone || "tout";
+  const box = $("liste-fiches");
+  let html = "";
+  for (const [z, titre] of Object.entries(ZONES)) {
+    if (zone !== "tout" && zone !== z) continue;
+    const exos = EXOS.filter(e => e.zone === z && (!txt || norm(e.nom + " " + e.muscles.join(" ")).includes(txt)));
+    if (!exos.length) continue;
+    html += `<h3 class="groupe-titre">${titre}</h3>` + exos.map(e =>
+      `<details class="fiche"><summary><span class="f-nom">${esc(e.nom)}</span><span class="f-resume">${esc(e.muscles.join(" · "))}</span></summary>${ficheHTML(e)}<div style="padding:0 12px 14px"><button type="button" class="btn-second" data-entrainer="${e.id}">S’entraîner sur cet exercice (10 questions)</button></div></details>`).join("");
+  }
+  box.innerHTML = html || `<p class="petit">Aucun exercice ne correspond à « ${esc($("fiche-cherche").value)} ».</p>`;
+}
+
+function rendreMemo() {
+  $("memo-contenu").innerHTML =
+    `<h4>Respiration</h4><ul><li>En général : on <b>expire à la fin de la phase d’effort</b> (on pousse, on tire, on soulève).</li><li>Fentes marchées et alternées : expiration <b>à la descente des hanches</b> (= freinage).</li><li>Redressement du tronc, traction verticale, élévation latérale : respiration <b>en adéquation avec les mouvements de la cage thoracique</b>.</li><li>Abdos alternatifs : expirer à chaque changement. Gainage : méthode du <b>vacuum</b>.</li><li>Pull over : inspirer en gonflant la poitrine au maximum.</li></ul>` +
+    `<h4>Rythme</h4><ul><li>En général : effort en <b>1 temps</b>, freinage (retour) en <b>2 temps</b> ; 1 temps ≈ 1 seconde.</li><li>Développé couché : descendre en 2 temps, remonter en 1 ou 2. Développé incliné, squat, triceps un bras : flexion en 2 temps, extension en 1 ou 2.</li><li>Redressement du tronc : monter en 2 temps, descendre en 2 temps. Élévation genoux : grouper en 1 temps, descendre en 1 ou 2. Extension des pieds : 1 temps, puis 1 ou 2.</li><li>Stepping : assez lent. Fentes marchées : lent, en dissociant chaque phase. Abdos alternatifs : un changement par seconde.</li></ul>` +
+    `<h4>Les squats</h4>${EXP_SQUATS}` +
+    `<h4>Variantes de pompes</h4>${EXP_POMPES}` +
+    `<h4>Vocabulaire</h4><ul><li><b>Hyperlordose</b> : cambrure excessive du bas du dos.</li><li><b>Rétroversion</b> du bassin : bascule vers l’arrière (cambrure effacée) ; <b>antéversion</b> : bascule vers l’avant.</li><li><b>Pronation</b> : paumes vers le bas ; <b>supination</b> : paumes vers le haut ; <b>prise neutre</b> : paumes face à face.</li><li><b>Flexion dorsale</b> du pied : pointe relevée vers le tibia.</li><li><b>Adduction</b> : rapprocher ; <b>abduction</b> : écarter.</li><li><b>Triceps sural</b> : gastrocnémiens + soléaire (mollet).</li><li><b>AB</b> dans les fiches : avant-bras.</li></ul>`;
+}
+
+/* =============================================================
+   Mise en route
+   ============================================================= */
+function initPuces(boxId, dico, ensemble) {
+  const box = $(boxId);
+  box.innerHTML = Object.entries(dico).map(([k, v]) => `<button type="button" class="puce" data-k="${k}" aria-pressed="${ensemble.has(k)}">${v}</button>`).join("");
+  box.addEventListener("click", ev => {
+    const b = ev.target.closest(".puce");
+    if (!b) return;
+    const k = b.dataset.k;
+    if (ensemble.has(k)) ensemble.delete(k); else ensemble.add(k);
+    b.setAttribute("aria-pressed", ensemble.has(k));
+    majChoix();
+  });
+}
+function majChoix() {
+  const vide = !S.cats.size || !S.zones.size;
+  $("btn-go").disabled = vide;
+  $("avert-choix").textContent = "Choisis au moins un thème et une partie du corps.";
+  $("avert-choix").hidden = !vide;
+}
+
+function compterVariantes() {
+  // estimation honnête : on génère beaucoup de questions et on compte les clés différentes
+  const f = { cats: new Set(Object.keys(CATS)), zones: new Set(Object.keys(ZONES)), exo: null };
+  const cles = new Set();
+  const cands = construireCandidats(f).filter(c => c.type !== "H");
+  for (let r = 0; r < 25; r++) cands.forEach(c => { const q = genererCandidat(c); if (q) cles.add(q.cle); });
+  return cles.size;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("nb-exos").textContent = EXOS.length;
+  $("nb-redigees").textContent = QR.length;
+  $("nb-variantes").textContent = compterVariantes();
+  initPuces("choix-cats", CATS, S.cats);
+  initPuces("choix-zones", ZONES, S.zones);
+  $("choix-nb").addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    S.nb = +b.dataset.nb;
+    document.querySelectorAll("#choix-nb button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  });
+  $("btn-go").addEventListener("click", () => demarrer({}));
+  $("btn-valider").addEventListener("click", () => { if (S.serie && S.serie.selection.size) valider(new Set(S.serie.selection)); });
+  $("btn-suivant").addEventListener("click", prochaine);
+  $("btn-terminer").addEventListener("click", terminer);
+  $("btn-quitter").addEventListener("click", () => {
+    const s = S.serie;
+    if (s && s.reponses.length && !confirm("Arrêter la série ? Tu verras le bilan des questions déjà faites.")) return;
+    if (s && s.reponses.length) terminer(); else afficherVue("accueil");
+  });
+  $("btn-erreurs").addEventListener("click", () => { if (S.erreurs && S.erreurs.length) demarrer({ liste: melange(S.erreurs) }); });
+  $("btn-rejouer").addEventListener("click", () => demarrer(S.derniersOpts || {}));
+  $("btn-reglages").addEventListener("click", () => afficherVue("accueil"));
+  document.querySelectorAll(".onglets button").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.onglet === "fiches") { rendreFiches(); afficherVue("fiches"); }
+    else afficherVue(S.serie && S.serie.enCours ? "quiz" : "accueil");
+  }));
+  rendreMemo();
+  S.ficheZone = "tout";
+  const zf = $("fiche-zones");
+  zf.innerHTML = [["tout", "Tout"], ...Object.entries(ZONES)].map(([k, v]) => `<button type="button" class="puce" data-z="${k}" aria-pressed="${k === "tout"}">${v}</button>`).join("");
+  zf.addEventListener("click", ev => {
+    const b = ev.target.closest(".puce");
+    if (!b) return;
+    S.ficheZone = b.dataset.z;
+    zf.querySelectorAll(".puce").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    rendreFiches();
+  });
+  $("fiche-cherche").addEventListener("input", rendreFiches);
+  $("liste-fiches").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-entrainer]");
+    if (b) demarrer({ exo: b.dataset.entrainer });
+  });
+  document.addEventListener("keydown", ev => {
+    if ($("vue-quiz").hidden || !S.serie || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.target.matches("input, textarea")) return;
+    const s = S.serie;
+    if (/^[1-9]$/.test(ev.key) && !s.repondu) { choisir(+ev.key - 1); ev.preventDefault(); }
+    else if (ev.key === "Enter") {
+      if (s.repondu) { prochaine(); ev.preventDefault(); }
+      else if (s.q && s.q.multi && s.selection.size) { valider(new Set(s.selection)); ev.preventDefault(); }
+    }
+  });
+});
+</script>
+</body>
+</html>
