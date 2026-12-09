@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Muscu QCM · Révisions</title>
+<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : muscles sollicités, postures, consignes, respiration, rythme et charges de départ de 40 exercices. Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
 <meta name="description" content="QCM interactifs pour réviser le cours d’initiation à la musculation (1re bac Ergo).">
 <meta name="theme-color" content="#17191c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317191c'/%3E%3Crect x='5' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3Crect x='11' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='22' width='14' height='4' rx='1' fill='%23fff'/%3E%3Crect x='31' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='38' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3C/svg%3E">
@@ -298,7 +299,7 @@ details.fiche .btn-second { margin-top: 12px; }
   <!-- QUIZ -->
   <section id="vue-quiz" hidden>
     <div class="barre-quiz">
-      <button type="button" class="lien" id="btn-quitter">← Quitter</button>
+      <button type="button" class="lien" id="btn-quitter">← Arrêter</button>
       <div class="compteur" id="compteur"></div>
       <div class="score-live" id="score-live">0 ✓</div>
     </div>
@@ -1481,8 +1482,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btn-terminer").addEventListener("click", terminer);
   $("btn-quitter").addEventListener("click", () => {
     const s = S.serie;
-    if (s && s.reponses.length && !confirm("Arrêter la série ? Tu verras le bilan des questions déjà faites.")) return;
-    if (s && s.reponses.length) terminer(); else afficherVue("accueil");
+    // on s’arrête et on montre le bilan des questions déjà faites (pas de confirm : bloqué dans certains cadres)
+    if (s && s.reponses.length) terminer(); else { if (s) s.enCours = false; afficherVue("accueil"); }
   });
   $("btn-erreurs").addEventListener("click", () => { if (S.erreurs && S.erreurs.length) demarrer({ liste: melange(S.erreurs) }); });
   $("btn-rejouer").addEventListener("click", () => demarrer(S.derniersOpts || {}));
