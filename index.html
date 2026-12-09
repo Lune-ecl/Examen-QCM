@@ -363,6 +363,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
       </svg>
       <h2 id="fin-titre"></h2>
       <p id="fin-texte" style="margin:0"></p>
+      <p class="petit" id="fin-epuise" style="margin:10px 0 0" hidden></p>
       <div class="par-theme" id="fin-themes"></div>
       <p class="a-revoir" id="fin-arevoir" hidden></p>
       <div class="fin-fiche" id="fin-fiche" hidden>
@@ -784,9 +785,17 @@ const COMPTE_LIGNES = new Map();
 EXOS.forEach(e => new Set(lignesExo(e).map(norm)).forEach(n => COMPTE_LIGNES.set(n, (COMPTE_LIGNES.get(n) || 0) + 1)));
 const uniquesDe = e => lignesExo(e).filter(l => !generique(l) && COMPTE_LIGNES.get(norm(l)) === 1);
 
+// Série « mes fiches » : PERIMETRE contient les fiches cochées. Toutes les propositions (muscles, lignes de
+// posture ou de consigne, noms d’exercices) viennent alors de ces fiches ; s’il en manque, la question a
+// moins de propositions (au moins deux), ou n’est pas posée.
+let PERIMETRE = null;
+const dansPerimetre = x => !PERIMETRE || PERIMETRE.has(x.id);
+const assez = (liste, n) => liste.length >= (PERIMETRE ? 1 : n);
+const musclesPossibles = () => PERIMETRE ? [...new Set(EXOS.filter(dansPerimetre).flatMap(e => e.muscles))] : TOUS_MUSCLES;
+
 // Muscles pièges : aucune famille commune avec l’exercice, et pas deux pièges de la même famille
 function leurresMuscles(exclure, n, zonePref) {
-  const cands = melange(TOUS_MUSCLES.filter(m => !famillesDe(m).some(f => exclure.has(f))));
+  const cands = melange(musclesPossibles().filter(m => !famillesDe(m).some(f => exclure.has(f))));
   cands.sort((a, b) => (zoneMuscle(b) === zonePref) - (zoneMuscle(a) === zonePref));
   const pris = [], famPrises = new Set();
   for (const m of cands) {
@@ -797,22 +806,26 @@ function leurresMuscles(exclure, n, zonePref) {
   return pris;
 }
 
-// Exercices pièges : surtout de la même partie du corps, parfois une autre.
-// Pendant une série « mes fiches », ils viennent d’abord des fiches déjà étudiées (PIEGES_PREF).
-let PIEGES_PREF = null;
+// Exercices pièges : surtout de la même partie du corps, parfois une autre
 function exosLeurres(e, n, ok) {
-  const cands = melange(EXOS.filter(x => x.id !== e.id && ok(x)));
-  const choisir = (liste, m) => {
-    const meme = liste.filter(x => x.zone === e.zone), autres = liste.filter(x => x.zone !== e.zone);
-    const k = Math.random() < 0.35 ? m - 1 : m;
-    return [...meme.slice(0, k), ...autres, ...meme.slice(k)].slice(0, m);
-  };
-  let res;
-  if (PIEGES_PREF) {
-    const connus = cands.filter(x => PIEGES_PREF.has(x.id));
-    res = connus.length >= n ? choisir(connus, n) : [...connus, ...choisir(cands.filter(x => !PIEGES_PREF.has(x.id)), n - connus.length)];
-  } else res = choisir(cands, n);
-  return res.length === n ? res : null;
+  const cands = melange(EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && ok(x)));
+  const meme = cands.filter(x => x.zone === e.zone), autres = cands.filter(x => x.zone !== e.zone);
+  const k = Math.random() < 0.35 ? n - 1 : n;
+  const res = [...meme.slice(0, k), ...autres, ...meme.slice(k)].slice(0, n);
+  return assez(res, n) ? res : null;
+}
+
+// Lignes pièges (posture ou consigne) prises chez d’autres exercices, une seule par exercice ;
+// les exercices pour lesquels prefere() est vrai passent en premier
+function lignesLeurres(e, n, okExo, champ, prefere = () => true) {
+  const siens = new Set(lignesExo(e).map(norm));
+  const pool = melange(EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && okExo(x))
+    .flatMap(x => x[champ].filter(l => !generique(l)).map(l => ({ t: propre(l), src: x.id }))))
+    .filter(o => !siens.has(norm(o.t)))
+    .sort((a, b) => prefere(EXO[b.src]) - prefere(EXO[a.src]));
+  const pris = [], sources = new Set();
+  for (const o of pool) { if (sources.has(o.src)) continue; pris.push(o); sources.add(o.src); if (pris.length === n) break; }
+  return assez(pris, n) ? pris : null;
 }
 
 // Fabrique une question : mélange les propositions (sauf ordre fixe ou chiffré)
@@ -840,7 +853,7 @@ const GEN = {
   M1(e) {
     const bonne = hasard(e.muscles);
     const leurres = leurresMuscles(famillesExo(e), 3, e.zone);
-    if (leurres.length < 3) return null;
+    if (!assez(leurres, 3)) return null;
     return Q({ cle: `M1:${e.id}:${bonne}`, type: "M1", cat: "muscles", exo: e.id,
       texte: `Lequel de ces muscles est sollicité par l’exercice ${guill(e.nom)} ?`,
       options: [{ t: bonne, ok: true }, ...leurres.map(t => ({ t, ok: false }))],
@@ -857,16 +870,18 @@ const GEN = {
   },
   M5(e) {
     const leurres = leurresMuscles(famillesExo(e), Math.max(2, 6 - e.muscles.length), e.zone);
-    if (leurres.length < 2) return null;
+    if (!assez(leurres, 2)) return null;
     return Q({ cle: `M5:${e.id}`, type: "M5", cat: "muscles", exo: e.id, multi: true,
       texte: `Coche TOUS les muscles sollicités par l’exercice ${guill(e.nom)}.`,
       options: [...e.muscles.map(t => ({ t, ok: true })), ...leurres.map(t => ({ t, ok: false }))],
       exp: `<p>Il fallait cocher les ${e.muscles.length} muscles de la fiche : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
   },
   VF(e) {
+    // pas de muscle piège possible : on ne pose pas la question (sinon la réponse serait toujours « Vrai »)
+    const leurre = leurresMuscles(famillesExo(e), 1, e.zone)[0];
+    if (!leurre) return null;
     const vrai = Math.random() < 0.5;
-    const m = vrai ? hasard(e.muscles) : leurresMuscles(famillesExo(e), 1, e.zone)[0];
-    if (!m) return null;
+    const m = vrai ? hasard(e.muscles) : leurre;
     return Q({ cle: `VF:${e.id}:${m}`, type: "VF", cat: "muscles", exo: e.id, fixe: true,
       texte: `Vrai ou faux : ${guill(m)} fait partie des muscles sollicités par l’exercice ${guill(e.nom)}.`,
       options: [{ t: "Vrai", ok: vrai }, { t: "Faux", ok: !vrai }],
@@ -876,7 +891,7 @@ const GEN = {
     const cible = cleMuscles(e);
     const leurres = exosLeurres(e, 3, x => cleMuscles(x) !== cible);
     if (!leurres) return null;
-    const memes = EXOS.filter(x => x.id !== e.id && cleMuscles(x) === cible);
+    const memes = EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && cleMuscles(x) === cible);
     return Q({ cle: `M2:${e.id}`, type: "M2", cat: "muscles", exo: e.id,
       texte: `Quel exercice sollicite exactement ces muscles : ${e.muscles.join(", ")} ?`,
       options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
@@ -889,22 +904,17 @@ const GEN = {
     const fm = new Set(famillesDe(m));
     const leurres = exosLeurres(e, 3, x => !x.muscles.some(mm => famillesDe(mm).some(f => fm.has(f))));
     if (!leurres) return null;
-    const ou = EXOS.filter(x => x.muscles.includes(m)).map(x => x.nom);
+    const ou = EXOS.filter(x => dansPerimetre(x) && x.muscles.includes(m)).map(x => x.nom);
     return Q({ cle: `M3:${e.id}:${m}`, type: "M3", cat: "muscles", exo: e.id,
       texte: `Lequel de ces exercices sollicite le muscle ${guill(m)} ?`,
       options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
-      exp: `<p>${guill(esc(m))} est cité pour : <b>${esc(ou.join(", "))}</b>.</p><p>Muscles des exercices proposés :</p>${listeMusclesOptions([e, ...leurres])}`,
+      exp: `<p>${guill(esc(m))} est cité pour : <b>${esc(ou.join(", "))}</b>${PERIMETRE ? " (parmi tes fiches)" : ""}.</p><p>Muscles des exercices proposés :</p>${listeMusclesOptions([e, ...leurres])}`,
       fiche: { id: e.id, h: "muscles" } });
   },
   P1(e) {
     const bonne = propre(hasard(e.posture));
-    const siens = new Set(lignesExo(e).map(norm));
-    const pool = melange(EXOS.filter(x => x.pos !== e.pos)
-      .flatMap(x => x.posture.filter(l => !generique(l)).map(l => ({ t: propre(l), src: x.id }))))
-      .filter(o => !siens.has(norm(o.t)));
-    const pris = [], sources = new Set();
-    for (const o of pool) { if (sources.has(o.src)) continue; pris.push(o); sources.add(o.src); if (pris.length === 3) break; }
-    if (pris.length < 3) return null;
+    const pris = lignesLeurres(e, 3, x => x.pos !== e.pos, "posture");
+    if (!pris) return null;
     return Q({ cle: `P1:${e.id}:${norm(bonne)}`, type: "P1", cat: "technique", exo: e.id,
       texte: `Lequel de ces éléments fait partie de la posture de départ de l’exercice ${guill(e.nom)} ?`,
       options: [{ t: bonne, ok: true }, ...pris.map(o => ({ t: o.t, ok: false, src: o.src }))],
@@ -914,13 +924,9 @@ const GEN = {
   C1(e) {
     if (!e.consignes.length) return null;
     const bonne = propre(hasard(e.consignes));
-    const siens = new Set(lignesExo(e).map(norm));
-    const pool = melange(EXOS.filter(x => x.zone !== e.zone)
-      .flatMap(x => x.consignes.filter(l => !generique(l)).map(l => ({ t: propre(l), src: x.id }))))
-      .filter(o => !siens.has(norm(o.t)));
-    const pris = [], sources = new Set();
-    for (const o of pool) { if (sources.has(o.src)) continue; pris.push(o); sources.add(o.src); if (pris.length === 3) break; }
-    if (pris.length < 3) return null;
+    // consignes pièges : autre partie du corps ; avec « mes fiches », aussi un autre type de mouvement de la même partie
+    const pris = lignesLeurres(e, 3, x => x.zone !== e.zone || (PERIMETRE && x.groupe !== e.groupe), "consignes", x => x.zone !== e.zone);
+    if (!pris) return null;
     return Q({ cle: `C1:${e.id}:${norm(bonne)}`, type: "C1", cat: "technique", exo: e.id,
       texte: `Laquelle de ces consignes s’applique à l’exercice ${guill(e.nom)} ?`,
       options: [{ t: bonne, ok: true }, ...pris.map(o => ({ t: o.t, ok: false, src: o.src }))],
@@ -1007,7 +1013,7 @@ const GEN = {
     const cle = x => norm(x.charge.f) + "|" + norm(x.charge.g);
     const leurres = exosLeurres(e, 3, x => x.charge && cle(x) !== cle(e));
     if (!leurres) return null;
-    const memes = EXOS.filter(x => x.id !== e.id && x.charge && cle(x) === cle(e));
+    const memes = EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && x.charge && cle(x) === cle(e));
     return Q({ cle: `CH2:${e.id}`, type: "CH2", cat: "charges", exo: e.id,
       texte: `Charge de départ : filles ${c.f}, garçons ${c.g}. De quel exercice s’agit-il ?`,
       options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
@@ -1161,8 +1167,8 @@ const QR = [
   { exo: "gv", cat: "technique", h: "consignes", q: "Gainage ventral : position du dos ?", bonne: "Plat et parallèle au sol", fausses: ["Fesses relevées vers le plafond", "Dos creusé", "Dos arrondi"], exp: "« Placez votre dos plat et parallèle au sol »." },
   { exo: "gl", cat: "technique", h: "consignes", q: "Gainage latéral : qu’est-ce qui reste en contact avec le sol ?", bonne: "Seulement l’avant-bras et les chevilles", fausses: ["L’avant-bras, les hanches et les chevilles", "Les deux mains et les pieds", "Le coude et les genoux"], exp: "« Décollez vos hanches du sol. Seuls l’avant-bras et les chevilles restent en contact avec le sol. » Le coude forme un angle de 90°." },
   // Charges
-  { cat: "charges", q: "Quel exercice a la charge de départ la plus lourde ?", bonne: "Presse assise", fausses: ["Squat", "Adducteurs à la machine", "Traction nuque"], exp: "Presse assise : filles 48 à 56 kg, garçons 64 à 72 kg. Squat : filles 20 kg, garçons 30 à 40 kg. Adducteurs machine : 25 à 35 / 30 à 40 kg. Traction nuque : 15 à 25 / 25 à 35 kg.", exo: "pa", h: "charge" },
-  { exo: "el", cat: "charges", h: "charge", q: "Quel exercice a la charge de départ la plus légère ?", bonne: "Élévation latérale", fausses: ["Développé incliné", "Triceps un bras", "Stepping une jambe"], exp: "Élévation latérale : filles 1 à 2 kg, garçons 3 à 5 kg. Développé incliné : 2 à 4 / 4 à 8 kg. Triceps un bras : 2 à 3 / 4 à 6 kg. Stepping : 2 à 4 / 4 à 10 kg." },
+  { cat: "charges", q: "Quel exercice a la charge de départ la plus lourde ?", bonne: "Presse assise", fausses: ["Squat", "Adducteurs à la machine", "Traction nuque"], exp: "Presse assise : filles 48 à 56 kg, garçons 64 à 72 kg. Squat : filles 20 kg, garçons 30 à 40 kg. Adducteurs machine : 25 à 35 / 30 à 40 kg. Traction nuque : 15 à 25 / 25 à 35 kg.", exo: "pa", exos: ["pa", "sq", "addm", "tn"], h: "charge" },
+  { exo: "el", exos: ["el", "di", "tub", "step"], cat: "charges", h: "charge", q: "Quel exercice a la charge de départ la plus légère ?", bonne: "Élévation latérale", fausses: ["Développé incliné", "Triceps un bras", "Stepping une jambe"], exp: "Élévation latérale : filles 1 à 2 kg, garçons 3 à 5 kg. Développé incliné : 2 à 4 / 4 à 8 kg. Triceps un bras : 2 à 3 / 4 à 6 kg. Stepping : 2 à 4 / 4 à 10 kg." },
   // Règles générales
   { cat: "souffle", q: "Règle générale du cours : quand expire-t-on ?", bonne: "À la fin de la phase d’effort (quand on pousse, tire ou soulève)", fausses: ["Au début du freinage (retour)", "Jamais : on bloque la respiration", "Uniquement entre deux séries"], exp: REGLE_SOUFFLE },
   { cat: "souffle", q: "Règle générale : la phase de freinage (retour) se fait le plus souvent en…", bonne: "2 temps", fausses: ["1 temps", "4 temps", "Le plus vite possible"], exp: REGLE_RYTHME, ordre: ["1 temps", "2 temps", "4 temps", "Le plus vite possible"] },
@@ -1185,23 +1191,28 @@ POMPES_VAR.forEach(([variante, cible]) => {
   QR.push({ exo: "pompes", cat: "vocab", h: "notes", q: `Pompes : quelle variante pour cibler ${cible.charAt(0).toLowerCase() + cible.slice(1)} ?`, bonne: variante, fausses: POMPES_VAR.filter(v => v[0] !== variante).map(v => v[0]), exp: EXP_POMPES });
 });
 QR.push({ cat: "souffle", gen: () => {
-  const bonne = hasard(EXOS.filter(e => e.resp && e.resp.type === "adeq"));
-  const fausses = prendre(EXOS.filter(e => e.resp && e.resp.type === "fin"), 3);
+  const bonnes = EXOS.filter(e => dansPerimetre(e) && e.resp && e.resp.type === "adeq");
+  const fausses = prendre(EXOS.filter(e => dansPerimetre(e) && e.resp && e.resp.type === "fin"), 3);
+  if (!bonnes.length || !assez(fausses, 3)) return null;
+  const bonne = hasard(bonnes);
   return Q({ cle: "G:adeq:" + bonne.id, type: "H", cat: "souffle", exo: null,
     texte: "Pour quel exercice la respiration est-elle « en adéquation avec les mouvements de la cage thoracique » ?",
     options: [{ t: bonne.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
     exp: "<p>Trois fiches donnent cette respiration : <b>redressement du tronc, traction verticale, élévation latérale</b>. Pour les autres, on expire à la fin de l’effort.</p>", fiche: { id: bonne.id, h: "respiration" } });
 } });
 QR.push({ cat: "souffle", gen: () => {
-  const bonne = hasard([EXO.fm, EXO.fa]);
-  const fausses = prendre(EXOS.filter(e => e.resp && e.resp.type === "fin"), 3);
+  const bonnes = [EXO.fm, EXO.fa].filter(dansPerimetre);
+  const fausses = prendre(EXOS.filter(e => dansPerimetre(e) && e.resp && e.resp.type === "fin"), 3);
+  if (!bonnes.length || !assez(fausses, 3)) return null;
+  const bonne = hasard(bonnes);
   return Q({ cle: "G:freinage", type: "H", cat: "souffle", exo: null,
     texte: "Dans quel exercice expire-t-on à la descente des hanches, c’est-à-dire au freinage ?",
     options: [{ t: bonne.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
     exp: "<p>Les fentes (marchées et alternées) : « expiration à la descente des hanches (= freinage) ». Pour les autres exercices proposés, on expire à la fin de l’effort.</p>", fiche: { id: bonne.id, h: "respiration" } });
 } });
 QR.push({ cat: "souffle", gen: () => {
-  const fausses = prendre(EXOS.filter(e => e.rythme && e.rythme.ph && e.id !== "rt"), 3);
+  const fausses = prendre(EXOS.filter(e => dansPerimetre(e) && e.rythme && e.rythme.ph && e.id !== "rt"), 3);
+  if (!dansPerimetre(EXO.rt) || !assez(fausses, 3)) return null;
   return Q({ cle: "G:2et2", type: "H", cat: "souffle", exo: null,
     texte: "Pour quel exercice monte-t-on en 2 temps ET descend-on en 2 temps ?",
     options: [{ t: EXO.rt.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
@@ -1263,7 +1274,8 @@ function tirerQuestion(s) {
     if (!pool.length) {
       if (!s.utilises.size) return null;
       s.utilises.clear(); s.parExo = {};
-      const derniere = s.q && s.q.cle; s.cles.clear(); if (derniere) s.cles.add(derniere);
+      // série « mes fiches » : jamais deux fois la même question, elle s’arrête quand il n’y en a plus de nouvelle
+      if (!s.sansRepet) { const derniere = s.q && s.q.cle; s.cles.clear(); if (derniere) s.cles.add(derniere); }
       continue;
     }
     const c = tirerPondere(pool);
@@ -1320,11 +1332,11 @@ function demarrer(opts = {}) {
   const miennes = !opts.exo && !opts.liste && S.mode === "miennes";
   const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null,
     exos: miennes ? new Set(S.connues) : null };
-  PIEGES_PREF = miennes ? new Set([...S.connues].filter(id => EXO[id])) : null;
+  PERIMETRE = miennes ? new Set([...S.connues].filter(id => EXO[id])) : null;
   const total = opts.liste ? opts.liste.length : (opts.exo ? 10 : (S.nb || Infinity));
   const s = { filtre, total, liste: opts.liste || null, index: 0, score: 0, reponses: [],
     candidats: opts.liste ? [] : construireCandidats(filtre), utilises: new Set(), cles: new Set(), parExo: {}, dernierExo: null,
-    q: null, repondu: false, selection: new Set(), enCours: true };
+    q: null, repondu: false, selection: new Set(), enCours: true, sansRepet: miennes, epuise: false };
   if (!s.liste && !s.candidats.length) {
     afficherVue("accueil");
     $("avert-choix").textContent = miennes
@@ -1342,7 +1354,7 @@ function prochaine() {
   const s = S.serie;
   if (s.total !== Infinity && s.index >= s.total) return terminer();
   const q = s.liste ? rebattre(s.liste[s.index]) : tirerQuestion(s);
-  if (!q) return terminer();
+  if (!q) { s.epuise = s.sansRepet; return terminer(); }
   s.q = q; s.repondu = false; s.selection = new Set();
   rendreQuestion();
 }
@@ -1451,7 +1463,14 @@ function terminer() {
   const s = S.serie;
   s.enCours = false;
   const n = s.reponses.length;
-  if (!n) { afficherVue("accueil"); return; }
+  if (!n) {
+    afficherVue("accueil");
+    if (s.epuise) {
+      $("avert-choix").textContent = "Pas de question possible avec ces fiches et ces thèmes : coche d’autres fiches ou ajoute un thème.";
+      $("avert-choix").hidden = false;
+    }
+    return;
+  }
   const pct = Math.round((s.score / n) * 100);
   afficherVue("fin");
   const c = 2 * Math.PI * 52;
@@ -1467,6 +1486,9 @@ function terminer() {
   s.reponses.forEach(r => { const k = r.q.cat; parCat[k] = parCat[k] || { ok: 0, n: 0 }; parCat[k].n++; if (r.ok) parCat[k].ok++; });
   $("fin-themes").innerHTML = Object.keys(CATS).filter(k => parCat[k]).map(k =>
     `<div class="pt-ligne"><span>${CATS[k]}</span><b>${parCat[k].ok} / ${parCat[k].n}</b><div class="pt-barre"><div style="width:${(parCat[k].ok / parCat[k].n) * 100}%"></div></div></div>`).join("");
+  $("fin-epuise").hidden = !s.epuise;
+  $("fin-epuise").textContent = `Tes fiches cochées ne donnent que ${n} question${n > 1 ? "s" : ""} différente${n > 1 ? "s" : ""} pour ces thèmes. ` +
+    "Coche d’autres fiches pour une série plus longue, ou entraîne-toi sur une seule fiche dans l’onglet Fiches.";
   const erreurs = s.reponses.filter(r => !r.ok);
   const exoId = S.derniersOpts.exo || null;
   // fiches où il y a eu des erreurs (pas utile quand la série portait sur une seule fiche)
