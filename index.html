@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Muscu QCM · Révisions</title>
-<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : exercices et muscles sollicités (32 exercices). Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
+<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : exercices et muscles sollicités (31 exercices). Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
 <meta name="description" content="QCM interactifs pour réviser le cours d’initiation à la musculation (1re bac Ergo).">
 <meta name="theme-color" content="#17191c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317191c'/%3E%3Crect x='5' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3Crect x='11' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='22' width='14' height='4' rx='1' fill='%23fff'/%3E%3Crect x='31' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='38' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3C/svg%3E">
@@ -432,7 +432,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
 "use strict";
 
 /* =============================================================
-   LE COURS : 32 fiches d’exercices (Initiation à la musculation, BE1), sans adducteurs, abducteurs, pompes ni gainage (pas à l’examen)
+   LE COURS : 31 fiches d’exercices (Initiation à la musculation, BE1), sans adducteurs, abducteurs, pompes, gainage ni enroulement vertébral (pas à l’examen)
    Une ligne qui commence par « ~ » est trop générale pour servir de
    piège à une autre fiche (ex. « Mains aux poignées ») : elle reste
    affichée et peut être une bonne réponse, jamais une mauvaise.
@@ -676,12 +676,6 @@ const EXOS = [
   posture: ["~Allongé sur le dos", "~Mains derrière la tête", "~Pieds au sol", "~Genoux fléchis"],
   consignes: ["Relever le buste en arrondissant le dos", "~Revenir à la position initiale", "~Sans reposer le buste"],
   resp: { type: "fin", txt: "Expiration en fin d’enroulement", effort: "l’enroulement", retour: "le retour à la position initiale" } },
-
-{ id: "cr", nom: "Enroulement vertébral (crunch)", zone: "tronc", groupe: "abdos", pos: "dos", page: 23,
-  muscles: ["Droit antérieur", "Quadriceps", "Tenseur du fascia lata", "Obliques (si mouvement latéral)"],
-  posture: ["~Allongé sur le dos", "~Mains derrière la tête", "Cuisses à la verticale", "~Genoux fléchis"],
-  consignes: ["Décoller les épaules du sol en rapprochant les genoux de la tête par un enroulement du rachis"],
-  resp: { type: "fin", txt: "Expiration en fin d’enroulement", effort: "l’enroulement", retour: "le retour" } }
 ];
 
 /* Familles de muscles : un muscle ne sert jamais de piège à un exercice
@@ -1150,9 +1144,7 @@ const QR = [
   { exo: "aa", cat: "technique", h: "consignes", q: "Abdos alternatifs : quel mouvement ?", bonne: "Tourner uniquement le tronc, coude vers le genou opposé, sans se redresser", fausses: ["Se redresser complètement à chaque fois", "Amener le coude vers le genou du même côté", "Tirer sur la nuque avec les mains"], exp: "« Rotations du tronc : aller vers le genou opposé avec le coude tout en fléchissant la jambe ; uniquement tourner le tronc, ne pas se redresser ; ne pas tirer sur la nuque »." },
   { exo: "aa", cat: "technique", h: "posture", q: "Abdos alternatifs : pourquoi les mains soutiennent-elles la tête ?", bonne: "Pour éviter l’hyperflexion de la nuque", fausses: ["Pour tirer sur la tête et monter plus haut", "Pour travailler les bras", "Pour bloquer la respiration"], exp: "« Les mains soutiennent la tête (éviter l’hyper flexion de la nuque) » et « ne pas tirer sur la nuque »." },
   { exo: "rbs", cat: "technique", h: "consignes", q: "Relevé du buste au sol : comment relève-t-on le buste ?", bonne: "En arrondissant le dos, sans reposer le buste entre les répétitions", fausses: ["Dos bien droit et plat", "En tirant sur la nuque", "En se reposant au sol à chaque répétition"], exp: "« Relever le buste en arrondissant le dos ; revenir à la position initiale ; sans reposer le buste »." },
-  { exo: "cr", cat: "technique", h: "posture", q: "Crunch : position des cuisses au départ ?", bonne: "À la verticale, genoux fléchis", fausses: ["Tendues au sol", "Pieds au sol, genoux fléchis", "Jambes tendues à la verticale"], exp: "Posture : allongé sur le dos, mains derrière la tête, « cuisses à la verticale, genoux fléchis ». (Pieds au sol, c’est le relevé du buste.)" },
-  { exo: "cr", cat: "technique", h: "consignes", q: "Crunch : quel mouvement ?", bonne: "Décoller les épaules en rapprochant les genoux de la tête (enroulement du rachis)", fausses: ["Monter jusqu’à la position assise, dos droit", "Lever les jambes tendues", "Tourner le tronc d’un côté puis de l’autre"], exp: "« Décoller les épaules du sol en rapprochant les genoux de la tête par un enroulement du rachis »." },
-  { exo: "cr", exos: ["cr", "rbs"], cat: "muscles", h: "muscles", q: "Crunch et relevé du buste : quand les obliques travaillent-ils ?", bonne: "Si on fait un mouvement latéral", fausses: ["Jamais", "Uniquement pendant l’inspiration", "Seulement si les jambes sont tendues"], exp: "Les deux fiches notent « Obliques (si mvt latéral) »." },
+  { exo: "rbs", cat: "muscles", h: "muscles", q: "Relevé du buste au sol : quand les obliques travaillent-ils ?", bonne: "Si on fait un mouvement latéral", fausses: ["Jamais", "Uniquement pendant l’inspiration", "Seulement si les jambes sont tendues"], exp: "La fiche note « Obliques (si mvt latéral) »." },
   // Charges
   { cat: "charges", q: "Quel exercice a la charge de départ la plus lourde ?", bonne: "Presse assise", fausses: ["Squat", "Traction nuque", "Développé couché"], exp: "Presse assise : filles 48 à 56 kg, garçons 64 à 72 kg. Squat : filles 20 kg, garçons 30 à 40 kg. Traction nuque : 15 à 25 / 25 à 35 kg. Développé couché : 10 à 15 / 15 à 20 kg.", exo: "pa", exos: ["pa", "sq", "tn", "dc"], h: "charge" },
   { exo: "el", exos: ["el", "di", "tub", "step"], cat: "charges", h: "charge", q: "Quel exercice a la charge de départ la plus légère ?", bonne: "Élévation latérale", fausses: ["Développé incliné", "Triceps un bras", "Stepping une jambe"], exp: "Élévation latérale : filles 1 à 2 kg, garçons 3 à 5 kg. Développé incliné : 2 à 4 / 4 à 8 kg. Triceps un bras : 2 à 3 / 4 à 6 kg. Stepping : 2 à 4 / 4 à 10 kg." },
@@ -1582,7 +1574,7 @@ function rendreFiches() {
 
 function rendreMemo() {
   $("memo-contenu").innerHTML =
-    `<h4>Groupes de muscles</h4><ul><li><b>Quadriceps</b> : droit antérieur, vaste médial, vaste latéral, vaste intermédiaire.</li><li><b>Triceps sural</b> (mollet) : gastrocnémiens (jumeaux) et soléaire.</li><li><b>Obliques</b> : au crunch et au relevé du buste, seulement si le mouvement est latéral.</li><li><b>Trapèze et rhomboïdes</b> : à l’arrière des épaules, en fin de mouvement (omoplates rapprochées).</li></ul>` +
+    `<h4>Groupes de muscles</h4><ul><li><b>Quadriceps</b> : droit antérieur, vaste médial, vaste latéral, vaste intermédiaire.</li><li><b>Triceps sural</b> (mollet) : gastrocnémiens (jumeaux) et soléaire.</li><li><b>Obliques</b> : au relevé du buste, seulement si le mouvement est latéral.</li><li><b>Trapèze et rhomboïdes</b> : à l’arrière des épaules, en fin de mouvement (omoplates rapprochées).</li></ul>` +
     `<h4>Les squats</h4>${EXP_SQUATS}`;
 }
 
