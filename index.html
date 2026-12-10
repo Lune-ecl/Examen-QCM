@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Muscu QCM · Révisions</title>
-<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : muscles sollicités, postures, consignes, respiration, rythme et charges de départ de 40 exercices. Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
+<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : muscles sollicités, postures, consignes, respiration, rythme et charges de départ de 34 exercices. Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
 <meta name="description" content="QCM interactifs pour réviser le cours d’initiation à la musculation (1re bac Ergo).">
 <meta name="theme-color" content="#17191c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317191c'/%3E%3Crect x='5' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3Crect x='11' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='22' width='14' height='4' rx='1' fill='%23fff'/%3E%3Crect x='31' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='38' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3C/svg%3E">
@@ -434,7 +434,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
 "use strict";
 
 /* =============================================================
-   LE COURS : 40 fiches d’exercices (Initiation à la musculation, BE1)
+   LE COURS : 34 fiches d’exercices (Initiation à la musculation, BE1), sans adducteurs, abducteurs ni pompes (pas à l’examen)
    Une ligne qui commence par « ~ » est trop générale pour servir de
    piège à une autre fiche (ex. « Mains aux poignées ») : elle reste
    affichée et peut être une bonne réponse, jamais une mauvaise.
@@ -574,38 +574,6 @@ const EXOS = [
   charge: { f: "10 à 15 kg", g: "15 à 20 kg" },
   notes: ["Prise en pronation."] },
 
-{ id: "addm", nom: "Adducteurs à la machine", zone: "bas", groupe: "hanche", pos: "assis", page: 9,
-  muscles: ["Pectiné", "Court adducteur", "Long adducteur", "Grand adducteur"],
-  posture: ["~Assis, dos collé au dossier", "~Pieds en flexion dorsale"],
-  consignes: ["Fermer les 2 jambes", "~Ne pas déposer la charge au cours de la série"],
-  resp: { type: "fin", txt: "Expiration à la fin de la fermeture des jambes", effort: "la fermeture des jambes", retour: "l’ouverture des jambes" },
-  rythme: { txt: "Fermeture en 1 temps ; ouverture en 2 temps", ph: [["Fermeture", "1"], ["ouverture", "2"]] },
-  charge: { f: "25 à 35 kg", g: "30 à 40 kg" } },
-
-{ id: "addp", nom: "Adducteurs à la poulie basse", zone: "bas", groupe: "hanche", pos: "debout", page: 9,
-  muscles: ["Pectiné", "Court adducteur", "Long adducteur", "Grand adducteur", "Gracile"],
-  posture: ["Debout sur une jambe, l’autre reliée à la sangle", "La main opposée en appui sur le cadre de la machine"],
-  consignes: ["Ramener la jambe en croisant par-devant celle qui est en appui"] },
-
-{ id: "abdm", nom: "Abducteurs à la machine", zone: "bas", groupe: "hanche", pos: "assis", page: 10,
-  muscles: ["Moyen fessier", "Tenseur du fascia lata"],
-  posture: ["~Assis, dos collé au dossier", "~Pieds en flexion dorsale"],
-  consignes: ["Ouvrir les 2 jambes", "~Freiner la fermeture", "~Ne pas déposer la charge au cours de la série"],
-  resp: { type: "fin", txt: "Expiration à la fin de l’ouverture des jambes", effort: "l’ouverture des jambes", retour: "la fermeture des jambes" },
-  rythme: { txt: "Ouverture en 1 temps ; fermeture en 2 temps", ph: [["Ouverture", "1"], ["fermeture", "2"]] },
-  charge: { f: "25 à 35 kg", g: "30 à 40 kg" } },
-
-{ id: "abhd", nom: "Abduction de la hanche debout à la machine", zone: "bas", groupe: "hanche", pos: "debout", page: 10,
-  muscles: ["Moyen fessier", "Petit fessier"],
-  posture: ["~Debout sur la machine", "~Une jambe en appui", "Le boudin placé sur la face externe de l’autre jambe"],
-  consignes: ["Élever latéralement la jambe le plus haut possible", "~Revenir lentement en position de départ"] },
-
-{ id: "abhs", nom: "Abduction de la hanche au sol", zone: "bas", groupe: "hanche", pos: "cote", page: 11,
-  muscles: ["Moyen fessier", "Petit fessier"],
-  posture: ["~Couché sur le côté, la tête maintenue"],
-  consignes: ["~Effectuer une élévation latérale de la jambe", "~Le genou doit être tendu", "L’abduction ne doit pas dépasser 70°"],
-  notes: ["Trois façons de lever la jambe : verticalement, légèrement en arrière ou légèrement en avant ; la zone sollicitée n’est pas la même."] },
-
 { id: "rb", nom: "Relevé du bassin au sol", zone: "bas", groupe: "arriere", pos: "dos", page: 12,
   muscles: ["Ischio-jambiers", "Grands fessiers"],
   posture: ["~Allongé sur le dos, les mains sur le sol", "~Les bras le long du corps", "~Les genoux fléchis"],
@@ -617,13 +585,6 @@ const EXOS = [
   consignes: ["Monter les genoux fléchis entre les mains", "Ne pas toucher le mur avec les talons en descendant (pointes de pieds entre les montants verticaux)", "~Conserver la rétroversion du bassin"],
   resp: { type: "fin", txt: "Expiration à la fin de l’élévation des genoux", effort: "l’élévation des genoux", retour: "la descente des jambes" },
   rythme: { txt: "Grouper en 1 temps ; descendre en 1 ou 2 temps", ph: [["Grouper", "1"], ["descendre", "12"]] } },
-
-{ id: "pompes", nom: "Pompes", zone: "haut", groupe: "pousse", pos: "appui", page: 13,
-  muscles: ["Grand pectoral", "Triceps"],
-  posture: ["En appui face au sol, les bras tendus", "~Mains écartées largeur des épaules ou plus", "~Pieds serrés ou légèrement écartés"],
-  consignes: ["Inspirer et fléchir les bras pour amener la cage thoracique près du sol", "~Ne pas creuser le dos", "~Pousser jusqu’à l’extension complète des bras", "~Expirer en fin de mouvement"],
-  resp: { type: "special", txt: "Inspirer en descendant ; expirer en fin de mouvement", bonne: "Inspirer en descendant, expirer en fin de mouvement (bras tendus)", fausses: ["Expirer en descendant vers le sol, inspirer en poussant", "Bloquer sa respiration pendant toute la série", "Inspirer à la fin de la poussée"], exp: "Consignes : « Inspirer et fléchir les bras pour amener la cage thoracique près du sol… Expirer en fin de mouvement »." },
-  notes: ["Variantes : pieds surélevés → faisceau claviculaire du grand pectoral ; buste surélevé → partie inférieure du grand pectoral ; mains écartées → partie externe du grand pectoral ; mains rapprochées → partie sternale des pectoraux."] },
 
 { id: "ep", nom: "Extension des poignets à la barre", zone: "haut", groupe: "poignet", pos: "assis", page: 14,
   muscles: ["Long et court extenseur radial du carpe", "Extenseur des doigts", "Extenseur propre du petit doigt", "Extenseur ulnaire du carpe"],
@@ -1113,13 +1074,6 @@ const TYPES = {
 /* =============================================================
    Questions rédigées (avec explication)
    ============================================================= */
-const POMPES_VAR = [
-  ["Pieds surélevés", "Le faisceau claviculaire (haut) du grand pectoral"],
-  ["Buste surélevé", "La partie inférieure du grand pectoral"],
-  ["Mains écartées", "La partie externe du grand pectoral"],
-  ["Mains rapprochées", "La partie sternale des pectoraux"]
-];
-const EXP_POMPES = `<ul>${POMPES_VAR.map(([v, c]) => `<li><b>${v}</b> → ${c.charAt(0).toLowerCase() + c.slice(1)}</li>`).join("")}</ul>`;
 const EXP_SQUATS = "<ul><li><b>Squat nuque</b> : position très facile à obtenir, à aborder en premier avec les débutants</li><li><b>Squat clavicule</b> : quadriceps +++</li><li><b>Squat complet</b> : amplitude complète, fessiers et quadriceps étirés avant la contraction ; en passant la parallèle au sol : fessiers +++</li><li><b>Squat partiel</b> : quadriceps +++</li></ul>";
 const EXP_PRISES = "<p><b>Pronation</b> : paumes vers le bas (dos des mains vers le haut). <b>Supination</b> : paumes vers le haut. <b>Prise neutre</b> : paumes face à face, pouces vers le haut.</p><p>Dans le cours : pronation pour la traction nuque, le tirage bras tendus, le pull over, l’extension des poignets et le triceps machine ; prise neutre pour la tondeuse, l’élévation latérale et la traction assise.</p>";
 
@@ -1164,7 +1118,7 @@ const QR = [
   { exo: "pa", cat: "technique", h: "posture", tri: true, q: "Presse assise : angle cuisse-jambe au départ ?", bonne: "80 à 90°", fausses: ["30 à 45°", "120 à 130°", "160 à 180°"], exp: "Posture : « angle cuisse-jambe de 80 à 90° ; pieds à plat, verticaux et complètement en appui sur les surfaces ; mains aux poignées »." },
   { exo: "pa", cat: "technique", h: "consignes", q: "Presse assise : jusqu’où étend-on les jambes ?", bonne: "Sans aller jusqu’à l’extension complète du genou", fausses: ["Jusqu’à verrouiller complètement les genoux", "À mi-chemin seulement", "Jusqu’à décoller les fesses du siège"], exp: "« Ne pas aller jusqu’à l’extension complète du genou » et « ne pas déposer la charge avant la fin de la série »." },
   { exo: "pa", cat: "technique", h: "posture", q: "Presse assise : comment placer les pieds ?", bonne: "À plat, verticaux et complètement en appui", fausses: ["Seulement la pointe des pieds sur le plateau", "Talons dans le vide", "Pieds croisés"], exp: "« Pieds à plat, verticaux et complètement en appui sur les surfaces »." },
-  { exos: ["pa", "qm", "addm", "abdm"], exo: "pa", cat: "technique", h: "consignes", q: "Presse, quadriceps machine, adducteurs et abducteurs à la machine : quelle consigne ont-ils en commun ?", bonne: "Ne pas déposer la charge au cours de la série", fausses: ["Verrouiller les genoux à chaque répétition", "Bloquer la respiration pendant la série", "Lâcher les poignées à la fin de chaque répétition"], exp: "Ces quatre fiches demandent de ne pas déposer la charge avant la fin de la série." },
+  { exos: ["pa", "qm"], exo: "pa", cat: "technique", h: "consignes", q: "Presse et quadriceps machine : quelle consigne ont-ils en commun ?", bonne: "Ne pas déposer la charge au cours de la série", fausses: ["Verrouiller les genoux à chaque répétition", "Bloquer la respiration pendant la série", "Lâcher les poignées à la fin de chaque répétition"], exp: "Ces deux fiches demandent de ne pas déposer la charge avant la fin de la série." },
   // Machine à pectoraux
   { exo: "mp", cat: "technique", h: "posture", q: "Machine à pectoraux : où sont les coudes au départ ?", bonne: "Au niveau des épaules", fausses: ["Au niveau des hanches", "Au-dessus de la tête", "Collés au corps"], exp: "Posture : « coudes au niveau des épaules ; tête et dos contre le dossier ; pieds à plat sur le socle »." },
   { exo: "mp", cat: "technique", h: "consignes", q: "Machine à pectoraux : comment ferme-t-on les bras ?", bonne: "En poussant avec les coudes", fausses: ["En tirant avec les mains", "En décollant le dos du dossier", "En penchant la tête en avant"], exp: "« Fermer les bras en poussant les coudes ; freiner l’ouverture des bras ; garder le dos et la tête contre le dossier »." },
@@ -1173,25 +1127,11 @@ const QR = [
   { exo: "qm", cat: "technique", h: "consignes", q: "Quadriceps machine : comment étendre les jambes ?", bonne: "Les deux jambes ensemble, sans blocage", fausses: ["En verrouillant les genoux en fin de mouvement", "En donnant un coup pour lancer la charge", "Une jambe après l’autre"], exp: "« Étendre les deux jambes sans blocage ; freiner la flexion des jambes (descente) ; ne pas déposer la charge au cours de la série »." },
   { exo: "trm", cat: "technique", h: "posture", q: "Triceps machine : position des bras au départ ?", bonne: "Coudes au corps, avant-bras à l’horizontale", fausses: ["Coudes écartés, bras au-dessus de la tête", "Bras tendus vers le bas", "Coudes en avant, à hauteur des épaules"], exp: "Posture : pieds décalés, jambes légèrement fléchies, abdos et fessiers contractés, « coudes au corps, avant-bras à l’horizontale »." },
   { exo: "trm", cat: "technique", h: "consignes", q: "Triceps machine : que faut-il garder alignés ?", bonne: "Les mains et les avant-bras", fausses: ["Les coudes et les genoux", "Les épaules et les hanches", "Les mains et le menton"], exp: "« Étendre et fléchir les deux avant-bras ; garder les coudes au corps ; mains et avant-bras alignés »." },
-  // Adducteurs / abducteurs
-  { exo: "addm", cat: "technique", h: "posture", q: "Machines à adducteurs et à abducteurs : position des pieds ?", bonne: "En flexion dorsale", fausses: ["En extension, pointes tendues", "En rotation interne", "Posés au sol"], exp: "« Assis, dos collé au dossier ; pieds en flexion dorsale » (pointe du pied relevée vers le tibia). Même posture pour les deux machines.", exos: ["addm", "abdm"] },
-  { exo: "addm", cat: "technique", h: "consignes", q: "Machine à adducteurs : quel mouvement ?", bonne: "Fermer les 2 jambes", fausses: ["Ouvrir les 2 jambes", "Tendre les 2 jambes", "Fléchir les 2 genoux"], exp: "Adducteurs = rapprocher (fermer les jambes). Abducteurs = écarter (ouvrir les jambes)." },
-  { exo: "abdm", cat: "technique", h: "consignes", q: "Machine à abducteurs : quel mouvement ?", bonne: "Ouvrir les 2 jambes, puis freiner la fermeture", fausses: ["Fermer les 2 jambes, puis freiner l’ouverture", "Tendre les jambes", "Monter les genoux vers la poitrine"], exp: "« Ouvrir les 2 jambes ; freiner la fermeture ; ne pas déposer la charge au cours de la série »." },
-  { exo: "addp", cat: "technique", h: "consignes", q: "Adducteurs à la poulie basse : quel mouvement ?", bonne: "Ramener la jambe en croisant par-devant celle qui est en appui", fausses: ["Écarter la jambe sur le côté", "Lancer la jambe vers l’arrière", "Fléchir le genou vers la poitrine"], exp: "Posture : debout sur une jambe, l’autre reliée à la sangle, la main opposée en appui sur le cadre. Consigne : « ramener la jambe en croisant par-devant celle qui est en appui »." },
-  { exo: "addp", cat: "muscles", h: "muscles", q: "Quel muscle est cité pour les adducteurs à la poulie basse mais pas pour la machine à adducteurs ?", bonne: "Le gracile", fausses: ["Le pectiné", "Le long adducteur", "Le grand adducteur"], exp: "Machine : pectiné, court, long et grand adducteur. Poulie basse : les mêmes + le gracile.", exos: ["addp", "addm"] },
-  { exo: "abdm", cat: "muscles", h: "muscles", q: "Abducteurs à la machine : quels muscles ?", bonne: "Moyen fessier et tenseur du fascia lata", fausses: ["Pectiné et long adducteur", "Grand fessier et ischio-jambiers", "Quadriceps et gastrocnémiens"], exp: "Abducteurs à la machine : moyen fessier et tenseur du fascia lata. Abduction debout et au sol : moyen fessier et petit fessier." },
-  { exo: "abhs", cat: "technique", h: "consignes", tri: true, q: "Abduction de la hanche au sol : limite d’amplitude ?", bonne: "Ne pas dépasser 70°", fausses: ["Ne pas dépasser 20°", "Ne pas dépasser 45°", "Aller jusqu’à 120°"], exp: "« Effectuer une élévation latérale de la jambe ; le genou devra être tendu ; l’abduction ne doit pas dépasser 70° »." },
-  { exo: "abhs", cat: "technique", h: "consignes", q: "Abduction de la hanche au sol : comment est le genou ?", bonne: "Tendu", fausses: ["Fléchi à 90°", "Ramené vers la poitrine", "Posé au sol"], exp: "« Le genou devra être tendu »." },
-  { exo: "abhs", cat: "vocab", h: "notes", q: "Abduction au sol : pourquoi le cours montre-t-il trois façons de lever la jambe ?", bonne: "Chaque façon sollicite une zone différente", fausses: ["Pour aller plus vite", "Pour reposer le genou", "Ce sont trois exercices pour les adducteurs"], exp: "Jambe levée verticalement, légèrement en arrière ou légèrement en avant : la zone sollicitée change (schéma « zones sollicitées »). Muscles : moyen et petit fessier." },
-  { exo: "abhd", cat: "technique", h: "consignes", q: "Abduction de la hanche debout à la machine : où est placé le boudin ?", bonne: "Sur la face externe de la jambe qui travaille", fausses: ["Sur la face interne de la jambe", "Derrière la cheville d’appui", "Sous le pied d’appui"], exp: "Posture : debout sur la machine, une jambe en appui, « le boudin placé sur la face externe de l’autre jambe » ; élever latéralement la jambe le plus haut possible." },
   // Relevé du bassin, élévation genoux
   { exo: "rb", cat: "technique", h: "consignes", q: "Relevé du bassin au sol : comment redescendre ?", bonne: "Redescendre le bassin sans poser les fesses", fausses: ["Se laisser retomber et poser les fesses à chaque fois", "Redescendre en tendant les jambes", "Redescendre en levant les bras"], exp: "« Maintenir la position ; redescendre le bassin sans poser les fesses »." },
   { exo: "rb", cat: "technique", h: "consignes", q: "Relevé du bassin au sol : comment monte-t-on ?", bonne: "Inspirer et décoller les fesses en poussant à fond sur les pieds", fausses: ["Tirer avec les bras", "Lancer les jambes vers le haut", "Pousser sur la tête et la nuque"], exp: "« Inspirer et décoller les fesses du sol en poussant à fond sur les pieds ». Posture : allongé sur le dos, bras le long du corps, genoux fléchis." },
   { exo: "eg", cat: "technique", h: "posture", q: "Élévation genoux : quelle position du bassin ?", bonne: "En rétroversion, à conserver pendant tout l’exercice", fausses: ["En antéversion (bas du dos cambré)", "Libre, sans consigne", "En rétroversion au départ puis en antéversion en haut"], exp: "Posture : dos collé au dossier, bassin en rétroversion ; consigne : « conserver la rétroversion du bassin ». Rétroversion = bassin basculé vers l’arrière, cambrure effacée." },
   { exo: "eg", cat: "technique", h: "consignes", q: "Élévation genoux : que ne faut-il PAS faire en descendant ?", bonne: "Toucher le mur avec les talons", fausses: ["Garder les genoux fléchis", "Garder le dos collé au dossier", "Garder les pointes de pieds entre les montants"], exp: "« Ne pas toucher le mur avec les talons en descendant (pointes de pieds entre les montants verticaux) »." },
-  // Pompes
-  { exo: "pompes", cat: "technique", h: "consignes", q: "Pompes : quelle consigne pour le dos ?", bonne: "Ne pas creuser le dos", fausses: ["Creuser le dos pour descendre plus bas", "Arrondir le dos au maximum", "Lever les fesses le plus haut possible"], exp: "Consignes : inspirer et fléchir les bras pour amener la cage thoracique près du sol, « ne pas creuser le dos », pousser jusqu’à l’extension complète des bras." },
-  { exo: "pompes", cat: "technique", h: "consignes", q: "Pompes : jusqu’où pousse-t-on ?", bonne: "Jusqu’à l’extension complète des bras", fausses: ["Jusqu’à mi-chemin", "Jusqu’à décoller les mains du sol", "Jusqu’à 90° aux coudes"], exp: "« Pousser jusqu’à l’extension complète des bras » et expirer en fin de mouvement." },
   // Poignets, traction verticale, développé incliné, élévation latérale
   { exo: "ep", cat: "technique", h: "notes", q: "Extension des poignets à la barre : intérêt cité dans le cours ?", bonne: "Renforcer l’articulation du poignet", fausses: ["Développer les pectoraux", "Assouplir les épaules", "Renforcer les mollets"], exp: "« NB : excellent pour renforcer l’articulation du poignet »." },
   { exo: "ep", cat: "technique", h: "posture", q: "Extension des poignets : position de départ ?", bonne: "Avant-bras sur les cuisses ou le banc, barre en pronation, poignets en flexion passive", fausses: ["Debout, bras tendus, barre en supination", "Couché sur le dos, barre au-dessus de la poitrine", "Assis, poignets déjà en extension, prise neutre"], exp: "Posture : « assis, les AB (avant-bras) reposant sur les cuisses ou le banc ; barre tenue en pronation ; poignets en flexion passive »." },
@@ -1238,7 +1178,7 @@ const QR = [
   { exo: "gv", cat: "technique", h: "consignes", q: "Gainage ventral : position du dos ?", bonne: "Plat et parallèle au sol", fausses: ["Fesses relevées vers le plafond", "Dos creusé", "Dos arrondi"], exp: "« Placez votre dos plat et parallèle au sol »." },
   { exo: "gl", cat: "technique", h: "consignes", q: "Gainage latéral : qu’est-ce qui reste en contact avec le sol ?", bonne: "Seulement l’avant-bras et les chevilles", fausses: ["L’avant-bras, les hanches et les chevilles", "Les deux mains et les pieds", "Le coude et les genoux"], exp: "« Décollez vos hanches du sol. Seuls l’avant-bras et les chevilles restent en contact avec le sol. » Le coude forme un angle de 90°." },
   // Charges
-  { cat: "charges", q: "Quel exercice a la charge de départ la plus lourde ?", bonne: "Presse assise", fausses: ["Squat", "Adducteurs à la machine", "Traction nuque"], exp: "Presse assise : filles 48 à 56 kg, garçons 64 à 72 kg. Squat : filles 20 kg, garçons 30 à 40 kg. Adducteurs machine : 25 à 35 / 30 à 40 kg. Traction nuque : 15 à 25 / 25 à 35 kg.", exo: "pa", exos: ["pa", "sq", "addm", "tn"], h: "charge" },
+  { cat: "charges", q: "Quel exercice a la charge de départ la plus lourde ?", bonne: "Presse assise", fausses: ["Squat", "Traction nuque", "Développé couché"], exp: "Presse assise : filles 48 à 56 kg, garçons 64 à 72 kg. Squat : filles 20 kg, garçons 30 à 40 kg. Traction nuque : 15 à 25 / 25 à 35 kg. Développé couché : 10 à 15 / 15 à 20 kg.", exo: "pa", exos: ["pa", "sq", "tn", "dc"], h: "charge" },
   { exo: "el", exos: ["el", "di", "tub", "step"], cat: "charges", h: "charge", q: "Quel exercice a la charge de départ la plus légère ?", bonne: "Élévation latérale", fausses: ["Développé incliné", "Triceps un bras", "Stepping une jambe"], exp: "Élévation latérale : filles 1 à 2 kg, garçons 3 à 5 kg. Développé incliné : 2 à 4 / 4 à 8 kg. Triceps un bras : 2 à 3 / 4 à 6 kg. Stepping : 2 à 4 / 4 à 10 kg." },
   // Règles générales
   { cat: "souffle", q: "Règle générale du cours : quand expire-t-on ?", bonne: "À la fin de la phase d’effort (quand on pousse, tire ou soulève)", fausses: ["Au début du freinage (retour)", "Jamais : on bloque la respiration", "Uniquement entre deux séries"], exp: REGLE_SOUFFLE },
@@ -1249,18 +1189,12 @@ const QR = [
   { cat: "vocab", q: "Une prise en pronation, c’est…", bonne: "Paumes tournées vers le bas (dos des mains vers le haut)", fausses: ["Paumes tournées vers le haut", "Paumes face à face, pouces vers le haut", "Une main vers le haut, l’autre vers le bas"], exp: EXP_PRISES },
   { cat: "vocab", q: "Une prise neutre, c’est…", bonne: "Paumes face à face, pouces vers le haut", fausses: ["Paumes vers le bas", "Paumes vers le haut", "Mains croisées l’une sur l’autre"], exp: EXP_PRISES },
   { cat: "vocab", q: "Le bassin en rétroversion, c’est…", bonne: "Bassin basculé vers l’arrière : la cambrure lombaire s’efface", fausses: ["Bassin basculé vers l’avant : le bas du dos se creuse", "Bassin tourné sur le côté", "Bassin décollé du support"], exp: "Rétroversion : demandée à l’élévation des genoux. Antéversion (bascule vers l’avant) : légère au squat." },
-  { cat: "vocab", q: "Les pieds en flexion dorsale, c’est…", bonne: "Pointe des pieds relevée vers le tibia", fausses: ["Pointe des pieds tendue vers le bas", "Pieds tournés vers l’intérieur", "Pieds posés à plat au sol"], exp: "Demandée aux machines à adducteurs et à abducteurs." },
   { cat: "vocab", q: "Le triceps sural regroupe…", bonne: "Les gastrocnémiens (jumeaux) et le soléaire", fausses: ["Les trois chefs du triceps du bras", "Le biceps fémoral et le semi-tendineux", "Le droit antérieur et les vastes"], exp: "C’est le muscle du mollet, travaillé à l’extension des pieds (jambes tendues). Les gastrocnémiens sont aussi cités au stepping." },
   { cat: "vocab", q: "Le quadriceps est formé de…", bonne: "Droit antérieur, vaste médial, vaste latéral, vaste intermédiaire", fausses: ["Biceps fémoral, semi-tendineux, semi-membraneux, gracile", "Grand, moyen et petit fessier, tenseur du fascia lata", "Pectiné, court, long et grand adducteur"], exp: "Quatre chefs. La fiche « quadriceps machine » cite les trois vastes." },
   { cat: "vocab", q: "Dans les fiches, que signifie « AB » (ex. « les AB reposant sur les cuisses ») ?", bonne: "Avant-bras", fausses: ["Abdominaux", "Abducteurs", "Articulation du bassin"], exp: "Extension des poignets : « les AB reposant sur les cuisses ou banc ». Dips : « fléchir complètement les AB pour amener la poitrine au niveau des barres »." },
-  { cat: "vocab", q: "Adduction et abduction : quelle est la bonne définition ?", bonne: "Adduction = rapprocher le membre du corps ; abduction = l’écarter", fausses: ["Adduction = écarter le membre ; abduction = le rapprocher", "Les deux veulent dire écarter", "Ce sont deux mots pour la flexion de la hanche"], exp: "Machine à adducteurs : fermer les jambes. Machine à abducteurs : ouvrir les jambes. Abduction au sol : élévation latérale de la jambe." }
 ];
 
-// Questions rédigées construites à partir de listes (variantes de pompes, exceptions)
-POMPES_VAR.forEach(([variante, cible]) => {
-  QR.push({ exo: "pompes", cat: "vocab", h: "notes", q: `Pompes, variante « ${variante.toLowerCase()} » : quelle partie est surtout ciblée ?`, bonne: cible, fausses: POMPES_VAR.filter(v => v[1] !== cible).map(v => v[1]), exp: EXP_POMPES });
-  QR.push({ exo: "pompes", cat: "vocab", h: "notes", q: `Pompes : quelle variante pour cibler ${cible.charAt(0).toLowerCase() + cible.slice(1)} ?`, bonne: variante, fausses: POMPES_VAR.filter(v => v[0] !== variante).map(v => v[0]), exp: EXP_POMPES });
-});
+// Questions rédigées construites à partir de listes (exceptions)
 QR.push({ cat: "souffle", gen: () => {
   const bonnes = EXOS.filter(e => dansPerimetre(e) && e.resp && e.resp.type === "adeq");
   const fausses = prendre(EXOS.filter(e => dansPerimetre(e) && e.resp && e.resp.type === "fin"), 3);
@@ -1672,7 +1606,6 @@ function rendreMemo() {
     `<h4>Respiration</h4><ul><li>En général : on <b>expire à la fin de la phase d’effort</b> (on pousse, on tire, on soulève).</li><li>Fentes marchées et alternées : expiration <b>à la descente des hanches</b> (= freinage).</li><li>Redressement du tronc, traction verticale, élévation latérale : respiration <b>en adéquation avec les mouvements de la cage thoracique</b>.</li><li>Abdos alternatifs : expirer à chaque changement. Gainage : méthode du <b>vacuum</b>.</li><li>Pull over : inspirer en gonflant la poitrine au maximum.</li></ul>` +
     `<h4>Rythme</h4><ul><li>En général : effort en <b>1 temps</b>, freinage (retour) en <b>2 temps</b> ; 1 temps ≈ 1 seconde.</li><li>Développé couché : descendre en 2 temps, remonter en 1 ou 2. Développé incliné, squat, triceps un bras : flexion en 2 temps, extension en 1 ou 2.</li><li>Redressement du tronc : monter en 2 temps, descendre en 2 temps. Élévation genoux : grouper en 1 temps, descendre en 1 ou 2. Extension des pieds : 1 temps, puis 1 ou 2.</li><li>Stepping : assez lent. Fentes marchées : lent, en dissociant chaque phase. Abdos alternatifs : un changement par seconde.</li></ul>` +
     `<h4>Les squats</h4>${EXP_SQUATS}` +
-    `<h4>Variantes de pompes</h4>${EXP_POMPES}` +
     `<h4>Vocabulaire</h4><ul><li><b>Hyperlordose</b> : cambrure excessive du bas du dos.</li><li><b>Rétroversion</b> du bassin : bascule vers l’arrière (cambrure effacée) ; <b>antéversion</b> : bascule vers l’avant.</li><li><b>Pronation</b> : paumes vers le bas ; <b>supination</b> : paumes vers le haut ; <b>prise neutre</b> : paumes face à face.</li><li><b>Flexion dorsale</b> du pied : pointe relevée vers le tibia.</li><li><b>Adduction</b> : rapprocher ; <b>abduction</b> : écarter.</li><li><b>Triceps sural</b> : gastrocnémiens + soléaire (mollet).</li><li><b>AB</b> dans les fiches : avant-bras.</li></ul>`;
 }
 
