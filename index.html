@@ -168,6 +168,10 @@ main {
 .opt.faux .signe { color: var(--ko); }
 .opt.manque { border-style: dashed; background: #fff; }
 
+.options.banque { display: flex; flex-wrap: wrap; gap: 8px; }
+.options.banque .opt { width: auto; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: .97rem; }
+.options.banque .lettre { display: none; }
+.options.banque .opt .signe { margin-left: 2px; }
 .assoc { display: grid; gap: 10px; }
 .as-ligne { border: 2px solid var(--ligne); border-radius: 12px; padding: 10px 12px; background: #fff; }
 .as-ligne.juste { border-color: var(--ok); background: var(--ok-fond); }
@@ -340,7 +344,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
       <div class="puces" id="choix-zones"></div>
       <div class="avert" id="avert-choix" hidden></div>
       <button type="button" class="btn-principal" id="btn-go">Commencer</button>
-      <button type="button" class="btn-second" id="btn-muscles">Test muscles ↔ exercices uniquement</button>
+      <button type="button" class="btn-second" id="btn-muscles">Test muscles : donner les muscles de chaque exercice</button>
       <p class="petit" style="margin:12px 0 0">Rien n’est enregistré : tout reste dans cette page, et les fiches cochées s’effacent si tu la recharges. Raccourcis clavier : touches 1 à 9 pour répondre, Entrée pour continuer.</p>
     </div>
   </section>
@@ -402,7 +406,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
       <div class="progression"><div id="mf-prog"></div></div>
       <p class="petit" style="margin:0">Étudie une fiche, entraîne-toi dessus, puis appuie sur « Je connais cette fiche ». Le test mélange toutes les fiches que tu connais.</p>
       <button type="button" class="btn-principal" id="btn-test-fiches" disabled>Coche d’abord une fiche</button>
-      <button type="button" class="btn-second" id="btn-test-muscles" disabled>Tester les muscles de mes fiches</button>
+      <button type="button" class="btn-second" id="btn-test-muscles" disabled>Donner les muscles de mes fiches</button>
       <p class="petit" id="mf-nbq" style="margin:8px 0 0;text-align:center"></p>
     </div>
     <div class="carte memo" id="carte-memo">
@@ -808,8 +812,8 @@ const assez = (liste, n) => liste.length >= (PERIMETRE ? 1 : n);
 const musclesPossibles = () => PERIMETRE ? [...new Set(EXOS.filter(dansPerimetre).flatMap(e => e.muscles))] : TOUS_MUSCLES;
 
 // Muscles pièges : aucune famille commune avec l’exercice, et pas deux pièges de la même famille
-function leurresMuscles(exclure, n, zonePref) {
-  const cands = melange(musclesPossibles().filter(m => !famillesDe(m).some(f => exclure.has(f))));
+function leurresMuscles(exclure, n, zonePref, permis = () => true) {
+  const cands = melange(musclesPossibles().filter(m => !famillesDe(m).some(f => exclure.has(f)) && permis(m)));
   cands.sort((a, b) => (zoneMuscle(b) === zonePref) - (zoneMuscle(a) === zonePref));
   const pris = [], famPrises = new Set();
   for (const m of cands) {
@@ -848,10 +852,12 @@ function Q(o) {
   const vus = new Set(o.options.map(op => norm(op.t)));
   if (vus.size !== o.options.length || !o.options.some(op => op.ok)) return null;
   if (o.tri) { o.options = melange(o.options); o.options.sort((a, b) => compareNombres(a.t, b.t)); }
+  else if (o.alpha) o.options.sort((a, b) => a.t.localeCompare(b.t, "fr"));
   else if (!o.fixe) o.options = melange(o.options);
   return o;
 }
 
+const FAM_LOIN_GAINAGE = new Set(["flex_coude", "avbras", "mollet", "ronds", "triceps"]);
 const listeMusclesOptions = noms => `<ul>${noms.map(e => `<li><b>${esc(e.nom)}</b> : ${esc(e.muscles.join(", "))}</li>`).join("")}</ul>`;
 const RYTHME_TXT = { "1": "1 temps", "2": "2 temps", "12": "1 ou 2 temps", "3": "3 temps" };
 const RYTHME_SET = { "1": [1], "2": [2], "12": [1, 2], "3": [3] };
@@ -1004,6 +1010,18 @@ const GEN = {
       texte: `Quel est le rythme de l’exercice ${guill(e.nom)} ?`,
       options: [{ t: bonne, ok: true }, ...fausses.map(t => ({ t, ok: false }))],
       exp: `<p>Fiche : ${guill(esc(r.txt))}.</p><p class="memo-regle">${REGLE_RYTHME}</p>`, fiche: { id: e.id, h: "rythme" } });
+  },
+  // Donner tous les muscles d’un exercice : cocher ceux de la fiche dans une banque de muscles (ordre alphabétique)
+  MX(e) {
+    // gainage : muscles venus d’un schéma, les pièges sont pris dans des familles qui n’y jouent aucun rôle
+    const permis = e.schema ? m => famillesDe(m).every(f => FAM_LOIN_GAINAGE.has(f)) : undefined;
+    const leurres = leurresMuscles(famillesExo(e), Math.max(4, 10 - e.muscles.length), e.zone, permis);
+    if (!assez(leurres, 4)) return null;
+    return Q({ cle: `MX:${e.id}`, type: "MX", cat: "muscles", exo: e.id, multi: true, alpha: true, banque: true,
+      texte: `Donne tous les muscles sollicités par l’exercice ${guill(e.nom)}.`,
+      options: [...e.muscles.map(t => ({ t, ok: true })), ...leurres.map(t => ({ t, ok: false }))],
+      exp: `<p>Muscles de la fiche ${guill(e.nom)}${e.schema ? " (d’après le schéma du cours)" : ""} : <b>${esc(e.muscles.join(", "))}</b>.</p>`,
+      fiche: { id: e.id, h: "muscles" } });
   },
   // Relier chaque liste de muscles à son exercice (2 ou 3 exercices aux muscles tous différents)
   AS(e) {
@@ -1266,6 +1284,9 @@ function genererH(h, i) {
    ============================================================= */
 // f.exo : une seule fiche (ou "memo" pour « À retenir ») ; f.exos : les fiches cochées ; sinon f.zones
 function construireCandidats(f) {
+  // test « donner les muscles » : une question MX par exercice, chacun une seule fois
+  if (f.donner) return EXOS.filter(e => f.exos ? f.exos.has(e.id) : f.zones.has(e.zone))
+    .map(e => ({ k: "MX:" + e.id, type: "MX", exo: e.id, cat: "muscles", poids: 1 }));
   const c = [];
   for (const e of EXOS) {
     if (f.exo ? e.id !== f.exo : f.exos ? !f.exos.has(e.id) : !f.zones.has(e.zone)) continue;
@@ -1326,7 +1347,7 @@ function tirerQuestion(s) {
 function rebattre(q) {
   const copie = { ...q, options: q.options.map(o => ({ ...o })) };
   if (q.assoc) copie.assoc = { exos: melange(q.assoc.exos), lignes: melange(q.assoc.lignes) };
-  if (!q.tri && !q.fixe) copie.options = melange(copie.options);
+  if (!q.tri && !q.fixe && !q.alpha) copie.options = melange(copie.options);
   return copie;
 }
 
@@ -1363,13 +1384,15 @@ function ficheHTML(e, h) {
 function demarrer(opts = {}) {
   S.derniersOpts = opts.liste ? S.derniersOpts : opts;
   const miennes = !opts.exo && !opts.liste && S.mode === "miennes";
-  const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : opts.muscles ? new Set(["muscles"]) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null,
-    exos: miennes ? new Set(S.connues) : null };
+  const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : opts.donner ? new Set(["muscles"]) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null,
+    exos: miennes ? new Set(S.connues) : null, donner: !!opts.donner };
   PERIMETRE = miennes ? new Set([...S.connues].filter(id => EXO[id])) : null;
-  const total = opts.liste ? opts.liste.length : (opts.exo ? 10 : (S.nb || Infinity));
+  const candidats = opts.liste ? [] : construireCandidats(filtre);
+  // le test « donner les muscles » passe une fois sur chaque exercice, quel que soit le nombre de questions choisi
+  const total = opts.liste ? opts.liste.length : opts.exo ? 10 : opts.donner ? candidats.length : (S.nb || Infinity);
   const s = { filtre, total, liste: opts.liste || null, index: 0, score: 0, reponses: [],
-    candidats: opts.liste ? [] : construireCandidats(filtre), utilises: new Set(), cles: new Set(), parExo: {}, dernierExo: null,
-    q: null, repondu: false, selection: new Set(), enCours: true, sansRepet: miennes, epuise: false };
+    candidats, utilises: new Set(), cles: new Set(), parExo: {}, dernierExo: null,
+    q: null, repondu: false, selection: new Set(), enCours: true, sansRepet: miennes || !!opts.donner, epuise: false };
   if (!s.liste && !s.candidats.length) {
     afficherVue("accueil");
     $("avert-choix").textContent = miennes
@@ -1411,9 +1434,11 @@ function rendreQuestion() {
     ul.hidden = false;
   } else { ul.hidden = true; ul.innerHTML = ""; }
   $("q-multi").hidden = !q.multi && !q.assoc;
-  $("q-multi").textContent = q.assoc ? "Pour chaque liste, choisis l’exercice, puis valide." : "Plusieurs réponses : coche toutes les bonnes puis valide.";
+  $("q-multi").textContent = q.assoc ? "Pour chaque liste, choisis l’exercice, puis valide."
+    : q.banque ? "Coche tous les muscles de la fiche, puis valide." : "Plusieurs réponses : coche toutes les bonnes puis valide.";
   const box = $("q-options");
   box.innerHTML = "";
+  box.classList.toggle("banque", !!q.banque);
   if (q.assoc) {
     s.assocChoix = q.assoc.lignes.map(() => null);
     box.innerHTML = `<div class="assoc">${q.assoc.lignes.map((id, l) =>
@@ -1494,7 +1519,11 @@ function valider(choisis) {
 
   const bonnes = q.options.filter(o => o.ok).map(o => o.t);
   let html = `<div class="verdict ${ok ? "ok" : "ko"}">${ok ? "✓ Bonne réponse" : "✗ Raté"}</div>`;
-  if (!ok && !q.assoc) html += `<p class="bonne-rep">${bonnes.length > 1 ? "Les bonnes réponses" : "La bonne réponse"} : <b>${esc(bonnes.join(" · "))}</b></p>`;
+  if (q.banque) {
+    const nb = q.options.filter(o => o.ok).length, trouves = q.options.filter((o, i) => o.ok && choisis.has(i)).length;
+    const trop = q.options.filter((o, i) => !o.ok && choisis.has(i)).length;
+    html += `<p class="bonne-rep">Muscles trouvés : <b>${trouves} / ${nb}</b>${trop ? ` · en trop : <b>${trop}</b>` : ""}</p>`;
+  } else if (!ok && !q.assoc) html += `<p class="bonne-rep">${bonnes.length > 1 ? "Les bonnes réponses" : "La bonne réponse"} : <b>${esc(bonnes.join(" · "))}</b></p>`;
   if (!ok && q.assoc) html += `<p class="bonne-rep">Les bonnes associations sont en vert.</p>`;
   html += `<div class="exp">${q.exp}${sourcesHTML(q, choisis)}</div>`;
   if (q.fiche && EXO[q.fiche.id]) html += `<details class="fiche-mini"><summary>Voir la fiche « ${esc(EXO[q.fiche.id].nom)} »</summary>${ficheHTML(EXO[q.fiche.id], q.fiche.h)}</details>`;
@@ -1747,8 +1776,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (o) ouvrirFiche(o.dataset.ouvrir);
   });
   $("btn-test-fiches").addEventListener("click", () => testerMesFiches());
-  $("btn-test-muscles").addEventListener("click", () => testerMesFiches({ muscles: true }));
-  $("btn-muscles").addEventListener("click", () => demarrer({ muscles: true }));
+  $("btn-test-muscles").addEventListener("click", () => testerMesFiches({ donner: true }));
+  $("btn-muscles").addEventListener("click", () => demarrer({ donner: true }));
   $("q-options").addEventListener("click", ev => {
     const b = ev.target.closest(".as-btn");
     if (b) choisirAssoc(+b.dataset.l, +b.dataset.k);
