@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Muscu QCM · Révisions</title>
-<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : muscles sollicités, postures, consignes, respiration, rythme et charges de départ de 34 exercices. Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
+<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : exercices et muscles sollicités (34 exercices). Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
 <meta name="description" content="QCM interactifs pour réviser le cours d’initiation à la musculation (1re bac Ergo).">
 <meta name="theme-color" content="#17191c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317191c'/%3E%3Crect x='5' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3Crect x='11' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='22' width='14' height='4' rx='1' fill='%23fff'/%3E%3Crect x='31' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='38' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3C/svg%3E">
@@ -211,6 +211,8 @@ details.fiche-mini[open] > summary::before { content: "▾ "; }
 .f-sec h4 { margin: 0 0 4px; font-size: .95rem; text-transform: uppercase; letter-spacing: .05em; color: var(--doux); }
 .f-sec ul { margin: 0; padding-left: 18px; }
 .f-sec p { margin: 0; }
+.f-reste { margin-top: 8px; }
+.f-reste > summary { cursor: pointer; padding: 6px 10px; font-size: .9rem; color: var(--doux); }
 .f-sec.surligne { background: #fff3ec; box-shadow: inset 3px 0 0 var(--accent); }
 .muscles { display: flex; flex-wrap: wrap; gap: 6px; }
 .muscles span { background: var(--encre); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .88rem; font-weight: 600; }
@@ -314,7 +316,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
   <section id="vue-accueil">
     <div class="carte intro">
       <h2>Révise ton cours en QCM</h2>
-      <p>Chaque série est tirée au hasard : questions, propositions et ordre changent à chaque fois. Après chaque réponse, tu as l’explication et la fiche de l’exercice.</p>
+      <p>À l’examen, il n’y a que les exercices et leurs muscles : toutes les questions portent là-dessus. Chaque série est tirée au hasard : questions, propositions et ordre changent à chaque fois. Après chaque réponse, tu as l’explication et la fiche de l’exercice.</p>
       <div class="chiffres">
         <div><b id="nb-exos">0</b><span>exercices</span></div>
         <div><b id="nb-redigees">0</b><span>questions rédigées</span></div>
@@ -340,8 +342,6 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
         <div id="puces-fiches"></div>
         <button type="button" class="lien" id="fiches-effacer" style="margin-top:8px">Tout décocher</button>
       </div>
-      <h3>Thèmes</h3>
-      <div class="puces" id="choix-cats"></div>
       <h3 id="titre-zones">Parties du corps</h3>
       <div class="puces" id="choix-zones"></div>
       <div class="avert" id="avert-choix" hidden></div>
@@ -408,10 +408,10 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
   <section id="vue-fiches" hidden>
     <div class="carte">
       <h3>Mes fiches</h3>
-      <p class="mf-compte"><b id="mf-nb">0</b> / <span id="mf-total">40</span> fiches connues<span id="mf-memo"></span></p>
+      <p class="mf-compte"><b id="mf-nb">0</b> / <span id="mf-total">40</span> fiches connues</p>
       <div class="progression"><div id="mf-prog"></div></div>
-      <p class="petit" style="margin:0">Étudie une fiche, entraîne-toi dessus, puis appuie sur « Je connais cette fiche ». Le test mélange toutes les fiches que tu connais.</p>
-      <button type="button" class="btn-principal" id="btn-test-fiches" disabled>Coche d’abord une fiche</button>
+      <p class="petit" style="margin:0">Étudie une fiche, entraîne-toi dessus, puis appuie sur « Je connais cette fiche ». Le test mélange toutes les fiches que tu connais (au moins deux).</p>
+      <button type="button" class="btn-principal" id="btn-test-fiches" disabled>Coche d’abord deux fiches</button>
       <button type="button" class="btn-second" id="btn-test-nom" disabled>Mes fiches : muscles → nom</button>
       <button type="button" class="btn-second" id="btn-test-muscles" disabled>Mes fiches : exercice → muscles</button>
       <p class="petit" id="mf-nbq" style="margin:8px 0 0;text-align:center"></p>
@@ -420,8 +420,6 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
       <details open id="memo-details">
         <summary>À retenir</summary>
         <div id="memo-contenu"></div>
-        <button type="button" class="btn-second" data-entrainer="memo">S’entraîner sur « À retenir » (10 questions)</button>
-        <button type="button" class="btn-connue" data-connue="memo" data-libelle="Je connais « À retenir »" aria-pressed="false">Je connais « À retenir »</button>
       </details>
     </div>
     <div class="recherche"><input type="search" id="fiche-cherche" placeholder="Chercher un exercice ou un muscle…" autocomplete="off"></div>
@@ -440,12 +438,10 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
    affichée et peut être une bonne réponse, jamais une mauvaise.
    ============================================================= */
 const ZONES = { haut: "Haut du corps", bas: "Bas du corps", tronc: "Tronc & abdos" };
+// À l’examen : seulement les exercices et leurs muscles. Les autres thèmes (technique, souffle, charges, vocab)
+// ne sont plus tirés ; leurs générateurs et questions restent dans le code, il suffit de les remettre ici.
 const CATS = {
-  muscles: "Muscles",
-  technique: "Postures & consignes",
-  souffle: "Respiration & rythme",
-  charges: "Charges de départ",
-  vocab: "Vocabulaire & variantes"
+  muscles: "Muscles"
 };
 
 const EXOS = [
@@ -1149,10 +1145,10 @@ const QR = [
   { exo: "sq", cat: "technique", h: "consignes", q: "Squat : position du bassin pendant la flexion ?", bonne: "Légère antéversion", fausses: ["Rétroversion, dos arrondi", "Forte antéversion, dos très cambré", "Aucune consigne sur le bassin"], exp: "« Flexion des jambes : légère antéversion du bassin ; inclinaison du tronc vers l’avant ; poids du corps sur les talons »." },
   { exo: "sq", cat: "technique", h: "consignes", q: "Squat : que ne faut-il PAS faire en bas du mouvement ?", bonne: "S’asseoir sur le banc", fausses: ["Garder le poids sur les talons", "Incliner le tronc vers l’avant", "Garder une légère antéversion du bassin"], exp: "« Ne pas s’asseoir sur le banc »." },
   { exo: "sq", cat: "vocab", h: "notes", q: "Quel squat aborder en premier avec des débutants ?", bonne: "Le squat nuque", fausses: ["Le squat clavicule", "Le squat complet", "Le squat partiel"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "vocab", h: "notes", q: "Quel squat sollicite le plus les fessiers (fessiers +++) ?", bonne: "Le squat complet", fausses: ["Le squat nuque", "Le squat clavicule", "Le squat partiel"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "vocab", h: "notes", q: "Le squat clavicule sollicite surtout…", bonne: "Les quadriceps (+++)", fausses: ["Les fessiers (+++)", "Les ischio-jambiers (+++)", "Les mollets (+++)"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "vocab", h: "notes", q: "Le squat partiel sollicite surtout…", bonne: "Les quadriceps (+++)", fausses: ["Les fessiers (+++)", "Les adducteurs (+++)", "Les abdominaux (+++)"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "vocab", h: "notes", q: "Pourquoi le squat complet sollicite-t-il davantage les fessiers ?", bonne: "Amplitude complète : fessiers et quadriceps sont étirés avant la contraction, en passant la parallèle au sol", fausses: ["Parce que la barre est posée sur les clavicules", "Parce qu’on ne descend que de quelques centimètres", "Parce que les talons sont décollés du sol"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "muscles", h: "notes", q: "Quel squat sollicite le plus les fessiers (fessiers +++) ?", bonne: "Le squat complet", fausses: ["Le squat nuque", "Le squat clavicule", "Le squat partiel"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "muscles", h: "notes", q: "Le squat clavicule sollicite surtout…", bonne: "Les quadriceps (+++)", fausses: ["Les fessiers (+++)", "Les ischio-jambiers (+++)", "Les mollets (+++)"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "muscles", h: "notes", q: "Le squat partiel sollicite surtout…", bonne: "Les quadriceps (+++)", fausses: ["Les fessiers (+++)", "Les adducteurs (+++)", "Les abdominaux (+++)"], exp: EXP_SQUATS },
+  { exo: "sq", cat: "muscles", h: "notes", q: "Pourquoi le squat complet sollicite-t-il davantage les fessiers ?", bonne: "Amplitude complète : fessiers et quadriceps sont étirés avant la contraction, en passant la parallèle au sol", fausses: ["Parce que la barre est posée sur les clavicules", "Parce qu’on ne descend que de quelques centimètres", "Parce que les talons sont décollés du sol"], exp: EXP_SQUATS },
   { exo: "sq", cat: "vocab", h: "notes", q: "Quel est l’intérêt du squat nuque ?", bonne: "Position très facile à obtenir", fausses: ["Quadriceps +++", "Fessiers +++ grâce à l’amplitude complète", "Il ne travaille que les mollets"], exp: EXP_SQUATS },
   { exo: "sqe", cat: "technique", h: "posture", q: "Squat jambes écartées : comment placer les pieds ?", bonne: "Jambes largement écartées, pointes de pieds tournées vers l’extérieur", fausses: ["Pieds serrés, pointes vers l’intérieur", "Pieds écartés largeur du bassin, pointes droites", "Un pied devant l’autre"], exp: "Posture : « idem que le squat ; les jambes sont largement écartées ; pointes de pieds tournées vers l’extérieur »." },
   // Bras
@@ -1189,8 +1185,8 @@ const QR = [
   { cat: "vocab", q: "Une prise en pronation, c’est…", bonne: "Paumes tournées vers le bas (dos des mains vers le haut)", fausses: ["Paumes tournées vers le haut", "Paumes face à face, pouces vers le haut", "Une main vers le haut, l’autre vers le bas"], exp: EXP_PRISES },
   { cat: "vocab", q: "Une prise neutre, c’est…", bonne: "Paumes face à face, pouces vers le haut", fausses: ["Paumes vers le bas", "Paumes vers le haut", "Mains croisées l’une sur l’autre"], exp: EXP_PRISES },
   { cat: "vocab", q: "Le bassin en rétroversion, c’est…", bonne: "Bassin basculé vers l’arrière : la cambrure lombaire s’efface", fausses: ["Bassin basculé vers l’avant : le bas du dos se creuse", "Bassin tourné sur le côté", "Bassin décollé du support"], exp: "Rétroversion : demandée à l’élévation des genoux. Antéversion (bascule vers l’avant) : légère au squat." },
-  { cat: "vocab", q: "Le triceps sural regroupe…", bonne: "Les gastrocnémiens (jumeaux) et le soléaire", fausses: ["Les trois chefs du triceps du bras", "Le biceps fémoral et le semi-tendineux", "Le droit antérieur et les vastes"], exp: "C’est le muscle du mollet, travaillé à l’extension des pieds (jambes tendues). Les gastrocnémiens sont aussi cités au stepping." },
-  { cat: "vocab", q: "Le quadriceps est formé de…", bonne: "Droit antérieur, vaste médial, vaste latéral, vaste intermédiaire", fausses: ["Biceps fémoral, semi-tendineux, semi-membraneux, gracile", "Grand, moyen et petit fessier, tenseur du fascia lata", "Pectiné, court, long et grand adducteur"], exp: "Quatre chefs. La fiche « quadriceps machine » cite les trois vastes." },
+  { exo: "xp", cat: "muscles", h: "muscles", q: "Le triceps sural regroupe…", bonne: "Les gastrocnémiens (jumeaux) et le soléaire", fausses: ["Les trois chefs du triceps du bras", "Le biceps fémoral et le semi-tendineux", "Le droit antérieur et les vastes"], exp: "C’est le muscle du mollet, travaillé à l’extension des pieds (jambes tendues). Les gastrocnémiens sont aussi cités au stepping." },
+  { exo: "qm", cat: "muscles", h: "muscles", q: "Le quadriceps est formé de…", bonne: "Droit antérieur, vaste médial, vaste latéral, vaste intermédiaire", fausses: ["Biceps fémoral, semi-tendineux, semi-membraneux, gracile", "Grand, moyen et petit fessier, tenseur du fascia lata", "Pectiné, court, long et grand adducteur"], exp: "Quatre chefs. La fiche « quadriceps machine » cite les trois vastes." },
   { cat: "vocab", q: "Dans les fiches, que signifie « AB » (ex. « les AB reposant sur les cuisses ») ?", bonne: "Avant-bras", fausses: ["Abdominaux", "Abducteurs", "Articulation du bassin"], exp: "Extension des poignets : « les AB reposant sur les cuisses ou banc ». Dips : « fléchir complètement les AB pour amener la poitrine au niveau des barres »." },
 ];
 
@@ -1314,7 +1310,7 @@ function rebattre(q) {
    Affichage
    ============================================================= */
 const $ = id => document.getElementById(id);
-// S.connues : fiches que l’on dit connaître (ids d’EXOS, plus "memo" pour « À retenir ») ; rien n’est enregistré
+// S.connues : fiches que l’on dit connaître (ids d’EXOS) ; rien n’est enregistré
 const S = { nb: 20, cats: new Set(Object.keys(CATS)), zones: new Set(Object.keys(ZONES)), mode: "toutes", connues: new Set(),
   serie: null, derniersOpts: {} };
 const nomFiche = id => id === "memo" ? "À retenir" : EXO[id].nom;
@@ -1331,12 +1327,15 @@ function ficheHTML(e, h) {
   const liste = a => a && a.length ? `<ul>${a.map(l => `<li>${esc(propre(l))}</li>`).join("")}</ul>` : "";
   return `<div class="fiche-corps">` +
     sec("muscles", "Muscles sollicités", `<div class="muscles">${e.muscles.map(m => `<span>${esc(m)}</span>`).join("")}</div>`) +
+    sec("notes", "À noter", liste(e.notes)) +
+    // pas à l’examen : replié, ouvert seulement si la question porte dessus
+    `<details class="f-reste"${["posture", "consignes", "respiration", "rythme", "charge"].includes(h) ? " open" : ""}><summary>Le reste de la fiche (pas à l’examen)</summary>` +
     sec("posture", "Posture de départ", liste(e.posture)) +
     sec("consignes", "Consignes", liste(e.consignes)) +
     sec("respiration", "Respiration", e.resp ? `<p>${esc(e.resp.txt)}</p>` : "") +
     sec("rythme", "Rythme", e.rythme ? `<p>${esc(e.rythme.txt)}</p>` : "") +
     sec("charge", "Charge de départ", e.charge ? `<p>Filles : <b>${esc(e.charge.f)}</b> · Garçons : <b>${esc(e.charge.g)}</b></p>` : "") +
-    sec("notes", "À noter", liste(e.notes)) +
+    `</details>` +
     `<p class="f-page">Cours, page ${e.page}</p></div>`;
 }
 
@@ -1355,8 +1354,8 @@ function demarrer(opts = {}) {
   if (!s.liste && !s.candidats.length) {
     afficherVue("accueil");
     $("avert-choix").textContent = miennes
-      ? "Aucune question sur tes fiches pour ces thèmes (ex. pas de charges pour le gainage) : ajoute un thème ou une fiche."
-      : "Aucune question pour ce choix (ex. pas de charges en tronc & abdos) : ajoute un thème ou une partie du corps.";
+      ? "Aucune question sur tes fiches : coche d’autres fiches."
+      : "Aucune question pour ce choix : ajoute une partie du corps.";
     $("avert-choix").hidden = false;
     return;
   }
@@ -1518,7 +1517,7 @@ function terminer() {
   if (!n) {
     afficherVue("accueil");
     if (s.epuise) {
-      $("avert-choix").textContent = "Pas de question possible avec ces fiches et ces thèmes : coche d’autres fiches ou ajoute un thème.";
+      $("avert-choix").textContent = "Pas de question possible avec ces fiches : coche d’autres fiches.";
       $("avert-choix").hidden = false;
     }
     return;
@@ -1536,10 +1535,10 @@ function terminer() {
     (pct >= 90 ? "Lance une autre série pour vérifier que ça tient." : pct >= 70 ? "Refais tes erreurs, puis une nouvelle série." : "Relis les erreurs ci-dessous, puis refais-les.");
   const parCat = {};
   s.reponses.forEach(r => { const k = r.q.cat; parCat[k] = parCat[k] || { ok: 0, n: 0 }; parCat[k].n++; if (r.ok) parCat[k].ok++; });
-  $("fin-themes").innerHTML = Object.keys(CATS).filter(k => parCat[k]).map(k =>
+  $("fin-themes").innerHTML = Object.keys(CATS).filter(k => parCat[k]).length < 2 ? "" : Object.keys(CATS).filter(k => parCat[k]).map(k =>
     `<div class="pt-ligne"><span>${CATS[k]}</span><b>${parCat[k].ok} / ${parCat[k].n}</b><div class="pt-barre"><div style="width:${(parCat[k].ok / parCat[k].n) * 100}%"></div></div></div>`).join("");
   $("fin-epuise").hidden = !s.epuise;
-  $("fin-epuise").textContent = `Tes fiches cochées ne donnent que ${n} question${n > 1 ? "s" : ""} différente${n > 1 ? "s" : ""} pour ces thèmes. ` +
+  $("fin-epuise").textContent = `Tes fiches cochées ne donnent que ${n} question${n > 1 ? "s" : ""} différente${n > 1 ? "s" : ""}. ` +
     "Coche d’autres fiches pour une série plus longue, ou entraîne-toi sur une seule fiche dans l’onglet Fiches.";
   const erreurs = s.reponses.filter(r => !r.ok);
   const exoId = S.derniersOpts.exo || null;
@@ -1603,10 +1602,8 @@ function rendreFiches() {
 
 function rendreMemo() {
   $("memo-contenu").innerHTML =
-    `<h4>Respiration</h4><ul><li>En général : on <b>expire à la fin de la phase d’effort</b> (on pousse, on tire, on soulève).</li><li>Fentes marchées et alternées : expiration <b>à la descente des hanches</b> (= freinage).</li><li>Redressement du tronc, traction verticale, élévation latérale : respiration <b>en adéquation avec les mouvements de la cage thoracique</b>.</li><li>Abdos alternatifs : expirer à chaque changement. Gainage : méthode du <b>vacuum</b>.</li><li>Pull over : inspirer en gonflant la poitrine au maximum.</li></ul>` +
-    `<h4>Rythme</h4><ul><li>En général : effort en <b>1 temps</b>, freinage (retour) en <b>2 temps</b> ; 1 temps ≈ 1 seconde.</li><li>Développé couché : descendre en 2 temps, remonter en 1 ou 2. Développé incliné, squat, triceps un bras : flexion en 2 temps, extension en 1 ou 2.</li><li>Redressement du tronc : monter en 2 temps, descendre en 2 temps. Élévation genoux : grouper en 1 temps, descendre en 1 ou 2. Extension des pieds : 1 temps, puis 1 ou 2.</li><li>Stepping : assez lent. Fentes marchées : lent, en dissociant chaque phase. Abdos alternatifs : un changement par seconde.</li></ul>` +
-    `<h4>Les squats</h4>${EXP_SQUATS}` +
-    `<h4>Vocabulaire</h4><ul><li><b>Hyperlordose</b> : cambrure excessive du bas du dos.</li><li><b>Rétroversion</b> du bassin : bascule vers l’arrière (cambrure effacée) ; <b>antéversion</b> : bascule vers l’avant.</li><li><b>Pronation</b> : paumes vers le bas ; <b>supination</b> : paumes vers le haut ; <b>prise neutre</b> : paumes face à face.</li><li><b>Flexion dorsale</b> du pied : pointe relevée vers le tibia.</li><li><b>Adduction</b> : rapprocher ; <b>abduction</b> : écarter.</li><li><b>Triceps sural</b> : gastrocnémiens + soléaire (mollet).</li><li><b>AB</b> dans les fiches : avant-bras.</li></ul>`;
+    `<h4>Groupes de muscles</h4><ul><li><b>Quadriceps</b> : droit antérieur, vaste médial, vaste latéral, vaste intermédiaire.</li><li><b>Triceps sural</b> (mollet) : gastrocnémiens (jumeaux) et soléaire.</li><li><b>Obliques</b> : au crunch et au relevé du buste, seulement si le mouvement est latéral.</li><li><b>Trapèze et rhomboïdes</b> : à l’arrière des épaules, en fin de mouvement (omoplates rapprochées).</li></ul>` +
+    `<h4>Les squats</h4>${EXP_SQUATS}`;
 }
 
 /* =============================================================
@@ -1630,12 +1627,14 @@ function majChoix() {
   $("choix-fiches").hidden = !miennes;
   $("titre-zones").hidden = miennes;
   $("choix-zones").hidden = miennes;
-  const msg = !S.cats.size ? "Choisis au moins un thème."
-    : miennes && !S.connues.size ? "Coche au moins une fiche que tu as étudiée."
+  // avec une seule fiche, il n’y a pas d’autres muscles pour faire les mauvaises propositions
+  const nbFiches = EXOS.filter(e => S.connues.has(e.id)).length;
+  const msg = miennes && nbFiches < 2 ? (nbFiches
+      ? "Coche au moins une deuxième fiche : avec une seule, il n’y a pas d’autres muscles pour les mauvaises propositions. Pour une seule fiche, utilise « S’entraîner sur cet exercice » dans l’onglet Fiches."
+      : "Coche au moins deux fiches que tu as étudiées.")
     : !miennes && !S.zones.size ? "Choisis au moins une partie du corps." : "";
   $("btn-go").disabled = !!msg;
-  // le test muscles n’a pas besoin des thèmes cochés
-  $("btn-muscles").disabled = $("btn-nom").disabled = miennes ? !EXOS.some(e => S.connues.has(e.id)) : !S.zones.size;
+  $("btn-muscles").disabled = $("btn-nom").disabled = miennes ? nbFiches < 2 : !S.zones.size;
   $("avert-choix").textContent = msg;
   $("avert-choix").hidden = !msg;
 }
@@ -1652,13 +1651,11 @@ function majConnues() {
   document.querySelectorAll("[data-badge]").forEach(x => { x.hidden = !S.connues.has(x.dataset.badge); });
   $("mf-nb").textContent = nbExos;
   $("mf-prog").style.width = (nbExos / EXOS.length) * 100 + "%";
-  $("mf-memo").textContent = S.connues.has("memo") ? " + « À retenir »" : "";
-  $("btn-test-fiches").disabled = !n;
-  $("btn-test-muscles").disabled = $("btn-test-nom").disabled = !EXOS.some(e => S.connues.has(e.id));
-  $("btn-test-fiches").textContent = n ? `Tester mes fiches (${n})` : "Coche d’abord une fiche";
+  $("btn-test-fiches").disabled = $("btn-test-muscles").disabled = $("btn-test-nom").disabled = nbExos < 2;
+  $("btn-test-fiches").textContent = nbExos >= 2 ? `Tester mes fiches (${nbExos})` : nbExos ? "Coche une deuxième fiche" : "Coche d’abord deux fiches";
   $("mf-nbq").textContent = (S.nb ? `Série de ${S.nb} questions` : "Série sans fin") + " (à régler dans S’entraîner)";
-  $("btn-fin-test").hidden = !n;
-  $("btn-fin-test").textContent = `Tester mes fiches (${n})`;
+  $("btn-fin-test").hidden = nbExos < 2;
+  $("btn-fin-test").textContent = `Tester mes fiches (${nbExos})`;
   majChoix();
 }
 
@@ -1693,8 +1690,7 @@ function ouvrirFiche(id) {
 function initPucesFiches() {
   $("puces-fiches").innerHTML = Object.entries(ZONES).map(([z, titre]) =>
     `<h4>${titre}</h4><div class="puces">${EXOS.filter(e => e.zone === z).map(e =>
-      `<button type="button" class="puce p-fiche" data-connue="${e.id}" aria-pressed="false">${esc(e.nom)}</button>`).join("")}</div>`).join("") +
-    `<h4>Règles générales</h4><div class="puces"><button type="button" class="puce p-fiche" data-connue="memo" aria-pressed="false">À retenir (respiration, rythme, vocabulaire)</button></div>`;
+      `<button type="button" class="puce p-fiche" data-connue="${e.id}" aria-pressed="false">${esc(e.nom)}</button>`).join("")}</div>`).join("");
 }
 
 function compterVariantes() {
@@ -1708,9 +1704,8 @@ function compterVariantes() {
 
 document.addEventListener("DOMContentLoaded", () => {
   $("nb-exos").textContent = EXOS.length;
-  $("nb-redigees").textContent = QR.length;
+  $("nb-redigees").textContent = QR.filter(h => CATS[h.cat]).length;
   $("nb-variantes").textContent = compterVariantes();
-  initPuces("choix-cats", CATS, S.cats);
   initPuces("choix-zones", ZONES, S.zones);
   initPucesFiches();
   $("mf-total").textContent = EXOS.length;
