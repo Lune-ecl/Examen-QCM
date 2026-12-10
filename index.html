@@ -168,6 +168,18 @@ main {
 .opt.faux .signe { color: var(--ko); }
 .opt.manque { border-style: dashed; background: #fff; }
 
+.assoc { display: grid; gap: 10px; }
+.as-ligne { border: 2px solid var(--ligne); border-radius: 12px; padding: 10px 12px; background: #fff; }
+.as-ligne.juste { border-color: var(--ok); background: var(--ok-fond); }
+.as-ligne.faux { border-color: var(--ko); background: var(--ko-fond); }
+.as-muscles { font-weight: 600; margin-bottom: 8px; }
+.as-muscles small { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); }
+.as-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.as-btn { font-size: .9rem; padding: 6px 12px; }
+.as-btn:disabled { cursor: default; }
+.as-btn.juste { background: var(--ok); border-color: var(--ok); color: #fff; }
+.as-btn.faux { background: var(--ko); border-color: var(--ko); color: #fff; }
+.as-erreur { margin: 4px 0 8px; padding-left: 20px; font-size: .95rem; }
 .retour { margin-top: 16px; border-top: 1px solid var(--ligne); padding-top: 16px; animation: monte .25s ease-out; }
 @keyframes monte { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .verdict { font: 800 1.5rem/1 var(--titre); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 8px; }
@@ -328,6 +340,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
       <div class="puces" id="choix-zones"></div>
       <div class="avert" id="avert-choix" hidden></div>
       <button type="button" class="btn-principal" id="btn-go">Commencer</button>
+      <button type="button" class="btn-second" id="btn-muscles">Test muscles ↔ exercices uniquement</button>
       <p class="petit" style="margin:12px 0 0">Rien n’est enregistré : tout reste dans cette page, et les fiches cochées s’effacent si tu la recharges. Raccourcis clavier : touches 1 à 9 pour répondre, Entrée pour continuer.</p>
     </div>
   </section>
@@ -389,6 +402,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
       <div class="progression"><div id="mf-prog"></div></div>
       <p class="petit" style="margin:0">Étudie une fiche, entraîne-toi dessus, puis appuie sur « Je connais cette fiche ». Le test mélange toutes les fiches que tu connais.</p>
       <button type="button" class="btn-principal" id="btn-test-fiches" disabled>Coche d’abord une fiche</button>
+      <button type="button" class="btn-second" id="btn-test-muscles" disabled>Tester les muscles de mes fiches</button>
       <p class="petit" id="mf-nbq" style="margin:8px 0 0;text-align:center"></p>
     </div>
     <div class="carte memo" id="carte-memo">
@@ -991,6 +1005,23 @@ const GEN = {
       options: [{ t: bonne, ok: true }, ...fausses.map(t => ({ t, ok: false }))],
       exp: `<p>Fiche : ${guill(esc(r.txt))}.</p><p class="memo-regle">${REGLE_RYTHME}</p>`, fiche: { id: e.id, h: "rythme" } });
   },
+  // Relier chaque liste de muscles à son exercice (2 ou 3 exercices aux muscles tous différents)
+  AS(e) {
+    const vus = new Set([cleMuscles(e)]), autres = [];
+    const cands = melange(EXOS.filter(x => x.id !== e.id && dansPerimetre(x)));
+    cands.sort((a, b) => (b.zone === e.zone) - (a.zone === e.zone));
+    for (const x of cands) {
+      if (vus.has(cleMuscles(x))) continue;
+      vus.add(cleMuscles(x)); autres.push(x);
+      if (autres.length === 2) break;
+    }
+    if (!assez(autres, 2)) return null;
+    const tous = [e, ...autres];
+    return { cle: `AS:${tous.map(x => x.id).sort().join("+")}`, type: "AS", cat: "muscles", exo: e.id, options: [],
+      texte: "Relie chaque liste de muscles à son exercice.",
+      assoc: { exos: melange(tous.map(x => x.id)), lignes: melange(tous.map(x => x.id)) },
+      exp: `<p>Muscles cités dans les fiches :</p>${listeMusclesOptions(tous)}`, fiche: { id: e.id, h: "muscles" } };
+  },
   CH1(e) {
     const c = e.charge;
     if (!c) return null;
@@ -1030,6 +1061,7 @@ const TYPES = {
   M4: { cat: "muscles", poids: 0.7, ok: e => e.muscles.length >= 3 && !e.schema },
   M5: { cat: "muscles", poids: 1, ok: e => e.muscles.length >= 2 && e.muscles.length <= 7 && !e.schema },
   VF: { cat: "muscles", poids: 0.5, ok: e => !e.schema },
+  AS: { cat: "muscles", poids: 0.9, ok: () => true },
   P1: { cat: "technique", poids: 0.8, ok: e => e.posture.length > 0 },
   C1: { cat: "technique", poids: 0.8, ok: e => e.consignes.length > 0 },
   I1: { cat: "technique", poids: 1, ok: e => uniquesDe(e).length > 0 },
@@ -1293,6 +1325,7 @@ function tirerQuestion(s) {
 // Même question, propositions remélangées (pour « refaire mes erreurs »)
 function rebattre(q) {
   const copie = { ...q, options: q.options.map(o => ({ ...o })) };
+  if (q.assoc) copie.assoc = { exos: melange(q.assoc.exos), lignes: melange(q.assoc.lignes) };
   if (!q.tri && !q.fixe) copie.options = melange(copie.options);
   return copie;
 }
@@ -1330,7 +1363,7 @@ function ficheHTML(e, h) {
 function demarrer(opts = {}) {
   S.derniersOpts = opts.liste ? S.derniersOpts : opts;
   const miennes = !opts.exo && !opts.liste && S.mode === "miennes";
-  const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null,
+  const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : opts.muscles ? new Set(["muscles"]) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null,
     exos: miennes ? new Set(S.connues) : null };
   PERIMETRE = miennes ? new Set([...S.connues].filter(id => EXO[id])) : null;
   const total = opts.liste ? opts.liste.length : (opts.exo ? 10 : (S.nb || Infinity));
@@ -1368,7 +1401,7 @@ function rendreQuestion() {
   $("q-cat").textContent = CATS[q.cat];
   const exo = q.exo ? EXO[q.exo] : null;
   // le nom de l’exercice n’est pas affiché quand c’est lui la réponse
-  const cache = ["M2", "M3", "I1", "CH2"].includes(q.type);
+  const cache = ["M2", "M3", "I1", "CH2", "AS"].includes(q.type);
   $("q-exo").textContent = exo && !cache ? exo.nom : "";
   $("q-exo").hidden = !exo || cache;
   $("q-texte").textContent = q.texte;
@@ -1377,9 +1410,17 @@ function rendreQuestion() {
     ul.innerHTML = q.lignes.map(l => `<li><small>${esc(l.etiquette)}</small>${esc(l.t)}</li>`).join("");
     ul.hidden = false;
   } else { ul.hidden = true; ul.innerHTML = ""; }
-  $("q-multi").hidden = !q.multi;
+  $("q-multi").hidden = !q.multi && !q.assoc;
+  $("q-multi").textContent = q.assoc ? "Pour chaque liste, choisis l’exercice, puis valide." : "Plusieurs réponses : coche toutes les bonnes puis valide.";
   const box = $("q-options");
   box.innerHTML = "";
+  if (q.assoc) {
+    s.assocChoix = q.assoc.lignes.map(() => null);
+    box.innerHTML = `<div class="assoc">${q.assoc.lignes.map((id, l) =>
+      `<div class="as-ligne" data-l="${l}"><div class="as-muscles"><small>Muscles ${l + 1}</small>${esc(EXO[id].muscles.join(" · "))}</div><div class="as-choix">` +
+      q.assoc.exos.map((x, k) => `<button type="button" class="puce as-btn" data-l="${l}" data-k="${k}" aria-pressed="false">${esc(EXO[x].nom)}</button>`).join("") +
+      `</div></div>`).join("")}</div>`;
+  }
   q.options.forEach((op, i) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -1390,7 +1431,7 @@ function rendreQuestion() {
     b.addEventListener("click", () => choisir(i));
     box.appendChild(b);
   });
-  $("btn-valider").hidden = !q.multi;
+  $("btn-valider").hidden = !q.multi && !q.assoc;
   $("btn-valider").disabled = true;
   $("q-retour").hidden = true;
   $("q-retour").innerHTML = "";
@@ -1412,14 +1453,34 @@ function choisir(i) {
   valider(new Set([i]));
 }
 
+// Association : un exercice ne va qu’à une liste, le choisir ailleurs le retire de l’autre liste
+function choisirAssoc(l, k) {
+  const s = S.serie;
+  if (!s || s.repondu || !s.q.assoc) return;
+  s.assocChoix = s.assocChoix.map((v, i) => i === l ? (v === k ? null : k) : (v === k ? null : v));
+  document.querySelectorAll("#q-options .as-btn").forEach(b => b.setAttribute("aria-pressed", s.assocChoix[+b.dataset.l] === +b.dataset.k));
+  $("btn-valider").disabled = s.assocChoix.some(v => v === null);
+}
+
 function valider(choisis) {
   const s = S.serie, q = s.q;
-  const ok = q.options.every((op, i) => op.ok === choisis.has(i));
+  const ok = q.assoc ? q.assoc.lignes.every((id, l) => q.assoc.exos[s.assocChoix[l]] === id)
+    : q.options.every((op, i) => op.ok === choisis.has(i));
   s.repondu = true;
   if (ok) s.score++;
-  s.reponses.push({ q, ok, choix: [...choisis] });
+  s.reponses.push({ q, ok, choix: q.assoc ? s.assocChoix.slice() : [...choisis] });
   s.index++;
 
+  document.querySelectorAll("#q-options .as-ligne").forEach(div => {
+    const l = +div.dataset.l, bon = q.assoc.lignes[l], juste = q.assoc.exos[s.assocChoix[l]] === bon;
+    div.classList.add(juste ? "juste" : "faux");
+    div.querySelectorAll(".as-btn").forEach(b => {
+      const k = +b.dataset.k;
+      b.disabled = true;
+      if (q.assoc.exos[k] === bon) b.classList.add("juste");
+      else if (s.assocChoix[l] === k) b.classList.add("faux");
+    });
+  });
   document.querySelectorAll("#q-options .opt").forEach(b => {
     const i = +b.dataset.i, op = q.options[i], pris = choisis.has(i);
     b.disabled = true;
@@ -1433,7 +1494,8 @@ function valider(choisis) {
 
   const bonnes = q.options.filter(o => o.ok).map(o => o.t);
   let html = `<div class="verdict ${ok ? "ok" : "ko"}">${ok ? "✓ Bonne réponse" : "✗ Raté"}</div>`;
-  if (!ok) html += `<p class="bonne-rep">${bonnes.length > 1 ? "Les bonnes réponses" : "La bonne réponse"} : <b>${esc(bonnes.join(" · "))}</b></p>`;
+  if (!ok && !q.assoc) html += `<p class="bonne-rep">${bonnes.length > 1 ? "Les bonnes réponses" : "La bonne réponse"} : <b>${esc(bonnes.join(" · "))}</b></p>`;
+  if (!ok && q.assoc) html += `<p class="bonne-rep">Les bonnes associations sont en vert.</p>`;
   html += `<div class="exp">${q.exp}${sourcesHTML(q, choisis)}</div>`;
   if (q.fiche && EXO[q.fiche.id]) html += `<details class="fiche-mini"><summary>Voir la fiche « ${esc(EXO[q.fiche.id].nom)} »</summary>${ficheHTML(EXO[q.fiche.id], q.fiche.h)}</details>`;
   $("q-retour").innerHTML = html;
@@ -1511,6 +1573,13 @@ function terminer() {
   $("btn-erreurs").textContent = `Refaire mes erreurs (${erreurs.length})`;
   $("carte-erreurs").hidden = !erreurs.length;
   $("fin-erreurs").innerHTML = erreurs.map(r => {
+    if (r.q.assoc) {
+      const a = r.q.assoc;
+      return `<div class="erreur"><p class="e-q">${esc(r.q.texte)}</p><ul class="as-erreur">${a.lignes.map((id, l) => {
+        const donne = a.exos[r.choix[l]], bon = donne === id;
+        return `<li>${esc(EXO[id].muscles.join(" · "))} → <b class="${bon ? "ok" : "ko"}">${esc(EXO[donne].nom)}</b>${bon ? "" : ` (bonne réponse : <b class="ok">${esc(EXO[id].nom)}</b>)`}</li>`;
+      }).join("")}</ul><div class="exp">${r.q.exp}</div></div>`;
+    }
     const donne = r.choix.map(i => r.q.options[i].t);
     const bonnes = r.q.options.filter(o => o.ok).map(o => o.t);
     return `<div class="erreur"><p class="e-q">${esc(r.q.texte)}</p>` +
@@ -1576,6 +1645,8 @@ function majChoix() {
     : miennes && !S.connues.size ? "Coche au moins une fiche que tu as étudiée."
     : !miennes && !S.zones.size ? "Choisis au moins une partie du corps." : "";
   $("btn-go").disabled = !!msg;
+  // le test muscles n’a pas besoin des thèmes cochés
+  $("btn-muscles").disabled = miennes ? !EXOS.some(e => S.connues.has(e.id)) : !S.zones.size;
   $("avert-choix").textContent = msg;
   $("avert-choix").hidden = !msg;
 }
@@ -1594,6 +1665,7 @@ function majConnues() {
   $("mf-prog").style.width = (nbExos / EXOS.length) * 100 + "%";
   $("mf-memo").textContent = S.connues.has("memo") ? " + « À retenir »" : "";
   $("btn-test-fiches").disabled = !n;
+  $("btn-test-muscles").disabled = !EXOS.some(e => S.connues.has(e.id));
   $("btn-test-fiches").textContent = n ? `Tester mes fiches (${n})` : "Coche d’abord une fiche";
   $("mf-nbq").textContent = (S.nb ? `Série de ${S.nb} questions` : "Série sans fin") + " (à régler dans S’entraîner)";
   $("btn-fin-test").hidden = !n;
@@ -1609,11 +1681,11 @@ function basculerConnue(id) {
   majConnues();
 }
 
-function testerMesFiches() {
+function testerMesFiches(opts = {}) {
   if (!S.connues.size) return;
   S.mode = "miennes";
   majChoix();
-  demarrer({});
+  demarrer(opts);
 }
 
 // Ouvre une fiche dans l’onglet Fiches et la fait défiler à l’écran
@@ -1674,10 +1746,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const o = ev.target.closest("[data-ouvrir]");
     if (o) ouvrirFiche(o.dataset.ouvrir);
   });
-  $("btn-test-fiches").addEventListener("click", testerMesFiches);
-  $("btn-fin-test").addEventListener("click", testerMesFiches);
+  $("btn-test-fiches").addEventListener("click", () => testerMesFiches());
+  $("btn-test-muscles").addEventListener("click", () => testerMesFiches({ muscles: true }));
+  $("btn-muscles").addEventListener("click", () => demarrer({ muscles: true }));
+  $("q-options").addEventListener("click", ev => {
+    const b = ev.target.closest(".as-btn");
+    if (b) choisirAssoc(+b.dataset.l, +b.dataset.k);
+  });
+  $("btn-fin-test").addEventListener("click", () => testerMesFiches());
   $("btn-go").addEventListener("click", () => demarrer({}));
-  $("btn-valider").addEventListener("click", () => { if (S.serie && S.serie.selection.size) valider(new Set(S.serie.selection)); });
+  $("btn-valider").addEventListener("click", () => {
+    const s = S.serie;
+    if (!s || s.repondu) return;
+    if (s.q.assoc) { if (!s.assocChoix.some(v => v === null)) valider(); }
+    else if (s.selection.size) valider(new Set(s.selection));
+  });
   $("btn-suivant").addEventListener("click", prochaine);
   $("btn-terminer").addEventListener("click", terminer);
   $("btn-quitter").addEventListener("click", () => {
@@ -1719,6 +1802,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (ev.key === "Enter") {
       if (s.repondu) { prochaine(); ev.preventDefault(); }
       else if (s.q && s.q.multi && s.selection.size) { valider(new Set(s.selection)); ev.preventDefault(); }
+      else if (s.q && s.q.assoc && !s.assocChoix.some(v => v === null)) { valider(); ev.preventDefault(); }
     }
   });
 });
