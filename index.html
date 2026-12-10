@@ -172,16 +172,8 @@ main {
 .options.banque .opt { width: auto; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: .97rem; }
 .options.banque .lettre { display: none; }
 .options.banque .opt .signe { margin-left: 2px; }
-.saisie .muscles { margin-bottom: 14px; }
-.saisie .muscles span { font-size: 1rem; padding: 5px 12px; }
-.saisie-champ {
-  width: 100%; border: 2px solid var(--ligne-forte); border-radius: 12px; padding: 12px 14px; font: 500 1.05rem var(--texte); background: #fff;
-}
-.saisie-champ:focus { outline: none; border-color: var(--encre); }
-.saisie-champ.juste { border-color: var(--ok); background: var(--ok-fond); color: var(--ok); font-weight: 700; }
-.saisie-champ.faux { border-color: var(--ko); background: var(--ko-fond); color: var(--ko); font-weight: 700; text-decoration: line-through; }
-.suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.suggestions:empty { display: none; }
+.q-muscles { margin-top: 14px; }
+.q-muscles span { font-size: 1rem; padding: 5px 12px; }
 .assoc { display: grid; gap: 10px; }
 .as-ligne { border: 2px solid var(--ligne); border-radius: 12px; padding: 10px 12px; background: #fff; }
 .as-ligne.juste { border-color: var(--ok); background: var(--ok-fond); }
@@ -374,6 +366,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
       <div class="etiquettes"><span class="tag" id="q-cat"></span><span class="tag discret" id="q-exo"></span></div>
       <h2 id="q-texte"></h2>
       <ul class="lignes" id="q-lignes" hidden></ul>
+      <div class="muscles q-muscles" id="q-muscles" hidden></div>
       <p class="multi-info" id="q-multi" hidden>Plusieurs réponses : coche toutes les bonnes puis valide.</p>
       <div class="options" id="q-options"></div>
       <button type="button" class="btn-principal" id="btn-valider" hidden disabled>Valider</button>
@@ -1037,17 +1030,19 @@ const GEN = {
       exp: `<p>Muscles de la fiche ${guill(e.nom)}${e.schema ? " (d’après le schéma du cours)" : ""} : <b>${esc(e.muscles.join(", "))}</b>.</p>`,
       fiche: { id: e.id, h: "muscles" } });
   },
-  // Tous les muscles d’un exercice sont donnés : écrire le nom de l’exercice.
-  // Les exercices qui ont exactement les mêmes muscles sont aussi acceptés.
+  // Tous les muscles d’un exercice sont donnés : choisir l’exercice parmi 6
+  // (jamais un exercice qui a exactement les mêmes muscles parmi les pièges)
   MN(e) {
-    const memes = EXOS.filter(x => (x.id === e.id || dansPerimetre(x)) && cleMuscles(x) === cleMuscles(e));
-    const autres = memes.filter(x => x.id !== e.id);
-    return { cle: `MN:${e.id}`, type: "MN", cat: "muscles", exo: e.id, options: [],
+    const cible = cleMuscles(e);
+    const leurres = exosLeurres(e, 5, x => cleMuscles(x) !== cible);
+    if (!leurres) return null;
+    const memes = EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && cleMuscles(x) === cible);
+    return Q({ cle: `MN:${e.id}`, type: "MN", cat: "muscles", exo: e.id, muscles: e.muscles,
       texte: "Quel exercice sollicite tous ces muscles ?",
-      saisie: { muscles: e.muscles, bons: memes.map(x => x.id) },
-      exp: `<p>${guill(esc(e.nom))} : <b>${esc(e.muscles.join(", "))}</b>.</p>` +
-        (autres.length ? `<p class="src">Mêmes muscles pour ${esc(autres.map(x => x.nom).join(", "))} : accepté aussi.</p>` : ""),
-      fiche: { id: e.id, h: "muscles" } };
+      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
+      exp: `<p>Muscles des exercices proposés :</p>${listeMusclesOptions([e, ...leurres])}` +
+        (memes.length ? `<p class="src">Mêmes muscles pour : ${esc(memes.map(x => x.nom).join(", "))} (pas proposé ici).</p>` : ""),
+      fiche: { id: e.id, h: "muscles" } });
   },
   // Relier chaque liste de muscles à son exercice (2 ou 3 exercices aux muscles tous différents)
   AS(e) {
@@ -1463,19 +1458,14 @@ function rendreQuestion() {
     ul.innerHTML = q.lignes.map(l => `<li><small>${esc(l.etiquette)}</small>${esc(l.t)}</li>`).join("");
     ul.hidden = false;
   } else { ul.hidden = true; ul.innerHTML = ""; }
-  $("q-multi").hidden = !q.multi && !q.assoc && !q.saisie;
+  $("q-muscles").hidden = !q.muscles;
+  $("q-muscles").innerHTML = q.muscles ? q.muscles.map(m => `<span>${esc(m)}</span>`).join("") : "";
+  $("q-multi").hidden = !q.multi && !q.assoc;
   $("q-multi").textContent = q.assoc ? "Pour chaque liste, choisis l’exercice, puis valide."
-    : q.saisie ? "Écris le nom de l’exercice (le début suffit), choisis-le dans la liste, puis valide."
     : q.banque ? "Coche tous les muscles de la fiche, puis valide." : "Plusieurs réponses : coche toutes les bonnes puis valide.";
   const box = $("q-options");
   box.innerHTML = "";
   box.classList.toggle("banque", !!q.banque);
-  if (q.saisie) {
-    s.saisieChoix = null; s.saisieSugg = [];
-    box.innerHTML = `<div class="saisie"><div class="muscles">${q.saisie.muscles.map(m => `<span>${esc(m)}</span>`).join("")}</div>` +
-      `<input type="text" id="saisie-exo" class="saisie-champ" placeholder="Nom de l’exercice…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nom de l’exercice">` +
-      `<div class="suggestions" id="saisie-sugg"></div></div>`;
-  }
   if (q.assoc) {
     s.assocChoix = q.assoc.lignes.map(() => null);
     box.innerHTML = `<div class="assoc">${q.assoc.lignes.map((id, l) =>
@@ -1493,15 +1483,13 @@ function rendreQuestion() {
     b.addEventListener("click", () => choisir(i));
     box.appendChild(b);
   });
-  $("btn-valider").hidden = !q.multi && !q.assoc && !q.saisie;
+  $("btn-valider").hidden = !q.multi && !q.assoc;
   $("btn-valider").disabled = true;
   $("q-retour").hidden = true;
   $("q-retour").innerHTML = "";
   $("btn-suivant").hidden = true;
   $("btn-terminer").hidden = true;
   if (window.scrollY > 120) $("vue-quiz").scrollIntoView({ block: "start" });
-  // sur ordinateur, on peut écrire tout de suite (sur téléphone, le clavier cacherait les muscles)
-  if (q.saisie && window.matchMedia("(hover: hover)").matches) $("saisie-exo").focus({ preventScroll: true });
 }
 
 function choisir(i) {
@@ -1517,28 +1505,6 @@ function choisir(i) {
   valider(new Set([i]));
 }
 
-// Saisie du nom : suggestions parmi les exercices (les fiches cochées en mode « mes fiches »)
-function majSaisie() {
-  const s = S.serie, champ = $("saisie-exo");
-  const mots = norm(champ.value).split(" ").filter(Boolean);
-  s.saisieChoix = null;
-  s.saisieSugg = mots.length && norm(champ.value).length >= 2
-    ? EXOS.filter(e => dansPerimetre(e) && mots.every(m => norm(e.nom).split(" ").some(w => w.startsWith(m)))).map(e => e.id)
-    : [];
-  const exact = s.saisieSugg.find(id => norm(EXO[id].nom) === norm(champ.value));
-  if (exact) s.saisieChoix = exact;
-  $("saisie-sugg").innerHTML = s.saisieSugg.slice(0, 8).map(id =>
-    `<button type="button" class="puce" data-sugg="${id}" aria-pressed="${id === s.saisieChoix}">${esc(EXO[id].nom)}</button>`).join("") +
-    (mots.length && norm(champ.value).length >= 2 && !s.saisieSugg.length ? `<p class="petit" style="margin:0">Aucun exercice ne commence comme ça.</p>` : "");
-  $("btn-valider").disabled = s.saisieChoix === null;
-}
-function choisirSaisie(id) {
-  const s = S.serie;
-  if (!s || s.repondu) return;
-  $("saisie-exo").value = EXO[id].nom;
-  majSaisie();
-}
-
 // Association : un exercice ne va qu’à une liste, le choisir ailleurs le retire de l’autre liste
 function choisirAssoc(l, k) {
   const s = S.serie;
@@ -1550,19 +1516,11 @@ function choisirAssoc(l, k) {
 
 function valider(choisis) {
   const s = S.serie, q = s.q;
-  const ok = q.saisie ? q.saisie.bons.includes(s.saisieChoix)
-    : q.assoc ? q.assoc.lignes.every((id, l) => q.assoc.exos[s.assocChoix[l]] === id)
+  const ok = q.assoc ? q.assoc.lignes.every((id, l) => q.assoc.exos[s.assocChoix[l]] === id)
     : q.options.every((op, i) => op.ok === choisis.has(i));
   s.repondu = true;
   if (ok) s.score++;
-  s.reponses.push({ q, ok, choix: q.saisie ? s.saisieChoix : q.assoc ? s.assocChoix.slice() : [...choisis] });
-  if (q.saisie) {
-    const champ = $("saisie-exo");
-    champ.blur(); // Entrée passe ensuite à la question suivante
-    champ.disabled = true;
-    champ.classList.add(ok ? "juste" : "faux");
-    $("saisie-sugg").innerHTML = "";
-  }
+  s.reponses.push({ q, ok, choix: q.assoc ? s.assocChoix.slice() : [...choisis] });
   s.index++;
 
   document.querySelectorAll("#q-options .as-ligne").forEach(div => {
@@ -1592,9 +1550,8 @@ function valider(choisis) {
     const nb = q.options.filter(o => o.ok).length, trouves = q.options.filter((o, i) => o.ok && choisis.has(i)).length;
     const trop = q.options.filter((o, i) => !o.ok && choisis.has(i)).length;
     html += `<p class="bonne-rep">Muscles trouvés : <b>${trouves} / ${nb}</b>${trop ? ` · en trop : <b>${trop}</b>` : ""}</p>`;
-  } else if (!ok && !q.assoc && !q.saisie) html += `<p class="bonne-rep">${bonnes.length > 1 ? "Les bonnes réponses" : "La bonne réponse"} : <b>${esc(bonnes.join(" · "))}</b></p>`;
+  } else if (!ok && !q.assoc) html += `<p class="bonne-rep">${bonnes.length > 1 ? "Les bonnes réponses" : "La bonne réponse"} : <b>${esc(bonnes.join(" · "))}</b></p>`;
   if (!ok && q.assoc) html += `<p class="bonne-rep">Les bonnes associations sont en vert.</p>`;
-  if (!ok && q.saisie) html += `<p class="bonne-rep">La bonne réponse : <b>${esc(EXO[q.exo].nom)}</b></p>`;
   html += `<div class="exp">${q.exp}${sourcesHTML(q, choisis)}</div>`;
   if (q.fiche && EXO[q.fiche.id]) html += `<details class="fiche-mini"><summary>Voir la fiche « ${esc(EXO[q.fiche.id].nom)} »</summary>${ficheHTML(EXO[q.fiche.id], q.fiche.h)}</details>`;
   $("q-retour").innerHTML = html;
@@ -1672,11 +1629,6 @@ function terminer() {
   $("btn-erreurs").textContent = `Refaire mes erreurs (${erreurs.length})`;
   $("carte-erreurs").hidden = !erreurs.length;
   $("fin-erreurs").innerHTML = erreurs.map(r => {
-    if (r.q.saisie) {
-      return `<div class="erreur"><p class="e-q">${esc(r.q.texte)} ${esc(r.q.saisie.muscles.join(", "))}</p>` +
-        `<p class="e-rep">Ta réponse : <b class="ko">${esc(EXO[r.choix].nom)}</b></p>` +
-        `<p class="e-rep">Bonne réponse : <b class="ok">${esc(r.q.saisie.bons.map(id => EXO[id].nom).join(" ou "))}</b></p></div>`;
-    }
     if (r.q.assoc) {
       const a = r.q.assoc;
       return `<div class="erreur"><p class="e-q">${esc(r.q.texte)}</p><ul class="as-erreur">${a.lignes.map((id, l) => {
@@ -1686,7 +1638,7 @@ function terminer() {
     }
     const donne = r.choix.map(i => r.q.options[i].t);
     const bonnes = r.q.options.filter(o => o.ok).map(o => o.t);
-    return `<div class="erreur"><p class="e-q">${esc(r.q.texte)}</p>` +
+    return `<div class="erreur"><p class="e-q">${esc(r.q.texte)}${r.q.muscles ? " " + esc(r.q.muscles.join(", ")) : ""}</p>` +
       (r.q.lignes ? `<ul class="lignes" style="margin:0 0 8px">${r.q.lignes.map(l => `<li><small>${esc(l.etiquette)}</small>${esc(l.t)}</li>`).join("")}</ul>` : "") +
       `<p class="e-rep">Ta réponse : <b class="ko">${esc(donne.join(" · ") || "aucune")}</b></p>` +
       `<p class="e-rep">Bonne réponse : <b class="ok">${esc(bonnes.join(" · "))}</b></p>` +
@@ -1855,27 +1807,16 @@ document.addEventListener("DOMContentLoaded", () => {
   $("btn-test-nom").addEventListener("click", () => testerMesFiches({ donner: "nom" }));
   $("btn-muscles").addEventListener("click", () => demarrer({ donner: "muscles" }));
   $("btn-nom").addEventListener("click", () => demarrer({ donner: "nom" }));
-  $("q-options").addEventListener("input", ev => { if (ev.target.id === "saisie-exo") majSaisie(); });
-  $("q-options").addEventListener("keydown", ev => {
-    if (ev.target.id !== "saisie-exo" || ev.key !== "Enter") return;
-    ev.preventDefault();
-    const s = S.serie;
-    if (s.saisieChoix === null && s.saisieSugg.length === 1) choisirSaisie(s.saisieSugg[0]);
-    if (s.saisieChoix !== null) valider();
-  });
   $("q-options").addEventListener("click", ev => {
     const b = ev.target.closest(".as-btn");
     if (b) choisirAssoc(+b.dataset.l, +b.dataset.k);
-    const g = ev.target.closest("[data-sugg]");
-    if (g) choisirSaisie(g.dataset.sugg);
   });
   $("btn-fin-test").addEventListener("click", () => testerMesFiches());
   $("btn-go").addEventListener("click", () => demarrer({}));
   $("btn-valider").addEventListener("click", () => {
     const s = S.serie;
     if (!s || s.repondu) return;
-    if (s.q.saisie) { if (s.saisieChoix !== null) valider(); }
-    else if (s.q.assoc) { if (!s.assocChoix.some(v => v === null)) valider(); }
+    if (s.q.assoc) { if (!s.assocChoix.some(v => v === null)) valider(); }
     else if (s.selection.size) valider(new Set(s.selection));
   });
   $("btn-suivant").addEventListener("click", prochaine);
