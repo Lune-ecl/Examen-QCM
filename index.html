@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Muscu QCM · Révisions</title>
-<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : exercices et muscles sollicités (34 exercices). Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
+<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : exercices et muscles sollicités (32 exercices). Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
 <meta name="description" content="QCM interactifs pour réviser le cours d’initiation à la musculation (1re bac Ergo).">
 <meta name="theme-color" content="#17191c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317191c'/%3E%3Crect x='5' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3Crect x='11' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='22' width='14' height='4' rx='1' fill='%23fff'/%3E%3Crect x='31' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='38' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3C/svg%3E">
@@ -432,7 +432,7 @@ details.fiche .f-actions .btn-second { margin-top: 12px; }
 "use strict";
 
 /* =============================================================
-   LE COURS : 34 fiches d’exercices (Initiation à la musculation, BE1), sans adducteurs, abducteurs ni pompes (pas à l’examen)
+   LE COURS : 32 fiches d’exercices (Initiation à la musculation, BE1), sans adducteurs, abducteurs, pompes ni gainage (pas à l’examen)
    Une ligne qui commence par « ~ » est trop générale pour servir de
    piège à une autre fiche (ex. « Mains aux poignées ») : elle reste
    affichée et peut être une bonne réponse, jamais une mauvaise.
@@ -677,20 +677,6 @@ const EXOS = [
   consignes: ["Relever le buste en arrondissant le dos", "~Revenir à la position initiale", "~Sans reposer le buste"],
   resp: { type: "fin", txt: "Expiration en fin d’enroulement", effort: "l’enroulement", retour: "le retour à la position initiale" } },
 
-{ id: "gv", nom: "Gainage ventral", zone: "tronc", groupe: "abdos", pos: "appui", page: 22, poids: 0.6, schema: true,
-  muscles: ["Droit de l’abdomen", "Oblique externe", "Grand dentelé", "Grand fessier", "Moyen fessier", "Biceps fémoral", "Droit de la cuisse"],
-  posture: ["Allongé au sol, en appui sur les coudes et la pointe des pieds", "~Coudes perpendiculaires au sol (angle de 90°)"],
-  consignes: ["~Dos plat et parallèle au sol", "~Contracter la sangle abdominale avec la respiration du vacuum"],
-  resp: { type: "special", txt: "Méthode de respiration du vacuum, sangle abdominale contractée", bonne: "Contracter la sangle abdominale avec la méthode de respiration du vacuum", fausses: ["Bloquer sa respiration le plus longtemps possible", "Gonfler le ventre au maximum à chaque inspiration", "Souffler fort par la bouche toutes les secondes"], exp: "Gainage ventral et latéral : « Contractez votre sangle abdominale en appliquant la méthode de respiration du vacuum »." },
-  notes: ["Muscles indiqués sur le schéma du cours."] },
-
-{ id: "gl", nom: "Gainage latéral", zone: "tronc", groupe: "abdos", pos: "cote", page: 22, poids: 0.6, schema: true,
-  muscles: ["Oblique externe", "Droit de l’abdomen", "Droit de la cuisse"],
-  posture: ["~Allongé sur le côté, en appui sur l’avant-bras", "~Coude à 90°"],
-  consignes: ["Décoller les hanches du sol : seuls l’avant-bras et les chevilles restent en contact avec le sol", "~Contracter la sangle abdominale avec la respiration du vacuum"],
-  resp: { type: "special", txt: "Méthode de respiration du vacuum, sangle abdominale contractée", bonne: "Contracter la sangle abdominale avec la méthode de respiration du vacuum", fausses: ["Bloquer sa respiration le plus longtemps possible", "Gonfler le ventre au maximum à chaque inspiration", "Souffler fort par la bouche toutes les secondes"], exp: "Gainage ventral et latéral : « Contractez votre sangle abdominale en appliquant la méthode de respiration du vacuum »." },
-  notes: ["Muscles indiqués sur le schéma du cours."] },
-
 { id: "cr", nom: "Enroulement vertébral (crunch)", zone: "tronc", groupe: "abdos", pos: "dos", page: 23,
   muscles: ["Droit antérieur", "Quadriceps", "Tenseur du fascia lata", "Obliques (si mouvement latéral)"],
   posture: ["~Allongé sur le dos", "~Mains derrière la tête", "Cuisses à la verticale", "~Genoux fléchis"],
@@ -821,7 +807,6 @@ function Q(o) {
   return o;
 }
 
-const FAM_LOIN_GAINAGE = new Set(["flex_coude", "avbras", "mollet", "ronds", "triceps"]);
 const listeMusclesOptions = noms => `<ul>${noms.map(e => `<li><b>${esc(e.nom)}</b> : ${esc(e.muscles.join(", "))}</li>`).join("")}</ul>`;
 const RYTHME_TXT = { "1": "1 temps", "2": "2 temps", "12": "1 ou 2 temps", "3": "3 temps" };
 const RYTHME_SET = { "1": [1], "2": [2], "12": [1, 2], "3": [3] };
@@ -977,14 +962,12 @@ const GEN = {
   },
   // Donner tous les muscles d’un exercice : cocher ceux de la fiche dans une banque de muscles (ordre alphabétique)
   MX(e) {
-    // gainage : muscles venus d’un schéma, les pièges sont pris dans des familles qui n’y jouent aucun rôle
-    const permis = e.schema ? m => famillesDe(m).every(f => FAM_LOIN_GAINAGE.has(f)) : undefined;
-    const leurres = leurresMuscles(famillesExo(e), Math.max(4, 10 - e.muscles.length), e.zone, permis);
+    const leurres = leurresMuscles(famillesExo(e), Math.max(4, 10 - e.muscles.length), e.zone);
     if (!assez(leurres, 4)) return null;
     return Q({ cle: `MX:${e.id}`, type: "MX", cat: "muscles", exo: e.id, multi: true, alpha: true, banque: true,
       texte: `Donne tous les muscles sollicités par l’exercice ${guill(e.nom)}.`,
       options: [...e.muscles.map(t => ({ t, ok: true })), ...leurres.map(t => ({ t, ok: false }))],
-      exp: `<p>Muscles de la fiche ${guill(e.nom)}${e.schema ? " (d’après le schéma du cours)" : ""} : <b>${esc(e.muscles.join(", "))}</b>.</p>`,
+      exp: `<p>Muscles de la fiche ${guill(e.nom)} : <b>${esc(e.muscles.join(", "))}</b>.</p>`,
       fiche: { id: e.id, h: "muscles" } });
   },
   // Tous les muscles d’un exercice sont donnés : choisir l’exercice parmi 6
@@ -1051,12 +1034,12 @@ const GEN = {
 };
 
 const TYPES = {
-  M1: { cat: "muscles", poids: 1, ok: e => e.muscles.length > 0 && !e.schema },
+  M1: { cat: "muscles", poids: 1, ok: e => e.muscles.length > 0 },
   M2: { cat: "muscles", poids: 0.9, ok: () => true },
   M3: { cat: "muscles", poids: 1, ok: () => true },
-  M4: { cat: "muscles", poids: 0.7, ok: e => e.muscles.length >= 3 && !e.schema },
-  M5: { cat: "muscles", poids: 1, ok: e => e.muscles.length >= 2 && e.muscles.length <= 7 && !e.schema },
-  VF: { cat: "muscles", poids: 0.5, ok: e => !e.schema },
+  M4: { cat: "muscles", poids: 0.7, ok: e => e.muscles.length >= 3 },
+  M5: { cat: "muscles", poids: 1, ok: e => e.muscles.length >= 2 && e.muscles.length <= 7 },
+  VF: { cat: "muscles", poids: 0.5, ok: () => true },
   AS: { cat: "muscles", poids: 0.9, ok: () => true },
   P1: { cat: "technique", poids: 0.8, ok: e => e.posture.length > 0 },
   C1: { cat: "technique", poids: 0.8, ok: e => e.consignes.length > 0 },
@@ -1162,7 +1145,7 @@ const QR = [
   { exo: "aep", cat: "technique", h: "posture", q: "Arrière des épaules aux poulies côte à côte : comment saisir les poignées ?", bonne: "Poignée droite à la main gauche, poignée gauche à la main droite", fausses: ["Poignée droite à la main droite, poignée gauche à la main gauche", "Les deux poignées dans la même main", "Les poignées derrière la tête"], exp: "Posture : debout face aux poulies, bras tendus en avant, câbles croisés : poignée droite à la main gauche et inversement." },
   { exo: "aep", exos: ["aep", "aem"], cat: "technique", h: "notes", q: "Arrière des épaules : quel intérêt le cours cite-t-il ?", bonne: "Rééquilibre postural", fausses: ["Assouplir les hanches", "Renforcer les mollets", "Travailler le cardio"], exp: "« Rééquilibre postural ». Muscles : deltoïde postérieur, infra-épineux, petit rond, puis trapèze et rhomboïdes en fin de mouvement." },
   { exo: "aem", cat: "technique", h: "consignes", q: "Arrière des épaules à la machine : que faire en fin de mouvement ?", bonne: "Resserrer les omoplates", fausses: ["Hausser les épaules", "Lâcher les poignées", "Arrondir le dos"], exp: "« Écarter les bras ; resserrer les omoplates en fin de mouvement » (c’est là que travaillent trapèze et rhomboïdes)." },
-  // Abdos et gainage
+  // Abdos
   { exo: "aa", cat: "technique", h: "posture", tri: true, q: "Abdos alternatifs : angle de la jambe tendue ?", bonne: "30 à 45°", fausses: ["0° (posée au sol)", "60 à 70°", "90° (verticale)"], exp: "Posture : « une jambe tendue à 30-45 ; l’autre fléchie, talon à hauteur du genou de la jambe tendue ; les mains soutiennent la tête »." },
   { exo: "aa", cat: "technique", h: "consignes", q: "Abdos alternatifs : quel mouvement ?", bonne: "Tourner uniquement le tronc, coude vers le genou opposé, sans se redresser", fausses: ["Se redresser complètement à chaque fois", "Amener le coude vers le genou du même côté", "Tirer sur la nuque avec les mains"], exp: "« Rotations du tronc : aller vers le genou opposé avec le coude tout en fléchissant la jambe ; uniquement tourner le tronc, ne pas se redresser ; ne pas tirer sur la nuque »." },
   { exo: "aa", cat: "technique", h: "posture", q: "Abdos alternatifs : pourquoi les mains soutiennent-elles la tête ?", bonne: "Pour éviter l’hyperflexion de la nuque", fausses: ["Pour tirer sur la tête et monter plus haut", "Pour travailler les bras", "Pour bloquer la respiration"], exp: "« Les mains soutiennent la tête (éviter l’hyper flexion de la nuque) » et « ne pas tirer sur la nuque »." },
@@ -1170,9 +1153,6 @@ const QR = [
   { exo: "cr", cat: "technique", h: "posture", q: "Crunch : position des cuisses au départ ?", bonne: "À la verticale, genoux fléchis", fausses: ["Tendues au sol", "Pieds au sol, genoux fléchis", "Jambes tendues à la verticale"], exp: "Posture : allongé sur le dos, mains derrière la tête, « cuisses à la verticale, genoux fléchis ». (Pieds au sol, c’est le relevé du buste.)" },
   { exo: "cr", cat: "technique", h: "consignes", q: "Crunch : quel mouvement ?", bonne: "Décoller les épaules en rapprochant les genoux de la tête (enroulement du rachis)", fausses: ["Monter jusqu’à la position assise, dos droit", "Lever les jambes tendues", "Tourner le tronc d’un côté puis de l’autre"], exp: "« Décoller les épaules du sol en rapprochant les genoux de la tête par un enroulement du rachis »." },
   { exo: "cr", exos: ["cr", "rbs"], cat: "muscles", h: "muscles", q: "Crunch et relevé du buste : quand les obliques travaillent-ils ?", bonne: "Si on fait un mouvement latéral", fausses: ["Jamais", "Uniquement pendant l’inspiration", "Seulement si les jambes sont tendues"], exp: "Les deux fiches notent « Obliques (si mvt latéral) »." },
-  { exo: "gv", cat: "technique", h: "posture", q: "Gainage ventral : position des coudes ?", bonne: "Perpendiculaires au sol (angle de 90°)", fausses: ["Bras tendus, mains au sol", "Coudes très en avant de la tête", "Coudes écartés à 45°"], exp: "« Allongez-vous sur le sol en prenant appui sur vos coudes et la pointe des pieds. Les coudes doivent être perpendiculaires au sol (angle de 90°). »" },
-  { exo: "gv", cat: "technique", h: "consignes", q: "Gainage ventral : position du dos ?", bonne: "Plat et parallèle au sol", fausses: ["Fesses relevées vers le plafond", "Dos creusé", "Dos arrondi"], exp: "« Placez votre dos plat et parallèle au sol »." },
-  { exo: "gl", cat: "technique", h: "consignes", q: "Gainage latéral : qu’est-ce qui reste en contact avec le sol ?", bonne: "Seulement l’avant-bras et les chevilles", fausses: ["L’avant-bras, les hanches et les chevilles", "Les deux mains et les pieds", "Le coude et les genoux"], exp: "« Décollez vos hanches du sol. Seuls l’avant-bras et les chevilles restent en contact avec le sol. » Le coude forme un angle de 90°." },
   // Charges
   { cat: "charges", q: "Quel exercice a la charge de départ la plus lourde ?", bonne: "Presse assise", fausses: ["Squat", "Traction nuque", "Développé couché"], exp: "Presse assise : filles 48 à 56 kg, garçons 64 à 72 kg. Squat : filles 20 kg, garçons 30 à 40 kg. Traction nuque : 15 à 25 / 25 à 35 kg. Développé couché : 10 à 15 / 15 à 20 kg.", exo: "pa", exos: ["pa", "sq", "tn", "dc"], h: "charge" },
   { exo: "el", exos: ["el", "di", "tub", "step"], cat: "charges", h: "charge", q: "Quel exercice a la charge de départ la plus légère ?", bonne: "Élévation latérale", fausses: ["Développé incliné", "Triceps un bras", "Stepping une jambe"], exp: "Élévation latérale : filles 1 à 2 kg, garçons 3 à 5 kg. Développé incliné : 2 à 4 / 4 à 8 kg. Triceps un bras : 2 à 3 / 4 à 6 kg. Stepping : 2 à 4 / 4 à 10 kg." },
