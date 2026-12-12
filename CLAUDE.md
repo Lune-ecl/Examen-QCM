@@ -28,6 +28,12 @@ Site d’étude personnel (1re bac ergo, Haute École Condorcet), pensé d’abo
 - Schémas : zoom à deux doigts ou + / −, cases à toucher pour révéler, mode « Entraînement » (une case orange à la fois, « Je savais / À revoir »).
 - **Placer les étiquettes** (demande de la propriétaire : elle retient en associant des noms à des endroits, pas en lisant) : schémas avec `place` = `[{t, r:[x,y,l,h], n?, b?}]` (cases relevées à la main pour les coupes numérotées, groupes de cases de légende pour les os). On touche un nom dans la réserve puis l’endroit ; séries de 6 ; score du premier coup dans `S.m[id+':p']`. Accès : bouton 🎯 dans le schéma, jeu « Placer sur les schémas », tuile de l’accueil du cours. Schémas concernés : p02, p03, p04, p09 et toutes les coupes numérotées (p10, p32 à p41).
 
+## Mon cabinet (jeu incrémental, demande de la propriétaire : un clicker où l’XP sert à quelque chose)
+- Vue globale `#cabinet` (onglet 🏥 de la barre, bouton ✨ de l’en-tête, carte sur l’accueil et l’accueil du cours). État dans `S.g` (même clé `revisions.v1`), XP dépensée dans `S.spent` : solde = `S.xp − S.spent` (`bal()`), le niveau reste calculé sur `S.xp`.
+- On clique la main (« soigner un patient ») pour gagner des €. `GENS` : 10 métiers/équipements qui rapportent des €/s, prix ×1,15 par achat ; chacun sauf le stagiaire se **débloque avec de l’XP** (`xp`). `UPS` : améliorations en € (×2 par métier à 1/5/25/50/100 exemplaires, améliorations de clic `CUPS`). `XPU` : formation payée en XP, à niveaux (Motivation, Mains expertes, Concentration, Gestion).
+- **Lien avec les révisions** : chaque bonne réponse ajoute 20 s (+5 s par niveau de Concentration) au boost ×2 des revenus (réserve max 30 min + 10 min par niveau) ; entraînement « Je savais » et placement réussi du premier coup : 10 s ; paire d’associations : 8 s.
+- Gains hors ligne à 50 % (+10 %/niveau de Gestion) pendant 4 h max (+1 h/niveau). Étoiles VIP 🌟 aléatoires sur la vue cabinet (gain, frénésie ×7, clics ×10). Succès `ACH` (jeu + révisions) : +2 % chacun. Diplôme (prestige) dès 1 M € gagnés : remise à zéro des € et de l’équipe, +10 % par diplôme, on garde déblocages, formation et succès.
+
 ## Ajouter un cours
 1. Écrire `cours/<id>.json` au format ci-dessus, images dans `cours/<id>/`.
 2. Ajouter l’entrée dans `cours/liste.json`.

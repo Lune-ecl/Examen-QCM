@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mes révisions</title>
-<meta name="claude:search" content="Site d’étude personnel pour réviser ses cours sur téléphone : fiches de révision, QCM, vrai ou faux chronométré, jeux d’associations et schémas d’anatomie où l’on place les étiquettes au bon endroit. Couleurs pastel, points d’expérience, série de jours et objectif quotidien. Comparable à une application de flashcards ou de quiz type Quizlet.">
+<meta name="claude:search" content="Site d’étude personnel pour réviser ses cours sur téléphone : fiches de révision, QCM, vrai ou faux chronométré, jeux d’associations, schémas d’anatomie où l’on place les étiquettes, et un jeu incrémental de cabinet d’ergothérapie où l’XP gagnée en révisant débloque des métiers. Couleurs pastel, points d’expérience, série de jours et objectif quotidien. Comparable à une application de flashcards ou de quiz type Quizlet.">
 <meta name="theme-color" content="#b9a6ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,12 +32,12 @@ button{cursor:pointer}
 .top h1{font-size:26px;flex:1}
 .top .back{border:0;background:#fff8;border-radius:12px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
 .pill{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14px;flex:none}
-.pill span{background:#fffc;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.pill span,.pill .xpb{background:#fffc;border-radius:999px;padding:4px 10px;white-space:nowrap;border:0;font:inherit;color:inherit;min-height:32px}
 </style>
 <header class="top"><div class="wrap">
  <button class="back" id="back" aria-label="Retour" hidden>‹</button>
  <h1 id="ttl">Mes révisions</h1>
- <div class="pill"><span id="streak" title="Jours d’affilée">🔥 0</span><span id="lvl">Niv. 1</span></div>
+ <div class="pill"><span id="streak" title="Jours d’affilée">🔥 0</span><button id="lvl" class="xpb" title="XP à dépenser dans ton cabinet">✨ 0</button></div>
 </div></header>
 
 <style>
@@ -74,7 +74,7 @@ main{padding:18px 0 24px}
 
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
-.nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
 .nav button{border:0;background:none;padding:8px 0 10px;font-weight:800;font-size:12px;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
 .nav button i{font-style:normal;font-size:22px;line-height:1.1}
 .nav button.on{color:var(--deep)}
@@ -85,6 +85,7 @@ main{padding:18px 0 24px}
  <button data-v="fiches"><i>📒</i>Fiches</button>
  <button data-v="jouer"><i>🎯</i>Jouer</button>
  <button data-v="schemas"><i>🦴</i>Schémas</button>
+ <button data-v="cabinet"><i>🏥</i>Cabinet</button>
 </div></nav>
 
 <style>
@@ -214,13 +215,53 @@ td:first-child{font-weight:700}
 .chip{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 12px;font-weight:800;font-size:14px;min-height:40px;text-align:left}
 .chip.sel{background:var(--deep);border-color:var(--deep);color:var(--bg)}
 </style>
+<style>
+.petcard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:0;background:var(--mint);color:#173f30;border-radius:22px;padding:14px 16px;margin-top:4px}
+.petcard .mini{font-size:34px;line-height:1}
+.petcard b{font:800 20px/1.1 var(--t);display:block}
+.petcard small{font-weight:700}
+.cab-top{background:var(--lav);color:#241c4d;margin:-18px 0 14px;padding:12px 16px 16px;border-radius:0 0 28px 28px;text-align:center}
+.money b{display:block;font:800 42px/1 var(--t)}
+.money small{font-weight:800;opacity:.8}
+.hand{width:172px;height:172px;border-radius:50%;border:0;background:#fff;box-shadow:0 8px 0 #2a244033;margin:14px auto 10px;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:transform .06s}
+.hand:active,.hand.hit{transform:scale(.93)}
+.hand svg{width:118px;height:118px;pointer-events:none}
+.hand.gold{box-shadow:0 0 0 7px #ffe68a,0 8px 0 #2a244033}
+.boost{font-weight:800;font-size:14px;background:#fff9;border-radius:14px;padding:8px 10px}
+.boost.on{background:#ffe68a;color:#3a2f00}
+.pop{position:fixed;pointer-events:none;font:800 20px var(--t);color:#3b2f7a;text-shadow:0 1px 0 #fff;animation:pop .8s ease-out forwards;z-index:65;transform:translate(-50%,-50%)}
+@keyframes pop{to{transform:translate(-50%,-130%);opacity:0}}
+.xpline{display:flex;align-items:center;gap:10px;justify-content:space-between;font-weight:700;margin-bottom:10px}
+.xpline b{font:800 20px var(--t);color:var(--deep)}
+.xpline button{border:0;background:var(--mint);color:#173f30;border-radius:14px;padding:10px 12px;font-weight:800;min-height:44px;flex:none}
+.gen{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.gen.locked{border-style:dashed}
+.gi{font-size:30px;flex:none;width:40px;text-align:center;line-height:1}
+.gi i{display:block;font:800 13px Nunito;font-style:normal;color:var(--deep);margin-top:2px}
+.gt{flex:1}.gt b{display:block;font:700 17px/1.15 var(--t)}.gt small{display:block;color:var(--soft);font-weight:700;font-size:13px;line-height:1.3}
+.buy{border:0;border-radius:14px;background:var(--deep);color:var(--bg);font-weight:800;font-size:13px;padding:8px 10px;min-width:96px;min-height:48px;line-height:1.2;flex:none}
+.buy:disabled{background:var(--lav2);color:var(--soft);cursor:default}
+.buy.xp{background:var(--butter);color:#3a2f00}
+.buy.xp:disabled{background:var(--lav2);color:var(--soft)}
+.achs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ach{border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--card)}
+.ach b{display:block;font:700 15px/1.2 var(--t)}.ach small{color:var(--soft);font-weight:700;font-size:12px}
+.ach.no{opacity:.45}
+.vip{position:fixed;z-index:35;border:0;background:none;font-size:46px;line-height:1;animation:vfl 1s ease-in-out infinite alternate;filter:drop-shadow(0 4px 6px #0004);min-width:56px;min-height:56px;padding:0}
+@keyframes vfl{to{transform:translateY(-12px) rotate(10deg)}}
+#toasts{position:fixed;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;display:grid;gap:6px;justify-items:center;pointer-events:none;padding:0 12px}
+.toast{background:var(--deep);color:var(--bg);font-weight:800;font-size:14px;border-radius:14px;padding:8px 12px;max-width:440px;box-shadow:0 6px 18px #0003;animation:tin .25s}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.stats{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-weight:700}
+.stats span:nth-child(even){text-align:right;color:var(--deep)}
+</style>
 <div class="viewer" id="viewer" hidden></div>
 
 <script>
 {
 const KEY='revisions.v1';
 const GOAL=150;
-let S={xp:0,days:{},streak:0,last:'',q:{},m:{},best:{}};
+let S={xp:0,days:{},streak:0,last:'',q:{},m:{},best:{},spent:0,pet:null};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,10 +279,11 @@ function addXP(n){
   if(S.last!==t){S.streak=(S.last===yest())?S.streak+1:1;S.last=t}
   S.xp+=n;S.days[t]=(S.days[t]||0)+n;save();head();
 }
+const bal=()=>Math.max(0,S.xp-(S.spent||0));
 function head(){
   const st=(S.last===today()||S.last===yest())?S.streak:0;
   $('#streak').textContent='🔥 '+st;
-  $('#lvl').textContent='Niv. '+levelOf(S.xp);
+  $('#lvl').textContent='✨ '+bal();
 }
 head();
 
@@ -321,7 +363,7 @@ function cardHTML(t,r){
 }
 function record(id,ok){
   const r=S.q[id]||{ok:0,ko:0,l:null};
-  ok?r.ok++:r.ko++;r.l=ok?1:0;r.t=Date.now();S.q[id]=r;save();
+  ok?r.ok++:r.ko++;r.l=ok?1:0;r.t=Date.now();S.q[id]=r;if(ok)addBoost(20+5*lv('conc'));save();
 }
 function chapMastery(chap){
   const ids=POOL.filter(p=>p.chap===chap).map(p=>p.id);
@@ -333,8 +375,9 @@ function chapMastery(chap){
 /* ---------- routing ---------- */
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
-  closeQuiz();closeViewer();
+  closeQuiz();closeViewer();cabOpen=false;document.querySelectorAll('.vip').forEach(v=>v.remove());
   if(!h){CID='';home();return}
+  if(h==='cabinet'){viewCab();return}
   const it=LISTE.slice().sort((a,b)=>b.id.length-a.id.length).find(x=>h===x.id||h.startsWith(x.id+'-'));
   if(!it){CID='';home();return}
   const view=h.slice(it.id.length+1);
@@ -354,22 +397,25 @@ const go=v=>{location.hash=CID+(v?'-'+v:'')};
 /* ---------- home ---------- */
 function goalBlock(){
   const t=S.days[today()]||0,p=Math.min(100,Math.round(100*t/GOAL));
-  return `<div class="goal"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h2>${t>=GOAL?'Objectif atteint !':'Objectif du jour'}</h2><small>${t} / ${GOAL} XP aujourd’hui · ${S.xp} XP au total</small></div></div>`;
+  return `<div class="goal"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h2>${t>=GOAL?'Objectif atteint !':'Objectif du jour'}</h2><small>${t} / ${GOAL} XP aujourd’hui · niveau ${levelOf(S.xp)} · ${S.xp} XP au total</small></div></div>`;
 }
 function home(){
   $('#ttl').textContent='Mes révisions';$('#back').hidden=true;$('#nav').hidden=true;
   $('#app').innerHTML=`<section class="hero"><div class="wrap" style="padding:0">
    <p>Un peu chaque jour, c’est ce qui marche.</p>${goalBlock()}</div></section>
+   <button class="petcard" id="gopet"><span class="mini">🏥</span><span style="flex:1"><b>Mon cabinet</b><small>${fmt(S.g.m)} € · +${fmt(cps())} €/s · ${bal()} ✨ à dépenser</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>
    <h2 class="sec">Mes cours</h2>
    ${LISTE.map(c=>`<button class="course" data-c="${esc(c.id)}"><span class="dot ${COLORS[c.couleur]||'c-lav'}">${esc((c.court||c.titre).slice(0,2))}</span><span style="flex:1"><h3>${esc(c.titre)}</h3><small>${esc(c.matiere||'')}</small></span><span aria-hidden="true" style="font-size:22px;color:var(--soft)">›</span></button>`).join('')||'<p>Aucun cours trouvé.</p>'}
    <div class="add"><b>Ajouter un cours</b><br>Envoie tes PDF à Claude en lui demandant de les ajouter à ce site : le nouveau cours apparaîtra ici, avec ses fiches et ses jeux.</div>`;
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.c});
+  $('#gopet').onclick=()=>{location.hash='cabinet'};
 }
 
 /* ---------- course home ---------- */
 function viewCourse(){
   const nS=(C.schemas||[]).length;
   $('#app').innerHTML=`<section class="hero"><div class="wrap" style="padding:0"><h2 style="font-size:30px">${esc(C.titre)}</h2><p>${esc(C.matiere||'')}</p>${goalBlock()}</div></section>
+  <button class="petcard" id="gocab" style="margin-bottom:14px"><span class="mini">🏥</span><span style="flex:1"><b>Mon cabinet</b><small>${boostOn()?'Boost ×2 actif : encore '+boostLeft():'Chaque bonne réponse lance le boost ×2'} · ${bal()} ✨ à dépenser</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>
   <div class="grid">
    <button class="tile c-mint" data-go="quiz"><i>⚡</i><b>Quiz rapide</b><small>${jN||'Toutes les'} questions (réglable dans Jouer)</small></button>
    <button class="tile c-peach" data-go="schema"><i>🎯</i><b>Placer sur un schéma</b><small>Mets les noms au bon endroit</small></button>
@@ -380,6 +426,7 @@ function viewCourse(){
   <div class="card prog">${C.chapitres.map(ch=>{const m=chapMastery(ch.id);return `<div>${esc(ch.titre)}<small>${m} %</small><div class="bar"><i style="width:${m}%"></i></div></div>`}).join('')}</div>
   <p class="note">Une question compte comme maîtrisée quand tu l’as réussie deux fois de suite. Les questions ratées reviennent plus souvent.</p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>quick(b.dataset.go));
+  $('#gocab').onclick=()=>{location.hash='cabinet'};
 }
 function quick(k){
   if(k==='quiz')startQuiz({chaps:null,n:jN});
@@ -522,7 +569,7 @@ function startQuiz(o){
     if(p>=80)confetti();
     const msg=p===100?'Sans faute !':p>=80?'Très solide.':p>=50?'Bonne base, les erreurs vont revenir pour que tu les fixes.':'C’est en se trompant qu’on retient : on recommence ?';
     Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Fermer">✕</button><div class="bar"><i style="width:100%"></i></div><b></b></div></div>
-    <div class="wrap end"><div class="score">${good}/${list.length}</div><h2 style="font-size:26px;margin-top:8px">${msg}</h2><p>+${xp} XP · niveau ${levelOf(S.xp)}</p></div>
+    <div class="wrap end"><div class="score">${good}/${list.length}</div><h2 style="font-size:26px;margin-top:8px">${msg}</h2><p>+${xp} XP · ${bal()} ✨ à dépenser dans ton cabinet</p><p>${boostOn()?'📚 Boost ×2 du cabinet : encore '+boostLeft():''}</p></div>
     <div class="wrap" style="display:grid;gap:10px"><button class="big" id="again">Rejouer</button><button class="big alt" id="close">Terminer</button></div>`;
     $('#qx').onclick=$('#close').onclick=()=>{closeQuiz();refresh()};
     $('#again').onclick=()=>startQuiz(o);
@@ -599,7 +646,7 @@ function startPairs(chaps){
     if(b.classList.contains('done'))return;
     if(b.dataset.s==='L'){Q.querySelectorAll('[data-s=L]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;return}
     if(!sel){b.classList.add('flash-ko');setTimeout(()=>b.classList.remove('flash-ko'),400);return}
-    if(sel.dataset.i===b.dataset.i){sel.classList.remove('sel');sel.classList.add('done');b.classList.add('done');sel.disabled=b.disabled=true;sel=null;done++;addXP(4);
+    if(sel.dataset.i===b.dataset.i){sel.classList.remove('sel');sel.classList.add('done');b.classList.add('done');sel.disabled=b.disabled=true;sel=null;done++;addBoost(8);addXP(4);
       $('#pb').style.width=(100*done/pr.length)+'%';
       if(done===pr.length){if(!errs)confetti();$('#nx').hidden=false;$('#nx').textContent=errs?`Fini avec ${errs} erreur${errs>1?'s':''} · nouvelle série`:'Parfait ! Nouvelle série'}}
     else{errs++;$('#pe').textContent=errs+' ✗';b.classList.remove('flash-ko');void b.offsetWidth;b.classList.add('flash-ko')}
@@ -713,7 +760,7 @@ function tapSlot(k){
     P.done.add(k);if(!P.tries[k])P.first++;
     el.classList.add('ok');el.textContent=s.mode==='numeros'?s.place[k].n.split(' ')[0]:s.place[k].t;
     el.title=s.place[k].t;
-    addXP(P.tries[k]?1:4);P.sel=null;
+    if(!P.tries[k])addBoost(10);addXP(P.tries[k]?1:4);P.sel=null;
     if(P.round.every(x=>P.done.has(x))){
       $('#bank').innerHTML='';
       if(P.order.length){barPlace('Série réussie !');$('#vb').insertAdjacentHTML('beforeend','<button class="go" id="nr">Suite</button>');$('#nr').onclick=nextRound}
@@ -769,7 +816,7 @@ function nextDrill(){
 function revealDrill(){
   const m=V.querySelector(`.mk[data-k="${vs.drill}"]`);m.classList.add('vu');
   $('#vb').innerHTML=`<span class="grow">Tu le savais ?</span><button class="no" id="no">À revoir</button><button class="yes" id="yes">Je savais</button>`;
-  $('#yes').onclick=()=>{vs.known++;vs.done++;addXP(3);nextDrill()};
+  $('#yes').onclick=()=>{vs.known++;vs.done++;addBoost(10);addXP(3);nextDrill()};
   $('#no').onclick=()=>{vs.done++;addXP(1);nextDrill()};
 }
 function endDrill(){
@@ -781,9 +828,226 @@ function endDrill(){
   $('#again').onclick=startDrill;$('#show2').onclick=()=>{V.querySelectorAll('.mk').forEach((x,k)=>{x.classList.add('vu');vs.rev.add(k)});barMasks()};
 }
 
+/* ---------- Mon cabinet : jeu incrémental ---------- */
+const GENS=[
+ {id:'stag',ic:'🧑‍🎓',n:'Stagiaire',c:15,p:.1,xp:0,d:'Accueille les patients'},
+ {id:'secr',ic:'📞',n:'Secrétaire',c:100,p:1,xp:30,d:'Remplit l’agenda'},
+ {id:'ergo',ic:'🖐️',n:'Ergothérapeute',c:1100,p:8,xp:100,d:'Soigne sans s’arrêter'},
+ {id:'salle',ic:'🏋️',n:'Salle de rééducation',c:12000,p:47,xp:250,d:'Plusieurs patients à la fois'},
+ {id:'atel',ic:'🦽',n:'Atelier d’aides techniques',c:130000,p:260,xp:500,d:'Orthèses et aides sur mesure'},
+ {id:'equi',ic:'🤝',n:'Équipe pluridisciplinaire',c:1.4e6,p:1400,xp:900,d:'Kinés, logos, psychomots'},
+ {id:'cent',ic:'🏥',n:'Centre de revalidation',c:2e7,p:7800,xp:1500,d:'Prise en charge complète'},
+ {id:'labo',ic:'🔬',n:'Laboratoire de recherche',c:3.3e8,p:44000,xp:2500,d:'Invente de nouvelles approches'},
+ {id:'hopi',ic:'🏛️',n:'Hôpital universitaire',c:5.1e9,p:260000,xp:4000,d:'Un service d’ergo géant'},
+ {id:'ecole',ic:'🎓',n:'Haute École d’ergo',c:7.5e10,p:1.6e6,xp:6000,d:'Forme la relève'}
+];
+const GUP={stag:['Café offert','Carnet de stage','Tutorat','Supervision','Stagiaires en or'],secr:['Agenda partagé','Standard téléphonique','Logiciel de facturation','Rappels de rendez-vous','Secrétariat de choc'],ergo:['Mises en situation','Bilans standardisés','Visites à domicile','Approche centrée client','Ergo experte'],salle:['Tapis et espaliers','Plan de travail réglable','Cuisine thérapeutique','Parcours de marche','Salle dernier cri'],atel:['Couverts adaptés','Orthèses sur mesure','Fauteuils réglés','Imprimante 3D','Atelier robotisé'],equi:['Réunion d’équipe','Dossier commun','Projet thérapeutique','Synthèses du jeudi','Équipe soudée'],cent:['Piscine thérapeutique','Appartement test','Jardin sensoriel','Hôpital de jour','Centre réputé'],labo:['Revue de littérature','Étude pilote','Publication','Congrès international','Prix scientifique'],hopi:['Service d’ergo','Consultations spécialisées','Plateau technique','Formation des internes','Pôle d’excellence'],ecole:['Cours d’anatomie','Stages encadrés','Labo d’habiletés','Master en ergo','École renommée']};
+const GTH=[1,5,25,50,100],GMUL=[10,50,500,5000,50000];
+const CUPS=[{id:'c1',n:'Blouse neuve',c:100,t:'x2'},{id:'c2',n:'Goniomètre',c:500,t:'x2'},{id:'c3',n:'Pâte thérapeutique',c:1e4,t:'x2'},{id:'c4',n:'Dossier numérique',c:1e5,t:'pct'},{id:'c5',n:'Écoute active',c:1e7,t:'pct'},{id:'c6',n:'Bilan complet',c:1e9,t:'pct'},{id:'c7',n:'Main d’or',c:1e11,t:'pct'}];
+const UPS=[];
+GENS.forEach(g=>GTH.forEach((th,i)=>UPS.push({id:g.id+i,g:g.id,th,n:GUP[g.id][i],c:g.c*GMUL[i],ic:g.ic,d:`${g.n} : revenus ×2`})));
+CUPS.forEach(u=>UPS.push({id:u.id,n:u.n,c:u.c,ic:'✋',d:u.t==='x2'?'Chaque clic rapporte ×2':'Chaque clic rapporte en plus 1 % de tes revenus par seconde'}));
+const XPU=[
+ {id:'motiv',ic:'💪',n:'Motivation',d:'+10 % de revenus par niveau',b:60,g:1.45,max:50},
+ {id:'main',ic:'✋',n:'Mains expertes',d:'+50 % par clic, par niveau',b:40,g:1.4,max:50},
+ {id:'conc',ic:'🧠',n:'Concentration',d:'Boost révision : +10 min de réserve et +5 s par bonne réponse',b:100,g:1.6,max:5},
+ {id:'gest',ic:'🗂️',n:'Gestion du cabinet',d:'Hors ligne : +1 h de gains et +10 % de rendement',b:80,g:1.5,max:10}
+];
+const G0=()=>({m:0,tot:0,all:0,clicks:0,gens:{},ups:[],unl:['stag'],xpu:{},dip:0,ach:[],t:Date.now(),boost:0,fr:0,cf:0,vip:0});
+S.g=Object.assign(G0(),S.g||{});
+if(!S.g.unl.includes('stag'))S.g.unl.push('stag');
+const lv=k=>S.g.xpu[k]||0;
+const ownG=id=>S.g.gens[id]||0;
+const boostOn=()=>S.g.boost>Date.now(),frOn=()=>S.g.fr>Date.now(),cfOn=()=>S.g.cf>Date.now();
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const boostLeft=()=>mmss(S.g.boost-Date.now());
+function fmt(n){
+  if(!isFinite(n))return '∞';
+  if(n<1000)return (n<10&&n%1)?n.toFixed(1).replace('.',','):String(Math.floor(n));
+  const u=['k','M','Md','Bn','Bd','Tn','Td','Qn','Qd'];let i=-1;
+  while(n>=1000&&i<u.length-1){n/=1000;i++}
+  return (n<100?n.toFixed(1).replace('.',','):String(Math.floor(n)))+' '+u[i];
+}
+const dur=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
+const gMult=id=>2**GTH.filter((t,i)=>S.g.ups.includes(id+i)).length;
+const baseMult=()=>(1+.1*lv('motiv'))*(1+.1*S.g.dip)*(1+.02*S.g.ach.length);
+function cps(live=true){let r=0;GENS.forEach(g=>{r+=g.p*ownG(g.id)*gMult(g.id)});r*=baseMult();if(live){if(boostOn())r*=2;if(frOn())r*=7}return r}
+function clickVal(){
+  let v=1+.5*lv('main');
+  CUPS.forEach(u=>{if(u.t==='x2'&&S.g.ups.includes(u.id))v*=2});
+  v*=(1+.1*S.g.dip);if(boostOn())v*=2;
+  v+=cps()*.01*CUPS.filter(u=>u.t==='pct'&&S.g.ups.includes(u.id)).length;
+  if(cfOn())v*=10;return v;
+}
+const gCost=(g,k)=>Math.ceil(g.c*Math.pow(1.15,ownG(g.id))*(Math.pow(1.15,k)-1)/.15-1e-9);
+function maxBuy(g){const a=g.c*Math.pow(1.15,ownG(g.id));return Math.max(0,Math.floor(Math.log(S.g.m*.15/a+1)/Math.log(1.15)))}
+const xpuCost=u=>Math.round(u.b*Math.pow(u.g,lv(u.id)));
+const dipGain=()=>Math.floor(Math.cbrt(S.g.tot/1e6));
+function earn(x){if(!(x>0))return;S.g.m+=x;S.g.tot+=x;S.g.all+=x}
+function addBoost(sec){const now=Date.now(),cap=(30+10*lv('conc'))*60000;S.g.boost=Math.min(now+cap,Math.max(now,S.g.boost)+sec*1000)}
+function toast(t){let w=$('#toasts');if(!w){w=document.createElement('div');w.id='toasts';document.body.appendChild(w)}while(w.children.length>=2)w.firstChild.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;w.appendChild(d);setTimeout(()=>d.remove(),4000)}
+function offline(sec){const cap=(4+lv('gest'))*3600,s2=Math.min(sec,cap),gain=cps(false)*s2*(.5+.1*lv('gest'));if(gain>=1){earn(gain);setTimeout(()=>toast(`Pendant ton absence (${dur(s2)}), ton cabinet a gagné ${fmt(gain)} €`),600)}}
+{const el=(Date.now()-(S.g.t||Date.now()))/1000;if(el>60)offline(el);S.g.t=Date.now()}
+/* succès : +2 % de revenus chacun */
+const okCount=()=>Object.values(S.q).reduce((a,r)=>a+(r.ok||0),0);
+const placeRuns=()=>Object.entries(S.m).filter(([k])=>k.endsWith(':p')).reduce((a,[,v])=>a+(v.runs||0),0);
+const totGens=()=>Object.values(S.g.gens).reduce((a,b)=>a+b,0);
+const ACH=[
+ {id:'c1',n:'Premier patient',d:'Soigner 1 patient',f:()=>S.g.clicks>=1},
+ {id:'c100',n:'Main sûre',d:'Soigner 100 patients',f:()=>S.g.clicks>=100},
+ {id:'c1k',n:'Mille patients',d:'Soigner 1 000 patients',f:()=>S.g.clicks>=1000},
+ {id:'c10k',n:'Infatigable',d:'Soigner 10 000 patients',f:()=>S.g.clicks>=1e4},
+ {id:'m1k',n:'Premiers mille',d:'Gagner 1 000 € en tout',f:()=>S.g.all>=1e3},
+ {id:'m1m',n:'Millionnaire',d:'Gagner 1 M € en tout',f:()=>S.g.all>=1e6},
+ {id:'m1b',n:'Milliardaire',d:'Gagner 1 Md € en tout',f:()=>S.g.all>=1e9},
+ {id:'m1t',n:'Empire de l’ergo',d:'Gagner 1 Bn € en tout',f:()=>S.g.all>=1e12},
+ {id:'g10',n:'Ça embauche',d:'Avoir 10 membres ou équipements',f:()=>totGens()>=10},
+ {id:'g50',n:'Grande équipe',d:'En avoir 50',f:()=>totGens()>=50},
+ {id:'g200',n:'Ruche à soins',d:'En avoir 200',f:()=>totGens()>=200},
+ {id:'all',n:'Au complet',d:'Avoir au moins 1 de chaque métier',f:()=>GENS.every(g=>ownG(g.id)>=1)},
+ {id:'v1',n:'Patient VIP',d:'Attraper une étoile VIP',f:()=>S.g.vip>=1},
+ {id:'v10',n:'Carnet VIP',d:'Attraper 10 étoiles VIP',f:()=>S.g.vip>=10},
+ {id:'d1',n:'Diplômée',d:'Obtenir un diplôme',f:()=>S.g.dip>=1},
+ {id:'s50',n:'Bonne élève',d:'50 bonnes réponses',f:()=>okCount()>=50},
+ {id:'s250',n:'Tête bien faite',d:'250 bonnes réponses',f:()=>okCount()>=250},
+ {id:'s1000',n:'Encyclopédie',d:'1 000 bonnes réponses',f:()=>okCount()>=1000},
+ {id:'st3',n:'Trois jours d’affilée',d:'Réviser 3 jours de suite',f:()=>S.streak>=3},
+ {id:'st7',n:'Une semaine pile',d:'Réviser 7 jours de suite',f:()=>S.streak>=7},
+ {id:'goal',n:'Objectif du jour',d:'Atteindre l’objectif quotidien',f:()=>Object.values(S.days).some(v=>v>=GOAL)},
+ {id:'p5',n:'Bonne placeuse',d:'Finir 5 schémas à placer',f:()=>placeRuns()>=5},
+ {id:'p15',n:'Cartographe',d:'Finir 15 schémas à placer',f:()=>placeRuns()>=15},
+ {id:'vf20',n:'Éclair',d:'20 bonnes réponses au vrai/faux éclair',f:()=>Math.max(0,...Object.values(S.best))>=20},
+ {id:'l5',n:'Niveau 5',d:'Atteindre le niveau 5',f:()=>levelOf(S.xp)>=5},
+ {id:'l10',n:'Niveau 10',d:'Atteindre le niveau 10',f:()=>levelOf(S.xp)>=10}
+];
+function checkAch(){ACH.forEach(a=>{if(!S.g.ach.includes(a.id)&&a.f()){S.g.ach.push(a.id);toast(`🏆 Succès : ${a.n} (+2 % de revenus)`);save()}})}
+/* boucle */
+let lastT=Date.now(),saveT=0,achT=0,cabOpen=false,cabTab='equipe',buyN=1,dipArm=false,vipT=null;
+function tick(){
+  const now=Date.now(),dt=(now-lastT)/1000;lastT=now;
+  if(dt>60)offline(dt);else earn(cps()*dt);
+  S.g.t=now;
+  if(now-achT>2000){achT=now;checkAch()}
+  if(now-saveT>5000){saveT=now;save()}
+  if(cabOpen)updCab();
+}
+setInterval(tick,250);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+function scheduleVip(){clearTimeout(vipT);vipT=setTimeout(spawnVip,(50+Math.random()*100)*1000)}
+function spawnVip(){
+  if(!cabOpen||document.hidden){scheduleVip();return}
+  const b=document.createElement('button');b.className='vip';b.textContent='🌟';b.setAttribute('aria-label','Patient VIP');
+  b.style.left=(8+Math.random()*72)+'%';b.style.top=(28+Math.random()*45)+'%';
+  document.body.appendChild(b);
+  const kill=setTimeout(()=>{b.remove();scheduleVip()},12000);
+  b.onclick=()=>{clearTimeout(kill);b.remove();vipReward();scheduleVip()};
+}
+function vipReward(){
+  S.g.vip++;const r=Math.random(),now=Date.now();
+  if(r<.45){const x=Math.max(cps(false)*90,clickVal()*25,30);earn(x);toast(`🌟 Patient VIP : +${fmt(x)} €`)}
+  else if(r<.8){S.g.fr=now+30000;toast('🌟 Frénésie : revenus ×7 pendant 30 s')}
+  else{S.g.cf=now+15000;toast('🌟 Clics en or : chaque clic ×10 pendant 15 s')}
+  save();
+}
+const HAND='<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="#fff" stroke="#3b2f7a" stroke-width="4" stroke-linejoin="round"><rect x="37" y="22" width="13" height="46" rx="6.5"/><rect x="51" y="13" width="13" height="55" rx="6.5"/><rect x="65" y="17" width="13" height="51" rx="6.5"/><rect x="79" y="28" width="12" height="42" rx="6"/><path d="M33 62c-6-8-15-9-18-3-2 4 0 8 6 15l14 18c6 8 13 12 25 12 20 0 31-12 31-30V60H33z"/></g><path d="M61 70c-4-7-15-5-13 3 1 6 13 13 13 13s12-7 13-13c2-8-9-10-13-3z" fill="#ff9f87"/></svg>';
+function viewCab(){
+  cabOpen=true;dipArm=false;
+  $('#ttl').textContent='Mon cabinet';$('#back').hidden=false;
+  $('#nav').hidden=!CID;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='cabinet'));
+  renderCab();scheduleVip();window.scrollTo(0,0);
+}
+function renderCab(){
+  const tabs=[['equipe','Équipe'],['amelio','Améliorations'],['formation','Formation ✨'],['succes','Succès'],['diplome','Diplôme']];
+  $('#app').innerHTML=`<section class="cab-top"><div class="money"><b id="cm">0 €</b><small id="cr"></small></div>
+  <button class="hand" id="hand" aria-label="Soigner un patient">${HAND}</button>
+  <div class="boost" id="cb"></div></section>
+  <div class="xpline"><span>✨ <b id="cx">0</b> XP à dépenser</span><button id="study">📚 Gagner de l’XP</button></div>
+  <div class="chips" id="ct">${tabs.map(([k,l])=>`<button data-t="${k}" aria-pressed="${cabTab===k}">${l}</button>`).join('')}</div>
+  <div id="cl">${cabList()}</div>`;
+  const hand=$('#hand');
+  hand.addEventListener('pointerdown',e=>{
+    e.preventDefault();const v=clickVal();earn(v);S.g.clicks++;
+    const p=document.createElement('span');p.className='pop';p.textContent='+'+fmt(v)+' €';p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),800);
+    hand.classList.add('hit');setTimeout(()=>hand.classList.remove('hit'),70);updCab();
+  });
+  hand.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();earn(clickVal());S.g.clicks++;updCab()}});
+  $('#study').onclick=()=>{location.hash=(CID||(LISTE[0]&&LISTE[0].id)||'')+'-jouer'};
+  document.querySelectorAll('#ct button').forEach(b=>b.onclick=()=>{cabTab=b.dataset.t;dipArm=false;renderCab()});
+  $('#cl').onclick=cabClick;
+  updCab();
+}
+function genRow(g){
+  const o=ownG(g.id),each=g.p*gMult(g.id)*baseMult();
+  return `<div class="gen"><span class="gi">${g.ic}<i>${o}</i></span><span class="gt"><b>${esc(g.n)}</b><small>${esc(g.d)} · ${fmt(each)} €/s chacun</small></span><button class="buy" data-g="${g.id}"></button></div>`;
+}
+function cabList(){
+  if(cabTab==='equipe'){
+    const unl=GENS.filter(g=>S.g.unl.includes(g.id)),locked=GENS.filter(g=>!S.g.unl.includes(g.id));
+    const nx=locked[0];
+    return `<div class="seg" id="bn" style="margin:0 0 12px">${[1,10,'max'].map(n=>`<button data-n="${n}" aria-pressed="${buyN===n}">${n==='max'?'Max':'×'+n}</button>`).join('')}</div>
+    ${unl.map(genRow).join('')}
+    ${nx?`<div class="gen locked"><span class="gi">🔒</span><span class="gt"><b>${esc(nx.n)}</b><small>${esc(nx.d)} · ${fmt(nx.p)} €/s chacun. Se débloque avec l’XP gagnée en révisant.</small></span><button class="buy xp" data-unl="${nx.id}">Débloquer<br>${nx.xp} ✨</button></div>`:''}
+    ${locked.length>1?`<p class="note">🔒 Encore ${locked.length-1} métier${locked.length>2?'s':''} à découvrir en gagnant de l’XP.</p>`:''}`;
+  }
+  if(cabTab==='amelio'){
+    const av=UPS.filter(u=>!S.g.ups.includes(u.id)&&(!u.g||(S.g.unl.includes(u.g)&&ownG(u.g)>=u.th))).sort((a,b)=>a.c-b.c).slice(0,12);
+    const soon=UPS.filter(u=>!S.g.ups.includes(u.id)&&u.g&&S.g.unl.includes(u.g)&&ownG(u.g)<u.th).sort((a,b)=>a.c-b.c)[0];
+    return (av.length?av.map(u=>`<div class="gen"><span class="gi">${u.ic}</span><span class="gt"><b>${esc(u.n)}</b><small>${esc(u.d)}</small></span><button class="buy" data-u="${u.id}">${fmt(u.c)} €</button></div>`).join(''):'<p class="note">Rien à acheter pour l’instant.</p>')
+      +(soon?`<p class="note">Prochaine amélioration : « ${esc(soon.n)} » quand tu auras ${soon.th} × ${esc(GENS.find(g=>g.id===soon.g).n.toLowerCase())}.</p>`:'');
+  }
+  if(cabTab==='formation'){
+    return `<p class="note" style="margin:0 0 12px">L’XP se gagne seulement en révisant : bonnes réponses, schémas placés, entraînements. Chaque bonne réponse ajoute aussi du temps au boost ×2.</p>`
+     +XPU.map(u=>{const l=lv(u.id);return `<div class="gen"><span class="gi">${u.ic}<i>niv. ${l}</i></span><span class="gt"><b>${esc(u.n)}</b><small>${esc(u.d)}</small></span><button class="buy xp" data-x="${u.id}">${l>=u.max?'Max':xpuCost(u)+' ✨'}</button></div>`}).join('');
+  }
+  if(cabTab==='succes'){
+    return `<p class="note" style="margin:0 0 12px">${S.g.ach.length}/${ACH.length} succès · +${S.g.ach.length*2} % de revenus</p><div class="achs">${ACH.map(a=>`<div class="ach${S.g.ach.includes(a.id)?'':' no'}"><b>${S.g.ach.includes(a.id)?'🏆':'🔒'} ${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join('')}</div>`;
+  }
+  return `<div class="card"><h3 style="font-size:22px">🎓 Diplôme</h3>
+   <p>Repars de zéro (argent, équipe, améliorations en €) pour gagner des diplômes. Chaque diplôme donne <b>+10 % de revenus pour toujours</b>. Tu gardes tes déblocages et ta formation payés en XP, et tes succès.</p>
+   <p>Diplômes : <b>${S.g.dip}</b> (+${S.g.dip*10} %) · en repartant maintenant : <b id="dg">+0</b></p>
+   <button class="big" id="pres">${dipArm?'Oui, repartir de zéro':'Obtenir mon diplôme'}</button>
+   <p class="note">Il faut avoir gagné au moins 1 M € depuis le dernier diplôme.</p></div>
+   <div class="card"><h3 style="font-size:20px;margin-bottom:8px">Statistiques</h3><div class="stats">
+   <span>Gagné depuis le début</span><span>${fmt(S.g.all)} €</span><span>Patients soignés (clics)</span><span>${fmt(S.g.clicks)}</span><span>Étoiles VIP</span><span>${S.g.vip}</span><span>Bonnes réponses</span><span>${okCount()}</span><span>Niveau</span><span>${levelOf(S.xp)}</span><span>XP gagnée en tout</span><span>${S.xp}</span></div></div>`;
+}
+function updCab(){
+  const m=S.g.m;
+  const cm=$('#cm');if(!cm)return;
+  cm.textContent=fmt(m)+' €';
+  $('#cr').textContent=`+${fmt(cps())} €/s · ${fmt(clickVal())} € par clic`;
+  const parts=[];
+  parts.push(boostOn()?`📚 Boost révision ×2 : encore ${boostLeft()}`:`📚 Réponds juste à des questions pour lancer le boost ×2 (+${20+5*lv('conc')} s par bonne réponse)`);
+  if(frOn())parts.push(`🌟 Frénésie ×7 : ${mmss(S.g.fr-Date.now())}`);
+  if(cfOn())parts.push(`🌟 Clics ×10 : ${mmss(S.g.cf-Date.now())}`);
+  const cb=$('#cb');cb.textContent=parts.join(' · ');cb.classList.toggle('on',boostOn()||frOn()||cfOn());
+  $('#hand').classList.toggle('gold',cfOn());
+  $('#cx').textContent=bal();
+  document.querySelectorAll('.buy[data-g]').forEach(b=>{const g=GENS.find(x=>x.id===b.dataset.g);const k=buyN==='max'?Math.max(1,maxBuy(g)):buyN;const c=gCost(g,k);b.innerHTML=`Acheter ×${k}<br>${fmt(c)} €`;b.disabled=c>m});
+  document.querySelectorAll('.buy[data-u]').forEach(b=>{const u=UPS.find(x=>x.id===b.dataset.u);b.disabled=u.c>m});
+  document.querySelectorAll('.buy[data-x]').forEach(b=>{const u=XPU.find(x=>x.id===b.dataset.x);b.disabled=lv(u.id)>=u.max||xpuCost(u)>bal()});
+  document.querySelectorAll('.buy[data-unl]').forEach(b=>{const g=GENS.find(x=>x.id===b.dataset.unl);b.disabled=g.xp>bal()});
+  const dg=$('#dg');if(dg){dg.textContent='+'+dipGain();$('#pres').disabled=dipGain()<1}
+}
+function cabClick(e){
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.n){buyN=b.dataset.n==='max'?'max':+b.dataset.n;renderCab();return}
+  if(b.dataset.g){const g=GENS.find(x=>x.id===b.dataset.g);const k=buyN==='max'?maxBuy(g):buyN;const c=gCost(g,k);if(k<1||c>S.g.m)return;S.g.m-=c;S.g.gens[g.id]=ownG(g.id)+k;save();renderCab();return}
+  if(b.dataset.u){const u=UPS.find(x=>x.id===b.dataset.u);if(u.c>S.g.m)return;S.g.m-=u.c;S.g.ups.push(u.id);toast(`Amélioration : ${u.n}`);save();renderCab();return}
+  if(b.dataset.x){const u=XPU.find(x=>x.id===b.dataset.x);const c=xpuCost(u);if(c>bal()||lv(u.id)>=u.max)return;S.spent=(S.spent||0)+c;S.g.xpu[u.id]=lv(u.id)+1;head();toast(`${u.n} : niveau ${lv(u.id)}`);save();renderCab();return}
+  if(b.dataset.unl){const g=GENS.find(x=>x.id===b.dataset.unl);if(g.xp>bal())return;S.spent=(S.spent||0)+g.xp;S.g.unl.push(g.id);head();toast(`${g.ic} ${g.n} débloqué !`);confetti();save();renderCab();return}
+  if(b.id==='pres'){
+    const n=dipGain();if(n<1)return;
+    if(!dipArm){dipArm=true;renderCab();return}
+    S.g.dip+=n;S.g.m=0;S.g.tot=0;S.g.gens={};S.g.ups=[];dipArm=false;save();confetti();
+    toast(`🎓 +${n} diplôme${n>1?'s':''} : revenus +${n*10} % pour toujours`);renderCab();
+  }
+}
+
 /* ---------- init ---------- */
 $('#back').onclick=()=>{const h=location.hash.slice(1);if(CID&&h!==CID)location.hash=CID;else location.hash=''};
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='cabinet')location.hash='cabinet';else go(b.dataset.v)});
+$('#lvl').onclick=()=>{location.hash='cabinet'};
 window.addEventListener('hashchange',route);
 loadList().then(route);
 }
