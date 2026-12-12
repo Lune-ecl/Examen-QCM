@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mes révisions</title>
-<meta name="claude:search" content="Site d’étude personnel pour réviser ses cours sur téléphone : fiches de révision, QCM, vrai ou faux chronométré, jeux d’associations et schémas d’anatomie à légender. Couleurs pastel, points d’expérience, série de jours et objectif quotidien. Comparable à une application de flashcards ou de quiz type Quizlet.">
+<meta name="claude:search" content="Site d’étude personnel pour réviser ses cours sur téléphone : fiches de révision, QCM, vrai ou faux chronométré, jeux d’associations et schémas d’anatomie où l’on place les étiquettes au bon endroit. Couleurs pastel, points d’expérience, série de jours et objectif quotidien. Comparable à une application de flashcards ou de quiz type Quizlet.">
 <meta name="theme-color" content="#b9a6ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,6 +204,15 @@ td:first-child{font-weight:700}
 .leg b{display:inline-block;min-width:2.2em;color:var(--deep)}
 .legbox{max-height:38vh;overflow:auto;padding:10px 14px;border-top:2px solid var(--line);background:var(--card)}
 .note{font-weight:700;color:var(--soft);font-size:14px;margin:6px 0 0}
+.mk.cov{background:#d8d2e8;box-shadow:none;pointer-events:none}
+.slot{position:absolute;transform:translate(-50%,-50%);border:2px dashed #7b61e8;background:#f3efffee;border-radius:8px;padding:0;display:grid;place-items:center;font:800 13px/1 Nunito;color:#3b2f7a;overflow:hidden}
+.slot.wait{border-style:solid;border-color:#d8d2e8;background:#e9e5f3;color:transparent;pointer-events:none}
+.slot.ok{border:2px solid #2e9e72;background:#dff6ec;color:#17503a;font-size:11px;line-height:1.1;padding:1px 3px;text-align:center}
+.slot.bad{animation:shake .35s;background:#ffd9cf;border-color:#e2563b}
+@keyframes shake{25%{transform:translate(-56%,-50%)}75%{transform:translate(-44%,-50%)}}
+.bank{display:flex;flex-wrap:wrap;gap:8px;max-height:30vh;overflow:auto;padding:10px 12px;border-top:2px solid var(--line);background:var(--card)}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 12px;font-weight:800;font-size:14px;min-height:40px;text-align:left}
+.chip.sel{background:var(--deep);border-color:var(--deep);color:var(--bg)}
 </style>
 <div class="viewer" id="viewer" hidden></div>
 
@@ -363,7 +372,7 @@ function viewCourse(){
   $('#app').innerHTML=`<section class="hero"><div class="wrap" style="padding:0"><h2 style="font-size:30px">${esc(C.titre)}</h2><p>${esc(C.matiere||'')}</p>${goalBlock()}</div></section>
   <div class="grid">
    <button class="tile c-mint" data-go="quiz"><i>⚡</i><b>Quiz rapide</b><small>${jN||'Toutes les'} questions (réglable dans Jouer)</small></button>
-   <button class="tile c-peach" data-go="schema"><i>🦴</i><b>Schéma au hasard</b><small>${nS} schémas et coupes</small></button>
+   <button class="tile c-peach" data-go="schema"><i>🎯</i><b>Placer sur un schéma</b><small>Mets les noms au bon endroit</small></button>
    <button class="tile c-butter" data-go="vf"><i>⏱️</i><b>Vrai ou faux</b><small>60 secondes chrono</small></button>
    <button class="tile c-sky" data-go="pairs"><i>🧩</i><b>Associations</b><small>Relie les paires</small></button>
   </div>
@@ -376,7 +385,7 @@ function quick(k){
   if(k==='quiz')startQuiz({chaps:null,n:jN});
   else if(k==='vf')startVF(null);
   else if(k==='pairs')startPairs(null);
-  else if(k==='schema'){const s=pick(C.schemas.filter(s=>s.mode!=='observer'),1)[0];openViewer(s)}
+  else if(k==='schema')randomPlace(null);
 }
 
 /* ---------- fiches ---------- */
@@ -438,6 +447,7 @@ function viewJouer(){
    <button class="mode c-lav" data-m="qcm"><i>📝</i><span><b>QCM seulement</b><small>4 propositions, une seule bonne</small></span></button>
    <button class="mode c-butter" data-m="vf"><i>⏱️</i><span><b>Vrai ou faux éclair</b><small>Un max en 60 s · record : ${S.best['vf:'+CID]||0}</small></span></button>
    <button class="mode c-sky" data-m="pairs"><i>🧩</i><span><b>Associations</b><small>Abréviations, insertions, ligaments…</small></span></button>
+   <button class="mode c-mint" data-m="place"><i>🎯</i><span><b>Placer sur les schémas</b><small>Mets les noms au bon endroit (os, coupes)</small></span></button>
    <button class="mode c-peach" data-m="coupes"><i>🦴</i><span><b>Défi coupes</b><small>« Que désigne le n° … ? » sur les coupes</small></span></button>
    <button class="mode c-lav" data-m="err" ${errs?'':'disabled style="opacity:.5"'}><i>🔁</i><span><b>Revoir mes erreurs</b><small>${errs} question${errs>1?'s':''} à retravailler</small></span></button>
   </div>`;
@@ -451,6 +461,7 @@ function viewJouer(){
     if(m==='qcm')startQuiz({chaps:ch,n:jN,only:'qcm'});
     if(m==='vf')startVF(ch);
     if(m==='pairs')startPairs(ch);
+    if(m==='place')randomPlace(null);
     if(m==='coupes')startQuiz({chaps:null,n:jN,schema:true});
     if(m==='err')startQuiz({chaps:null,n:jN,errors:true});
   });
@@ -598,6 +609,7 @@ function startPairs(chaps){
 /* ---------- schémas ---------- */
 let sChap=null;
 function sStat(s){
+  if(s.place){const m=S.m[s.id+':p'];return m?Math.round(100*m.best):0}
   if(s.mode==='masques'){const m=S.m[s.id];return m?Math.round(100*m.best):0}
   if(s.mode==='numeros'){const ids=s.legende.map(l=>`s:${s.id}:${l[0]}`);let k=0;ids.forEach(id=>{if(S.q[id]&&S.q[id].l===1)k++});return Math.round(100*k/ids.length)}
   return 0;
@@ -605,10 +617,12 @@ function sStat(s){
 function viewSchemas(){
   const list=(C.schemas||[]).filter(s=>!sChap||s.chap===sChap);
   $('#app').innerHTML=`${chipsHTML(sChap)}
-  <p class="note" style="margin:0 0 12px">🙈 Légendes cachées : touche les cases pour révéler. 🔢 Coupes numérotées : teste-toi en QCM.</p>
-  <div class="slist">${list.map(s=>`<button class="sc" data-s="${s.id}"><img src="${esc(s.img)}" alt="" loading="lazy"><span style="flex:1"><b>${esc(s.titre)}</b><small>${s.mode==='masques'?'🙈 '+s.boites.length+' légendes':s.mode==='numeros'?'🔢 '+s.legende.length+' numéros':'👀 à observer'} · page ${s.page}</small>${s.mode!=='observer'?`<div class="bar"><i style="width:${sStat(s)}%"></i></div>`:''}</span></button>`).join('')}</div>`;
+  <button class="mode c-mint" id="rndp" style="width:100%;margin-bottom:12px"><i>🎯</i><span><b>Placer les étiquettes</b><small>Un schéma au hasard : mets chaque nom au bon endroit</small></span></button>
+  <p class="note" style="margin:0 0 12px">🎯 Placer : touche un nom puis l’endroit. 🙈 Légendes cachées : touche les cases pour révéler. 🔢 Coupes : QCM sur les numéros.</p>
+  <div class="slist">${list.map(s=>`<button class="sc" data-s="${s.id}"><img src="${esc(s.img)}" alt="" loading="lazy"><span style="flex:1"><b>${esc(s.titre)}</b><small>${s.place?'🎯 à placer · ':''}${s.mode==='masques'?'🙈 '+s.boites.length+' légendes':s.mode==='numeros'?'🔢 '+s.legende.length+' numéros':'👀 à observer'} · page ${s.page}</small>${s.mode!=='observer'?`<div class="bar"><i style="width:${sStat(s)}%"></i></div>`:''}</span></button>`).join('')}</div>`;
   document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{sChap=b.dataset.ch||null;viewSchemas()});
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>openViewer(C.schemas.find(s=>s.id===b.dataset.s)));
+  $('#rndp').onclick=()=>randomPlace(sChap);
 }
 
 const V=$('#viewer');
@@ -642,19 +656,98 @@ function openViewer(s,opt={}){
       m.classList.toggle('vu');m.classList.contains('vu')?vs.rev.add(k):vs.rev.delete(k);barMasks()});
     barMasks();
   }else if(s.mode==='numeros'&&!opt.plain){
-    $('#vb').innerHTML=`<span class="grow">${s.legende.length} numéros</span><button id="lg">Légende</button><button class="go" id="tq">Me tester</button>`;
+    $('#vb').innerHTML=`<span class="grow">${s.legende.length} numéros</span><button id="lg">Légende</button><button class="go" id="tq">QCM</button>${s.place?'<button class="yes" id="pl">🎯 Placer</button>':''}`;
+    if(s.place)$('#pl').onclick=()=>{const lb=$('#lb');if(lb)lb.hidden=true;startPlace()};
     $('#lg').onclick=()=>{const lb=$('#lb');lb.hidden=!lb.hidden;$('#lg').textContent=lb.hidden?'Légende':'Cacher';fit()};
     $('#tq').onclick=()=>{vs.ro.disconnect();closeViewer();startQuiz({n:s.legende.length,ids:s.legende.map(l=>`s:${s.id}:${l[0]}`)})};
   }else{
     $('#vb').innerHTML=`<span class="grow">${esc(s.note||'Pince ou utilise + et − pour zoomer.')}</span>`;
   }
+  if(opt.place&&s.place)startPlace();
+}
+/* ---------- placer les étiquettes ---------- */
+function randomPlace(chap){
+  const L=C.schemas.filter(s=>s.place&&(!chap||s.chap===chap));
+  if(!L.length){alertBox('Pas de schéma à placer pour ce chapitre.');return}
+  const a=L.map(s=>({s,b:(S.m[s.id+':p']||{runs:0}).runs,k:Math.random()})).sort((p,q)=>(p.b-q.b)||(p.k-q.k));
+  openViewer(a[0].s,{place:true});
+}
+function startPlace(){
+  const s=vs.s,cv=$('#cv');
+  vs.drill=null;
+  cv.querySelectorAll('.slot').forEach(x=>x.remove());
+  if(s.mode==='masques')cv.querySelectorAll('.mk').forEach(m=>{m.classList.remove('vu','cur');m.classList.add('cov')});
+  cv.insertAdjacentHTML('beforeend',s.place.map((p,k)=>{const r=p.r,cx=(r[0]+r[2]/2)*100,cy=(r[1]+r[3]/2)*100;
+    return `<button class="slot wait" data-p="${k}" style="left:${cx.toFixed(2)}%;top:${cy.toFixed(2)}%;width:max(${(r[2]*100+.6).toFixed(2)}%,30px);height:max(${(r[3]*100+.8).toFixed(2)}%,26px)">?</button>`}).join(''));
+  vs.pl={order:shuffle(s.place.map((_,k)=>k)),done:new Set(),first:0,err:0,round:[],sel:null,tries:{}};
+  if(!$('#bank'))$('#vb').insertAdjacentHTML('beforebegin','<div class="bank" id="bank"></div>');
+  cv.onclick=e=>{const sl=e.target.closest('.slot');if(sl&&!sl.classList.contains('wait'))tapSlot(+sl.dataset.p)};
+  nextRound();
+}
+function nextRound(){
+  const P=vs.pl,s=vs.s;
+  P.round=P.order.splice(0,6);P.sel=null;
+  if(!P.round.length){endPlace();return}
+  vs.s.place.forEach((_,k)=>{const el=V.querySelector(`.slot[data-p="${k}"]`);if(!P.done.has(k)){el.classList.toggle('wait',!P.round.includes(k));el.textContent=P.round.includes(k)?'?':''}});
+  drawBank();
+  barPlace('Touche une étiquette, puis l’endroit où elle va.');
+}
+function drawBank(){
+  const P=vs.pl,s=vs.s;
+  const left=P.round.filter(k=>!P.done.has(k));
+  const uniq=[...new Set(left.map(k=>s.place[k].t))];
+  $('#bank').innerHTML=shuffle(uniq).map(t=>`<button class="chip${P.sel===t?' sel':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#bank').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{P.sel=b.dataset.t;drawBank()});
+}
+function barPlace(msg){
+  const P=vs.pl,n=vs.s.place.length;
+  $('#vb').innerHTML=`<span class="grow">${P.done.size}/${n} placées · ${esc(msg)}</span><button id="stopp">Arrêter</button>`;
+  $('#stopp').onclick=stopPlace;
+}
+function tapSlot(k){
+  const P=vs.pl,s=vs.s;
+  if(P.done.has(k)||!P.round.includes(k))return;
+  if(!P.sel){barPlace('Choisis d’abord une étiquette en bas.');return}
+  const el=V.querySelector(`.slot[data-p="${k}"]`);
+  if(s.place[k].t===P.sel){
+    P.done.add(k);if(!P.tries[k])P.first++;
+    el.classList.add('ok');el.textContent=s.mode==='numeros'?s.place[k].n.split(' ')[0]:s.place[k].t;
+    el.title=s.place[k].t;
+    addXP(P.tries[k]?1:4);P.sel=null;
+    if(P.round.every(x=>P.done.has(x))){
+      $('#bank').innerHTML='';
+      if(P.order.length){barPlace('Série réussie !');$('#vb').insertAdjacentHTML('beforeend','<button class="go" id="nr">Suite</button>');$('#nr').onclick=nextRound}
+      else endPlace();
+    }else{drawBank();barPlace(s.mode==='numeros'?`Oui : n° ${s.place[k].n} = ${s.place[k].t}`:'Bien placé !')}
+  }else{
+    P.err++;P.tries[k]=(P.tries[k]||0)+1;
+    const wrong=s.place.findIndex(p=>p.t===P.sel);
+    el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),600);
+    barPlace('Pas ici, essaie un autre endroit.');
+  }
+}
+function endPlace(){
+  const P=vs.pl,s=vs.s,n=s.place.length,r=P.first/n,id=s.id+':p';
+  const m=S.m[id]||{best:0,runs:0};m.runs++;m.best=Math.max(m.best,r);S.m[id]=m;save();
+  if(r>=.8)confetti();
+  const b=$('#bank');if(b)b.remove();
+  $('#vb').innerHTML=`<span class="grow">${P.first}/${n} du premier coup · ${P.err} erreur${P.err>1?'s':''} · meilleur : ${Math.round(m.best*100)} %</span><button id="stopp">Fermer</button><button class="go" id="again">Rejouer</button>`;
+  $('#again').onclick=startPlace;$('#stopp').onclick=stopPlace;
+}
+function stopPlace(){
+  const s=vs.s,cv=$('#cv');
+  cv.querySelectorAll('.slot').forEach(x=>x.remove());cv.onclick=null;
+  const b=$('#bank');if(b)b.remove();
+  vs.pl=null;
+  const st=vs.s;closeViewer();openViewer(st);
 }
 function barMasks(){
   const s=vs.s,n=s.boites.length;
-  $('#vb').innerHTML=`<span class="grow">${vs.rev.size}/${n} révélées</span><button id="hide">Tout cacher</button><button id="show">Tout voir</button><button class="go" id="dr">Entraînement</button>`;
+  $('#vb').innerHTML=`<span class="grow">${vs.rev.size}/${n} révélées</span><button id="hide">Tout cacher</button><button id="show">Tout voir</button><button class="go" id="dr">Entraînement</button>${s.place?'<button class="yes" id="pl">🎯 Placer</button>':''}`;
   $('#hide').onclick=()=>{vs.rev.clear();V.querySelectorAll('.mk').forEach(m=>m.classList.remove('vu'));barMasks()};
   $('#show').onclick=()=>{V.querySelectorAll('.mk').forEach((m,k)=>{m.classList.add('vu');vs.rev.add(k)});barMasks()};
   $('#dr').onclick=startDrill;
+  if(s.place)$('#pl').onclick=startPlace;
 }
 function startDrill(){
   const n=vs.s.boites.length;

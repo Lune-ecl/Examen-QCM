@@ -18,7 +18,7 @@ Site d’étude personnel (1re bac ergo, Haute École Condorcet), pensé d’abo
 - `tables` : données structurées (muscles, artères, ligaments, articulations). `cle` = champ du nom, `champs` = `[{k, l, q, rq}]` : `q` génère « nom → valeur », `rq` « valeur → nom » (gabarits `{champ}`). Chaque ligne donne aussi un vrai/faux généré et des associations. Les tables s’affichent comme cartes dans les fiches (`sections` pour les regrouper). Pour les muscles, `D` (nom avec article) est ajouté au build.
 - `associations` : `[{titre, chap, paires:[[gauche, droite]]}]`.
 - `questions` : QCM rédigés `{chap, q, r:[bonne, fausses…]}` ou vrai/faux `{chap, vf:true, q, v, e}`.
-- `schemas` : `{id, page, img, w, h, chap, titre, mode}` ; `mode:"masques"` avec `boites` (cases [x,y,l,h] en fractions de l’image, posées automatiquement sur les légendes écrites), `mode:"numeros"` avec `legende` ([numéro, nom]) qui génère « Que désigne le n° X ? », `mode:"observer"` (pas de légende).
+- `schemas` : `{id, page, img, w, h, chap, titre, mode}` ; `mode:"masques"` avec `boites` (cases [x,y,l,h] en fractions de l’image, posées automatiquement sur les légendes écrites), `mode:"numeros"` avec `legende` ([numéro, nom]) qui génère « Que désigne le n° X ? », `mode:"observer"` (pas de légende). Option `place` : voir « Placer les étiquettes ».
 
 ## Fonctionnement
 - Navigation par ancre : `#<id-cours>`, `-fiches`, `-jouer`, `-schemas`. Barre d’onglets en bas.
@@ -26,6 +26,7 @@ Site d’étude personnel (1re bac ergo, Haute École Condorcet), pensé d’abo
 - **Jamais les mêmes questions** (demande de la propriétaire) : le tirage prend d’abord les questions jamais posées, puis les plus anciennes (`S.q[id].t`). Une seule question par notion (`g` = table + ligne + champ) dans une série. Une question est « maîtrisée » après 2 réussites.
 - **Questions précises** (demande de la propriétaire) : gabarits en phrases complètes avec article (`D`, `d`, `de` pour les muscles), titre du schéma dans les questions de coupe. Les pièges trop proches de la bonne réponse sont écartés (`sim`) et une question inverse n’est pas posée si plusieurs lignes ont la même valeur. Après chaque réponse : bonne réponse + fiche de l’élément.
 - Schémas : zoom à deux doigts ou + / −, cases à toucher pour révéler, mode « Entraînement » (une case orange à la fois, « Je savais / À revoir »).
+- **Placer les étiquettes** (demande de la propriétaire : elle retient en associant des noms à des endroits, pas en lisant) : schémas avec `place` = `[{t, r:[x,y,l,h], n?, b?}]` (cases relevées à la main pour les coupes numérotées, groupes de cases de légende pour les os). On touche un nom dans la réserve puis l’endroit ; séries de 6 ; score du premier coup dans `S.m[id+':p']`. Accès : bouton 🎯 dans le schéma, jeu « Placer sur les schémas », tuile de l’accueil du cours. Schémas concernés : p02, p03, p04, p09 et toutes les coupes numérotées (p10, p32 à p41).
 
 ## Ajouter un cours
 1. Écrire `cours/<id>.json` au format ci-dessus, images dans `cours/<id>/`.
