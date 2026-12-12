@@ -253,6 +253,15 @@ td:first-child{font-weight:700}
 .toast{background:var(--deep);color:var(--bg);font-weight:800;font-size:14px;border-radius:14px;padding:8px 12px;max-width:440px;box-shadow:0 6px 18px #0003;animation:tin .25s}
 @keyframes tin{from{transform:translateY(10px);opacity:0}}
 .stats{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-weight:700}
+.pay{display:grid;gap:6px;flex:none}
+.pay .buy{min-height:40px;min-width:108px;padding:6px 8px}
+.sw{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid #0002}
+.jokers{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.jk{border:2px dashed var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px;min-height:40px}
+.jk b{color:var(--deep)}
+.opt.gone{opacity:.25}
+.slot.hint{background:#ffe68a;border:3px solid #d99a00;animation:pulse 1s infinite}
+.tplus{display:block;margin:0 auto 8px;border:0;background:var(--butter);color:#3a2f00;border-radius:99px;padding:6px 14px;font-weight:800;min-height:40px}
 .stats span:nth-child(even){text-align:right;color:var(--deep)}
 </style>
 <div class="viewer" id="viewer" hidden></div>
@@ -542,25 +551,57 @@ function startQuiz(o){
     ${it.img?`<button class="qimg" id="zoom"><img src="${esc(it.img.img)}" alt="${esc(it.img.titre)}" width="${it.img.w}" height="${it.img.h}"><span>🔍 Touche l’image pour l’agrandir</span></button>`:''}
     <p class="qq">${esc(it.q)}</p>
     ${it.kind==='vf'?`<p class="note" style="margin:-6px 0 12px">Cette affirmation est-elle juste ?</p><div class="vfb"><button class="opt" data-a="1">Vrai</button><button class="opt" data-a="0">Faux</button></div>`:`<div class="opts">${it.opts.map((x,k)=>`<button class="opt" data-a="${k}">${esc(x)}</button>`).join('')}</div>`}
+    <div class="jokers" id="jk">${(it.kind==='qcm'?['fifty','skip']:['skip']).map(k=>`<button class="jk" data-j="${k}">${JK[k]} <b>×${inv(k)}</b></button>`).join('')}</div>
     <div id="ex"></div></div>
     <div class="nextb"><div class="wrap"><button class="big" id="nx" hidden>${i+1<list.length?'Suivant':'Voir mon score'}</button></div></div>`;
     $('#qx').onclick=()=>{closeQuiz()};
+    Q.querySelectorAll('.jk').forEach(jb=>jb.onclick=()=>{
+      if(answered)return;const k=jb.dataset.j;
+      if(k==='fifty'&&it.f50)return;
+      if(!useInv(k)){noJoker();return}
+      if(k==='fifty'){
+        it.f50=true;it.half=true;
+        shuffle(it.opts.map((_,x)=>x).filter(x=>x!==it.ans)).slice(0,2).forEach(x=>{const o=Q.querySelector(`[data-a="${x}"]`);o.disabled=true;o.classList.add('gone')});
+        jb.querySelector('b').textContent='×'+inv(k);
+      }else{
+        const usedG=new Set(list.map(x=>x.g));
+        const cand=sample(items.filter(x=>!usedG.has(x.g)),1)[0];
+        if(cand)list[i]=materialize(cand);else list.splice(i,1);
+        if(i<list.length){draw();Q.scrollTop=0}else end();
+      }
+    });
     if(it.img)$('#zoom').onclick=()=>openViewer(it.img,{plain:true});
-    Q.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
-      if(answered)return;answered=true;
-      const a=+b.dataset.a;
-      const ok=it.kind==='vf'?(a===1)===it.v:a===it.ans;
+    const reveal=(b,ok)=>{
+      answered=true;
       Q.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);
+      const jkr=$('#jk');if(jkr)jkr.remove();
       if(it.kind==='vf'){b.classList.add(ok?'ok':'ko');if(!ok)Q.querySelector(`[data-a="${it.v?1:0}"]`).classList.add('ok')}
       else{b.classList.add(ok?'ok':'ko');Q.querySelector(`[data-a="${it.ans}"]`).classList.add('ok')}
-      record(it.id,ok);
-      if(ok){good++;combo++;const g=10+Math.min(10,Math.max(0,combo-1)*2);xp+=g;addXP(g)}else combo=0;
-      const e=it.e?`<div class="expl">${ok?'':'<b>À retenir : </b>'}${esc(it.e)}</div>`:(!ok&&it.kind==='vf'?'':'');
+      if(!it.recorded)record(it.id,ok);
+      if(ok){good++;combo++;const g=it.half?5:10+Math.min(10,Math.max(0,combo-1)*2);xp+=g;addXP(g)}else combo=0;
+      const e=it.e?`<div class="expl">${ok?'':'<b>À retenir : </b>'}${esc(it.e)}</div>`:'';
       const rep=!ok&&it.kind==='qcm'?`<div class="expl"><b>Bonne réponse : </b>${esc(it.good)}</div>`:'';
       const fiche=it.row&&it.tbl?`<p class="note" style="margin-top:14px">La fiche pour t’aider :</p>${cardHTML(it.tbl,it.row)}`:'';
-      $('#ex').innerHTML=(ok?'<div class="expl" style="background:var(--mint2)"><b>Bien joué !</b></div>':'')+rep+(it.row?'':e)+(it.row&&!ok&&it.kind==='vf'?e?`<div class="expl">${esc(it.e)}</div>`:'':'')+fiche;
+      $('#ex').innerHTML=(ok?`<div class="expl" style="background:var(--mint2)"><b>Bien joué !</b>${it.half?' (joker : XP divisée par 2)':''}</div>`:'')+rep+(it.row?'':e)+(it.row&&!ok&&it.kind==='vf'&&it.e?`<div class="expl">${esc(it.e)}</div>`:'')+fiche;
       $('#nx').hidden=false;$('#nx').focus({preventScroll:true});
       $('#nx').scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    Q.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+      if(answered)return;
+      const a=+b.dataset.a;
+      const ok=it.kind==='vf'?(a===1)===it.v:a===it.ans;
+      const left=[...Q.querySelectorAll('[data-a]')].filter(x=>!x.disabled&&x!==b).length;
+      if(!ok&&it.kind==='qcm'&&!it.retried&&inv('retry')>0&&left>=2){
+        record(it.id,false);it.recorded=true;answered=true;
+        b.classList.add('ko');b.disabled=true;
+        const keep=[...Q.querySelectorAll('[data-a]')].filter(x=>!x.disabled);
+        keep.forEach(x=>x.disabled=true);
+        $('#ex').innerHTML=`<div class="expl"><b>Raté !</b> Utiliser une seconde chance ? Il t’en reste ${inv('retry')}.</div><div class="row" style="margin-top:10px"><button class="big" id="rt2" style="flex:1">🔁 Réessayer</button><button class="big alt" id="rv2" style="flex:1">Voir la réponse</button></div>`;
+        $('#rt2').onclick=()=>{useInv('retry');it.retried=true;it.half=true;answered=false;$('#ex').innerHTML='';keep.forEach(x=>x.disabled=false)};
+        $('#rv2').onclick=()=>{it.retried=true;reveal(b,false)};
+        return;
+      }
+      reveal(b,ok);
     });
     $('#nx').onclick=()=>{i++;if(i<list.length){draw();Q.scrollTop=0}else end()};
   };
@@ -591,10 +632,11 @@ function startVF(chaps){
   let left=60,score=0,errs=0,cur=null,bag=shuffle(items);
   openQuiz();
   Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Quitter">✕</button><div class="bar"><i id="tb" style="width:100%"></i></div><b id="sc">0</b></div></div>
-  <div class="wrap"><div class="timer" id="tm">60</div><div class="qtype" id="tg"></div><p class="qq" id="qt" style="min-height:120px"></p>
+  <div class="wrap"><div class="timer" id="tm">60</div>${inv('time')>0?`<button class="tplus" id="tp">⏱️ +15 s (×${inv('time')})</button>`:''}<div class="qtype" id="tg"></div><p class="qq" id="qt" style="min-height:120px"></p>
   <div class="vfb"><button class="opt" data-a="1">Vrai</button><button class="opt" data-a="0">Faux</button></div><div id="ex"></div></div>`;
   const next=()=>{if(!bag.length)bag=shuffle(items);cur=materialize(bag.pop());$('#qt').textContent=cur.q;$('#tg').textContent=cur.tag||''};
   $('#qx').onclick=closeQuiz;
+  const tp=$('#tp');if(tp)tp.onclick=()=>{if(!useInv('time')){noJoker();return}left+=15;$('#tm').textContent=left;tp.remove()};
   Q.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
     const ok=(+b.dataset.a===1)===cur.v;record(cur.id,ok);
     if(ok){score++;addXP(5)}else errs++;
@@ -605,7 +647,7 @@ function startVF(chaps){
   });
   next();
   clearInterval(vfTimer);
-  vfTimer=setInterval(()=>{left--;const t=$('#tm');if(!t){clearInterval(vfTimer);return}t.textContent=left;$('#tb').style.width=(100*left/60)+'%';
+  vfTimer=setInterval(()=>{left--;const t=$('#tm');if(!t){clearInterval(vfTimer);return}t.textContent=left;$('#tb').style.width=Math.min(100,100*left/60)+'%';
     if(left<=0){clearInterval(vfTimer);
       const k='vf:'+CID,rec=score>(S.best[k]||0);if(rec){S.best[k]=score;save()}
       if(rec&&score>0)confetti();
@@ -748,8 +790,16 @@ function drawBank(){
 }
 function barPlace(msg){
   const P=vs.pl,n=vs.s.place.length;
-  $('#vb').innerHTML=`<span class="grow">${P.done.size}/${n} placées · ${esc(msg)}</span><button id="stopp">Arrêter</button>`;
+  $('#vb').innerHTML=`<span class="grow">${P.done.size}/${n} placées · ${esc(msg)}</span>${inv('hint')>0?`<button id="hint">💡 ×${inv('hint')}</button>`:''}<button id="stopp">Arrêter</button>`;
   $('#stopp').onclick=stopPlace;
+  const hb=$('#hint');if(hb)hb.onclick=()=>{
+    if(!P.sel){barPlace('Choisis d’abord une étiquette, puis l’indice.');return}
+    const k=P.round.find(x=>!P.done.has(x)&&vs.s.place[x].t===P.sel);if(k===undefined)return;
+    if(!useInv('hint')){noJoker();return}
+    P.tries[k]=(P.tries[k]||0)+1;
+    const el=V.querySelector(`.slot[data-p="${k}"]`);el.classList.add('hint');setTimeout(()=>el.classList.remove('hint'),1800);
+    barPlace('Elle va dans la case jaune.');
+  };
 }
 function tapSlot(k){
   const P=vs.pl,s=vs.s;
@@ -844,17 +894,38 @@ const GENS=[
 const GUP={stag:['Café offert','Carnet de stage','Tutorat','Supervision','Stagiaires en or'],secr:['Agenda partagé','Standard téléphonique','Logiciel de facturation','Rappels de rendez-vous','Secrétariat de choc'],ergo:['Mises en situation','Bilans standardisés','Visites à domicile','Approche centrée client','Ergo experte'],salle:['Tapis et espaliers','Plan de travail réglable','Cuisine thérapeutique','Parcours de marche','Salle dernier cri'],atel:['Couverts adaptés','Orthèses sur mesure','Fauteuils réglés','Imprimante 3D','Atelier robotisé'],equi:['Réunion d’équipe','Dossier commun','Projet thérapeutique','Synthèses du jeudi','Équipe soudée'],cent:['Piscine thérapeutique','Appartement test','Jardin sensoriel','Hôpital de jour','Centre réputé'],labo:['Revue de littérature','Étude pilote','Publication','Congrès international','Prix scientifique'],hopi:['Service d’ergo','Consultations spécialisées','Plateau technique','Formation des internes','Pôle d’excellence'],ecole:['Cours d’anatomie','Stages encadrés','Labo d’habiletés','Master en ergo','École renommée']};
 const GTH=[1,5,25,50,100],GMUL=[10,50,500,5000,50000];
 const CUPS=[{id:'c1',n:'Blouse neuve',c:100,t:'x2'},{id:'c2',n:'Goniomètre',c:500,t:'x2'},{id:'c3',n:'Pâte thérapeutique',c:1e4,t:'x2'},{id:'c4',n:'Dossier numérique',c:1e5,t:'pct'},{id:'c5',n:'Écoute active',c:1e7,t:'pct'},{id:'c6',n:'Bilan complet',c:1e9,t:'pct'},{id:'c7',n:'Main d’or',c:1e11,t:'pct'}];
-const UPS=[];
-GENS.forEach(g=>GTH.forEach((th,i)=>UPS.push({id:g.id+i,g:g.id,th,n:GUP[g.id][i],c:g.c*GMUL[i],ic:g.ic,d:`${g.n} : revenus ×2`})));
-CUPS.forEach(u=>UPS.push({id:u.id,n:u.n,c:u.c,ic:'✋',d:u.t==='x2'?'Chaque clic rapporte ×2':'Chaque clic rapporte en plus 1 % de tes revenus par seconde'}));
+const UPS=[],UXP=[1,2,4,8,15],CXP=[10,25,60,120,250,500,900];
+GENS.forEach((g,gi)=>GTH.forEach((th,i)=>UPS.push({id:g.id+i,g:g.id,th,n:GUP[g.id][i],x:(10+10*gi)*UXP[i],ic:g.ic,d:`${g.n} : revenus ×2`})));
+CUPS.forEach((u,i)=>UPS.push({id:u.id,n:u.n,x:CXP[i],ic:'✋',d:u.t==='x2'?'Chaque clic rapporte ×2':'Chaque clic rapporte en plus 1 % de tes revenus par seconde'}));
 const XPU=[
  {id:'motiv',ic:'💪',n:'Motivation',d:'+10 % de revenus par niveau',b:60,g:1.45,max:50},
  {id:'main',ic:'✋',n:'Mains expertes',d:'+50 % par clic, par niveau',b:40,g:1.4,max:50},
  {id:'conc',ic:'🧠',n:'Concentration',d:'Boost révision : +10 min de réserve et +5 s par bonne réponse',b:100,g:1.6,max:5},
  {id:'gest',ic:'🗂️',n:'Gestion du cabinet',d:'Hors ligne : +1 h de gains et +10 % de rendement',b:80,g:1.5,max:10}
 ];
-const G0=()=>({m:0,tot:0,all:0,clicks:0,gens:{},ups:[],unl:['stag'],xpu:{},dip:0,ach:[],t:Date.now(),boost:0,fr:0,cf:0,vip:0});
+const INV=[
+ {id:'fifty',ic:'🃏',n:'Joker 50/50',d:'Enlève 2 mauvaises réponses dans un QCM',x:15},
+ {id:'skip',ic:'⏭️',n:'Passer',d:'Change de question sans compter d’erreur',x:10},
+ {id:'retry',ic:'🔁',n:'Seconde chance',d:'Après une erreur dans un QCM, réessaie sans casser ta série',x:20},
+ {id:'time',ic:'⏱️',n:'+15 s au vrai/faux éclair',d:'Rallonge une partie de vrai/faux éclair',x:15},
+ {id:'hint',ic:'💡',n:'Indice',d:'Montre où va une étiquette sur un schéma à placer',x:10}
+];
+const JK={fifty:'🃏 50/50',skip:'⏭️ Passer'};
+const THEMES=[
+ {id:'lavande',n:'Lavande',x:0,v:['#b9a6ff','#a994ff','#ece6ff','#352c5c','#3b2f7a','#d9ceff']},
+ {id:'menthe',n:'Menthe',x:100,v:['#9fe3c6','#6fcaa4','#e2f7ee','#1f3d33','#1d5c43','#bff0da']},
+ {id:'peche',n:'Pêche',x:200,v:['#ffb4a2','#f59b85','#ffe7e0','#4a2a26','#8a3a26','#ffd2c6']},
+ {id:'ciel',n:'Ciel',x:300,v:['#a9d4ff','#86b8e8','#e3f1ff','#1d3350','#1f4a7a','#cfe6ff']},
+ {id:'beurre',n:'Beurre',x:400,v:['#ffe07a','#e8c95e','#fff6d6','#40381a','#6b5200','#fff0b8']},
+ {id:'rose',n:'Barbe à papa',x:600,v:['#ffb8d9','#f29cc6','#ffe6f2','#4a2236','#7a1f4f','#ffd1e8']}
+];
+const G0=()=>({m:0,tot:0,all:0,clicks:0,gens:{},ups:[],unl:['stag'],xpu:{},dip:0,ach:[],t:Date.now(),boost:0,fr:0,cf:0,vip:0,inv:{},th:['lavande'],cur:'lavande'});
 S.g=Object.assign(G0(),S.g||{});
+function applyTheme(){const t=THEMES.find(x=>x.id===S.g.cur)||THEMES[0],r=document.documentElement.style;r.setProperty('--lav',`light-dark(${t.v[0]},${t.v[1]})`);r.setProperty('--lav2',`light-dark(${t.v[2]},${t.v[3]})`);r.setProperty('--deep',`light-dark(${t.v[4]},${t.v[5]})`);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.v[0]}
+applyTheme();
+const inv=k=>S.g.inv[k]||0;
+function useInv(k){if(inv(k)<1)return false;S.g.inv[k]--;save();return true}
+const noJoker=()=>toast('Tu n’en as plus : achète-en dans la Boutique du cabinet 🛍️');
 if(!S.g.unl.includes('stag'))S.g.unl.push('stag');
 const lv=k=>S.g.xpu[k]||0;
 const ownG=id=>S.g.gens[id]||0;
@@ -958,7 +1029,7 @@ function viewCab(){
   renderCab();scheduleVip();window.scrollTo(0,0);
 }
 function renderCab(){
-  const tabs=[['equipe','Équipe'],['amelio','Améliorations'],['formation','Formation ✨'],['succes','Succès'],['diplome','Diplôme']];
+  const tabs=[['equipe','Équipe'],['amelio','Améliorations'],['formation','Formation'],['boutique','Boutique 🛍️'],['succes','Succès'],['diplome','Diplôme']];
   $('#app').innerHTML=`<section class="cab-top"><div class="money"><b id="cm">0 €</b><small id="cr"></small></div>
   <button class="hand" id="hand" aria-label="Soigner un patient">${HAND}</button>
   <div class="boost" id="cb"></div></section>
@@ -977,6 +1048,22 @@ function renderCab(){
   $('#cl').onclick=cabClick;
   updCab();
 }
+/* prix : en XP, ou en argent pour le double */
+const rate=()=>Math.max(5,cps(false)*10);
+const eurOf=x=>Math.ceil(2*x*rate());
+function priceOf(k){const [t,id]=k.split(':');
+  if(t==='u')return UPS.find(u=>u.id===id).x;
+  if(t==='f')return xpuCost(XPU.find(u=>u.id===id));
+  if(t==='l')return GENS.find(g=>g.id===id).xp;
+  if(t==='i')return INV.find(u=>u.id===id).x;
+  return THEMES.find(u=>u.id===id).x;}
+const maxed=k=>{const [t,id]=k.split(':');if(t!=='f')return false;const u=XPU.find(x=>x.id===id);return lv(id)>=u.max};
+const payBtns=k=>`<span class="pay"><button class="buy xp pb" data-k="${k}" data-c="xp"></button><button class="buy pb" data-k="${k}" data-c="eur"></button></span>`;
+function pay(k,c){const x=priceOf(k);if(maxed(k))return false;
+  if(c==='xp'){if(bal()<x)return false;S.spent=(S.spent||0)+x;head()}
+  else{const e=eurOf(x);if(S.g.m<e)return false;S.g.m-=e}
+  return true}
+const payNote=()=>`<p class="note" style="margin:0 0 12px">Chaque prix existe en ✨ XP ou en 💶 argent. En argent, c’est le double : en ce moment, 1 ✨ revient à <b class="rt"></b> € (le taux monte avec tes revenus).</p>`;
 function genRow(g){
   const o=ownG(g.id),each=g.p*gMult(g.id)*baseMult();
   return `<div class="gen"><span class="gi">${g.ic}<i>${o}</i></span><span class="gt"><b>${esc(g.n)}</b><small>${esc(g.d)} · ${fmt(each)} €/s chacun</small></span><button class="buy" data-g="${g.id}"></button></div>`;
@@ -985,26 +1072,33 @@ function cabList(){
   if(cabTab==='equipe'){
     const unl=GENS.filter(g=>S.g.unl.includes(g.id)),locked=GENS.filter(g=>!S.g.unl.includes(g.id));
     const nx=locked[0];
-    return `<div class="seg" id="bn" style="margin:0 0 12px">${[1,10,'max'].map(n=>`<button data-n="${n}" aria-pressed="${buyN===n}">${n==='max'?'Max':'×'+n}</button>`).join('')}</div>
+    return `<p class="note" style="margin:0 0 10px">L’équipe s’embauche avec l’argent du cabinet. Les nouveaux métiers se débloquent en ✨ XP (ou en argent pour le double).</p>
+    <div class="seg" id="bn" style="margin:0 0 12px">${[1,10,'max'].map(n=>`<button data-n="${n}" aria-pressed="${buyN===n}">${n==='max'?'Max':'×'+n}</button>`).join('')}</div>
     ${unl.map(genRow).join('')}
-    ${nx?`<div class="gen locked"><span class="gi">🔒</span><span class="gt"><b>${esc(nx.n)}</b><small>${esc(nx.d)} · ${fmt(nx.p)} €/s chacun. Se débloque avec l’XP gagnée en révisant.</small></span><button class="buy xp" data-unl="${nx.id}">Débloquer<br>${nx.xp} ✨</button></div>`:''}
-    ${locked.length>1?`<p class="note">🔒 Encore ${locked.length-1} métier${locked.length>2?'s':''} à découvrir en gagnant de l’XP.</p>`:''}`;
+    ${nx?`<div class="gen locked"><span class="gi">🔒</span><span class="gt"><b>${esc(nx.n)}</b><small>${esc(nx.d)} · ${fmt(nx.p)} €/s chacun</small></span>${payBtns('l:'+nx.id)}</div>`:''}
+    ${locked.length>1?`<p class="note">🔒 Encore ${locked.length-1} métier${locked.length>2?'s':''} à découvrir.</p>`:''}`;
   }
   if(cabTab==='amelio'){
-    const av=UPS.filter(u=>!S.g.ups.includes(u.id)&&(!u.g||(S.g.unl.includes(u.g)&&ownG(u.g)>=u.th))).sort((a,b)=>a.c-b.c).slice(0,12);
-    const soon=UPS.filter(u=>!S.g.ups.includes(u.id)&&u.g&&S.g.unl.includes(u.g)&&ownG(u.g)<u.th).sort((a,b)=>a.c-b.c)[0];
-    return (av.length?av.map(u=>`<div class="gen"><span class="gi">${u.ic}</span><span class="gt"><b>${esc(u.n)}</b><small>${esc(u.d)}</small></span><button class="buy" data-u="${u.id}">${fmt(u.c)} €</button></div>`).join(''):'<p class="note">Rien à acheter pour l’instant.</p>')
+    const av=UPS.filter(u=>!S.g.ups.includes(u.id)&&(!u.g||(S.g.unl.includes(u.g)&&ownG(u.g)>=u.th))).sort((a,b)=>a.x-b.x).slice(0,12);
+    const soon=UPS.filter(u=>!S.g.ups.includes(u.id)&&u.g&&S.g.unl.includes(u.g)&&ownG(u.g)<u.th).sort((a,b)=>a.x-b.x)[0];
+    return payNote()+(av.length?av.map(u=>`<div class="gen"><span class="gi">${u.ic}</span><span class="gt"><b>${esc(u.n)}</b><small>${esc(u.d)}</small></span>${payBtns('u:'+u.id)}</div>`).join(''):'<p class="note">Rien à améliorer pour l’instant.</p>')
       +(soon?`<p class="note">Prochaine amélioration : « ${esc(soon.n)} » quand tu auras ${soon.th} × ${esc(GENS.find(g=>g.id===soon.g).n.toLowerCase())}.</p>`:'');
   }
   if(cabTab==='formation'){
-    return `<p class="note" style="margin:0 0 12px">L’XP se gagne seulement en révisant : bonnes réponses, schémas placés, entraînements. Chaque bonne réponse ajoute aussi du temps au boost ×2.</p>`
-     +XPU.map(u=>{const l=lv(u.id);return `<div class="gen"><span class="gi">${u.ic}<i>niv. ${l}</i></span><span class="gt"><b>${esc(u.n)}</b><small>${esc(u.d)}</small></span><button class="buy xp" data-x="${u.id}">${l>=u.max?'Max':xpuCost(u)+' ✨'}</button></div>`}).join('');
+    return payNote()+XPU.map(u=>{const l=lv(u.id);return `<div class="gen"><span class="gi">${u.ic}<i>niv. ${l}</i></span><span class="gt"><b>${esc(u.n)}</b><small>${esc(u.d)}</small></span>${l>=u.max?'<button class="buy" disabled>Max</button>':payBtns('f:'+u.id)}</div>`}).join('');
+  }
+  if(cabTab==='boutique'){
+    return payNote()+`<h3 class="sec" style="margin-top:4px">Jokers pour tes révisions</h3>`
+     +INV.map(u=>`<div class="gen"><span class="gi">${u.ic}<i>×${inv(u.id)}</i></span><span class="gt"><b>${esc(u.n)}</b><small>${esc(u.d)}</small></span>${payBtns('i:'+u.id)}</div>`).join('')
+     +`<p class="note">Une bonne réponse avec un joker rapporte moitié moins d’XP. Les jokers apparaissent dans les quiz, le vrai/faux éclair et les schémas à placer.</p>`
+     +`<h3 class="sec">Couleurs du site</h3>`
+     +THEMES.map(t=>{const own=S.g.th.includes(t.id),on=S.g.cur===t.id;return `<div class="gen"><span class="gi"><span class="sw" style="background:${t.v[0]}"></span></span><span class="gt"><b>${esc(t.n)}</b><small>${on?'Utilisée en ce moment':own?'Achetée':'Change la couleur de tout le site'}</small></span>${own?`<button class="buy" data-use="${t.id}" ${on?'disabled':''}>${on?'Utilisée':'Utiliser'}</button>`:payBtns('t:'+t.id)}</div>`}).join('');
   }
   if(cabTab==='succes'){
     return `<p class="note" style="margin:0 0 12px">${S.g.ach.length}/${ACH.length} succès · +${S.g.ach.length*2} % de revenus</p><div class="achs">${ACH.map(a=>`<div class="ach${S.g.ach.includes(a.id)?'':' no'}"><b>${S.g.ach.includes(a.id)?'🏆':'🔒'} ${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join('')}</div>`;
   }
   return `<div class="card"><h3 style="font-size:22px">🎓 Diplôme</h3>
-   <p>Repars de zéro (argent, équipe, améliorations en €) pour gagner des diplômes. Chaque diplôme donne <b>+10 % de revenus pour toujours</b>. Tu gardes tes déblocages et ta formation payés en XP, et tes succès.</p>
+   <p>Repars de zéro (argent, équipe, améliorations) pour gagner des diplômes. Chaque diplôme donne <b>+10 % de revenus pour toujours</b>. Tu gardes tes métiers débloqués, ta formation, tes jokers, tes couleurs et tes succès.</p>
    <p>Diplômes : <b>${S.g.dip}</b> (+${S.g.dip*10} %) · en repartant maintenant : <b id="dg">+0</b></p>
    <button class="big" id="pres">${dipArm?'Oui, repartir de zéro':'Obtenir mon diplôme'}</button>
    <p class="note">Il faut avoir gagné au moins 1 M € depuis le dernier diplôme.</p></div>
@@ -1023,19 +1117,28 @@ function updCab(){
   const cb=$('#cb');cb.textContent=parts.join(' · ');cb.classList.toggle('on',boostOn()||frOn()||cfOn());
   $('#hand').classList.toggle('gold',cfOn());
   $('#cx').textContent=bal();
-  document.querySelectorAll('.buy[data-g]').forEach(b=>{const g=GENS.find(x=>x.id===b.dataset.g);const k=buyN==='max'?Math.max(1,maxBuy(g)):buyN;const c=gCost(g,k);b.innerHTML=`Acheter ×${k}<br>${fmt(c)} €`;b.disabled=c>m});
-  document.querySelectorAll('.buy[data-u]').forEach(b=>{const u=UPS.find(x=>x.id===b.dataset.u);b.disabled=u.c>m});
-  document.querySelectorAll('.buy[data-x]').forEach(b=>{const u=XPU.find(x=>x.id===b.dataset.x);b.disabled=lv(u.id)>=u.max||xpuCost(u)>bal()});
-  document.querySelectorAll('.buy[data-unl]').forEach(b=>{const g=GENS.find(x=>x.id===b.dataset.unl);b.disabled=g.xp>bal()});
+  document.querySelectorAll('.rt').forEach(x=>{x.textContent=fmt(2*rate())});
+  document.querySelectorAll('.buy[data-g]').forEach(b=>{const g=GENS.find(x=>x.id===b.dataset.g);const k=buyN==='max'?Math.max(1,maxBuy(g)):buyN;const c=gCost(g,k);b.innerHTML=`Embaucher ×${k}<br>${fmt(c)} €`;b.disabled=c>m});
+  document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k,x=priceOf(k);
+    if(b.dataset.c==='xp'){b.textContent=`✨ ${fmt(x)} XP`;b.disabled=maxed(k)||x>bal()}
+    else{const e=eurOf(x);b.textContent=`💶 ${fmt(e)} €`;b.disabled=maxed(k)||e>m}});
   const dg=$('#dg');if(dg){dg.textContent='+'+dipGain();$('#pres').disabled=dipGain()<1}
 }
 function cabClick(e){
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.n){buyN=b.dataset.n==='max'?'max':+b.dataset.n;renderCab();return}
   if(b.dataset.g){const g=GENS.find(x=>x.id===b.dataset.g);const k=buyN==='max'?maxBuy(g):buyN;const c=gCost(g,k);if(k<1||c>S.g.m)return;S.g.m-=c;S.g.gens[g.id]=ownG(g.id)+k;save();renderCab();return}
-  if(b.dataset.u){const u=UPS.find(x=>x.id===b.dataset.u);if(u.c>S.g.m)return;S.g.m-=u.c;S.g.ups.push(u.id);toast(`Amélioration : ${u.n}`);save();renderCab();return}
-  if(b.dataset.x){const u=XPU.find(x=>x.id===b.dataset.x);const c=xpuCost(u);if(c>bal()||lv(u.id)>=u.max)return;S.spent=(S.spent||0)+c;S.g.xpu[u.id]=lv(u.id)+1;head();toast(`${u.n} : niveau ${lv(u.id)}`);save();renderCab();return}
-  if(b.dataset.unl){const g=GENS.find(x=>x.id===b.dataset.unl);if(g.xp>bal())return;S.spent=(S.spent||0)+g.xp;S.g.unl.push(g.id);head();toast(`${g.ic} ${g.n} débloqué !`);confetti();save();renderCab();return}
+  if(b.dataset.use){S.g.cur=b.dataset.use;applyTheme();save();renderCab();return}
+  if(b.dataset.k){
+    const k=b.dataset.k,[t,id]=k.split(':');
+    if(!pay(k,b.dataset.c))return;
+    if(t==='u'){const u=UPS.find(x=>x.id===id);S.g.ups.push(id);toast(`Amélioration : ${u.n}`)}
+    else if(t==='f'){const u=XPU.find(x=>x.id===id);S.g.xpu[id]=lv(id)+1;toast(`${u.n} : niveau ${lv(id)}`)}
+    else if(t==='l'){const g=GENS.find(x=>x.id===id);S.g.unl.push(id);toast(`${g.ic} ${g.n} débloqué !`);confetti()}
+    else if(t==='i'){const u=INV.find(x=>x.id===id);S.g.inv[id]=inv(id)+1;toast(`${u.ic} ${u.n} : tu en as ${inv(id)}`)}
+    else if(t==='t'){const th=THEMES.find(x=>x.id===id);S.g.th.push(id);S.g.cur=id;applyTheme();toast(`🎨 Couleur ${th.n} activée`)}
+    save();renderCab();return;
+  }
   if(b.id==='pres'){
     const n=dipGain();if(n<1)return;
     if(!dipArm){dipArm=true;renderCab();return}
