@@ -306,6 +306,19 @@ td:first-child{font-weight:700}
 .step em{font-style:normal;color:var(--soft);font-weight:800}
 .step.ok{opacity:.6}
 .pc2.alert{border-color:var(--peach);background:var(--peach2)}
+.actc{background:var(--card);border:2px solid var(--lav);border-radius:20px;padding:14px;margin-bottom:12px}
+.actc .ah{display:flex;gap:10px;align-items:center;font:800 19px/1.15 var(--t)}
+.actc .ah span{font-size:26px}
+.actc p{margin:8px 0 10px;font-weight:600}
+.actc .bar{margin:0}
+.nt{display:inline-block;background:var(--mint2);color:var(--ink);border-radius:8px;padding:0 6px;margin:2px 3px 2px 0;font-weight:800}
+.dip{padding:6px 0;border-bottom:1px dashed var(--line);font-weight:700}
+.dip:last-child{border:0}
+.lg{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:6px 0;border-bottom:1px dashed var(--line);font-weight:700;font-size:14px}
+.lg:last-child{border:0}
+.lg small{color:var(--soft);white-space:nowrap;padding-top:1px}
+.gen.lock{opacity:.6}
+#actpill{position:fixed;top:calc(68px + env(safe-area-inset-top));right:10px;z-index:60;background:var(--card);color:var(--ink);border:2px solid var(--lav);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;box-shadow:0 4px 12px #0002;pointer-events:none}
 </style>
 <div class="viewer" id="viewer" hidden></div>
 
@@ -421,7 +434,7 @@ function cardHTML(t,r){
 }
 function record(id,ok,vf){
   const r=S.q[id]||{ok:0,ko:0,l:null};
-  ok?r.ok++:r.ko++;r.l=ok?1:0;r.t=Date.now();S.q[id]=r;addOpen(ok?(vf?30:60)+15*lv('conc'):(vf?-30:-20));if(ok)petStudy();save();
+  ok?r.ok++:r.ko++;r.l=ok?1:0;r.t=Date.now();S.q[id]=r;addOpen(ok?(vf?30:60)+15*lv('conc'):(vf?-30:-20));if(ok)petStudy();petHit(ok);save();
 }
 function chapMastery(chap){
   const ids=POOL.filter(p=>p.chap===chap).map(p=>p.id);
@@ -600,14 +613,14 @@ function startQuiz(o){
     const it=list[i];answered=false;
     Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Quitter">✕</button><div class="bar"><i style="width:${100*i/list.length}%"></i></div><b>${i+1}/${list.length}</b></div></div>
     <div class="wrap"><div class="combo">${combo>=3?'Série de '+combo+' 🔥':''}</div>
-    <div class="qtype">${it.kind==='vf'?'Vrai ou faux':'QCM'}${it.tag?' · '+esc(it.tag):''}</div>
+    <div class="qtype">${o.exam?'Examen · ':''}${it.kind==='vf'?'Vrai ou faux':'QCM'}${it.tag?' · '+esc(it.tag):''}</div>
     ${it.img?`<button class="qimg" id="zoom"><img src="${esc(it.img.img)}" alt="${esc(it.img.titre)}" width="${it.img.w}" height="${it.img.h}"><span>🔍 Touche l’image pour l’agrandir</span></button>`:''}
     <p class="qq">${esc(it.q)}</p>
     ${it.kind==='vf'?`<p class="note" style="margin:-6px 0 12px">Cette affirmation est-elle juste ?</p><div class="vfb"><button class="opt" data-a="1">Vrai</button><button class="opt" data-a="0">Faux</button></div>`:`<div class="opts">${it.opts.map((x,k)=>`<button class="opt" data-a="${k}">${esc(x)}</button>`).join('')}</div>`}
-    <div class="jokers" id="jk">${(it.kind==='qcm'?['fifty','skip']:['skip']).map(k=>`<button class="jk" data-j="${k}">${JK[k]} <b>×${inv(k)}</b></button>`).join('')}</div>
+    ${o.exam?'':`<div class="jokers" id="jk">${(it.kind==='qcm'?['fifty','skip']:['skip']).map(k=>`<button class="jk" data-j="${k}">${JK[k]} <b>×${inv(k)}</b></button>`).join('')}</div>`}
     <div id="ex"></div></div>
     <div class="nextb"><div class="wrap"><button class="big" id="nx" hidden>${i+1<list.length?'Suivant':'Voir mon score'}</button></div></div>`;
-    $('#qx').onclick=()=>{closeQuiz()};
+    $('#qx').onclick=()=>{closeQuiz();if(o.exam){toast('Examen abandonné : il n’est pas noté');backToPet()}};
     Q.querySelectorAll('.jk').forEach(jb=>jb.onclick=()=>{
       if(answered)return;const k=jb.dataset.j;
       if(k==='fifty'&&it.f50)return;
@@ -644,7 +657,7 @@ function startQuiz(o){
       const a=+b.dataset.a;
       const ok=it.kind==='vf'?(a===1)===it.v:a===it.ans;
       const left=[...Q.querySelectorAll('[data-a]')].filter(x=>!x.disabled&&x!==b).length;
-      if(!ok&&it.kind==='qcm'&&!it.retried&&inv('retry')>0&&left>=2){
+      if(!ok&&!o.exam&&it.kind==='qcm'&&!it.retried&&inv('retry')>0&&left>=2){
         record(it.id,false,false);it.recorded=true;answered=true;
         b.classList.add('ko');b.disabled=true;
         const keep=[...Q.querySelectorAll('[data-a]')].filter(x=>!x.disabled);
@@ -659,6 +672,18 @@ function startQuiz(o){
     $('#nx').onclick=()=>{i++;if(i<list.length){draw();Q.scrollTop=0}else end()};
   };
   const end=()=>{
+    if(o.exam){
+      const r=examDone(good,list.length),pn=esc(S.pet.name);
+      if(r.ok)confetti();
+      Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Fermer">✕</button><div class="bar"><i style="width:100%"></i></div><b></b></div></div>
+      <div class="wrap end"><div class="score">${n1(r.note)}/20</div><h2 style="font-size:26px;margin-top:8px">${r.ok?`${pn} a réussi son ${r.L.dip} !`:`${pn} a raté son ${r.L.dip}`}</h2>
+      <p>Examen : ${good}/${list.length} (${n1(r.ex)}/20) · bulletin : ${n1(r.bu)}/20 · devoirs : +${n1(r.dv)}</p>
+      <p>${r.ok?`Mention : ${r.men}. ${S.pet.sco.niv<SCHOOL.length?`Prochaine étape : ${SCHOOL[S.pet.sco.niv].n.toLowerCase()}.`:'Il a tous ses diplômes.'}`:`Il faut ${PASS}/20. La seconde session coûte ${fmt(sessFee())} € : révise encore un peu avant de la repasser.`}</p>
+      <p>+${xp} XP · 🏥 Cabinet : ${sessOpen<0?'−':'+'}${fmtSec(sessOpen)} d’ouverture</p></div>
+      <div class="wrap" style="display:grid;gap:10px"><button class="big" id="close">Retour à ${pn}</button></div>`;
+      $('#qx').onclick=$('#close').onclick=()=>{closeQuiz();backToPet()};
+      return;
+    }
     const p=Math.round(100*good/list.length);
     if(p>=80)confetti();
     const msg=p===100?'Sans faute !':p>=80?'Très solide.':p>=50?'Bonne base, les erreurs vont revenir pour que tu les fixes.':'C’est en se trompant qu’on retient : on recommence ?';
@@ -743,10 +768,10 @@ function startPairs(chaps){
     if(b.classList.contains('done'))return;
     if(b.dataset.s==='L'){Q.querySelectorAll('[data-s=L]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;return}
     if(!sel){b.classList.add('flash-ko');setTimeout(()=>b.classList.remove('flash-ko'),400);return}
-    if(sel.dataset.i===b.dataset.i){sel.classList.remove('sel');sel.classList.add('done');b.classList.add('done');sel.disabled=b.disabled=true;sel=null;done++;addOpen(15);addXP(4);
+    if(sel.dataset.i===b.dataset.i){sel.classList.remove('sel');sel.classList.add('done');b.classList.add('done');sel.disabled=b.disabled=true;sel=null;done++;addOpen(15);petHit(true);addXP(4);
       $('#pb').style.width=(100*done/pr.length)+'%';
       if(done===pr.length){if(!errs)confetti();$('#nx').hidden=false;$('#nx').textContent=errs?`Fini avec ${errs} erreur${errs>1?'s':''} · nouvelle série`:'Parfait ! Nouvelle série'}}
-    else{errs++;addOpen(-10);$('#pe').textContent=errs+' ✗';b.classList.remove('flash-ko');void b.offsetWidth;b.classList.add('flash-ko')}
+    else{errs++;addOpen(-10);petHit(false);$('#pe').textContent=errs+' ✗';b.classList.remove('flash-ko');void b.offsetWidth;b.classList.add('flash-ko')}
   });
 }
 
@@ -865,14 +890,14 @@ function tapSlot(k){
     P.done.add(k);if(!P.tries[k])P.first++;
     el.classList.add('ok');el.textContent=s.mode==='numeros'?s.place[k].n.split(' ')[0]:s.place[k].t;
     el.title=s.place[k].t;
-    if(!P.tries[k])addOpen(30);addXP(P.tries[k]?1:4);P.sel=null;
+    if(!P.tries[k]){addOpen(30);petHit(true)}addXP(P.tries[k]?1:4);P.sel=null;
     if(P.round.every(x=>P.done.has(x))){
       $('#bank').innerHTML='';
       if(P.order.length){barPlace('Série réussie !');$('#vb').insertAdjacentHTML('beforeend','<button class="go" id="nr">Suite</button>');$('#nr').onclick=nextRound}
       else endPlace();
     }else{drawBank();barPlace(s.mode==='numeros'?`Oui : n° ${s.place[k].n} = ${s.place[k].t}`:'Bien placé !')}
   }else{
-    P.err++;addOpen(-10);P.tries[k]=(P.tries[k]||0)+1;
+    P.err++;addOpen(-10);petHit(false);P.tries[k]=(P.tries[k]||0)+1;
     const wrong=s.place.findIndex(p=>p.t===P.sel);
     el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),600);
     barPlace('Pas ici, essaie un autre endroit.');
@@ -1050,7 +1075,14 @@ const ACH=[
  {id:'pet1',n:'Premier compagnon',d:'Adopter un animal',f:()=>!!S.pet},
  {id:'pet2',n:'Ça pousse !',d:'Ton animal atteint le stade Ado',f:()=>!!S.pet&&stageOf(S.pet)>=2},
  {id:'pet3',n:'Compagnon adulte',d:'Ton animal devient adulte',f:()=>!!S.pet&&stageOf(S.pet)>=3},
- {id:'vet1',n:'Bon soignant',d:'Soigner ton animal chez le vétérinaire',f:()=>!!S.pet&&(S.pet.cures||0)>=1}
+ {id:'vet1',n:'Bon soignant',d:'Soigner ton animal chez le vétérinaire',f:()=>!!S.pet&&(S.pet.cures||0)>=1},
+ {id:'eco1',n:'Premier jour d’école',d:'Valider une journée d’école',f:()=>!!S.pet&&!!S.pet.sco&&(S.pet.sco.tj||0)>=1},
+ {id:'dip1',n:'Premier diplôme',d:'Ton animal réussit son premier examen',f:()=>!!S.pet&&!!S.pet.sco&&S.pet.sco.dips.length>=1},
+ {id:'dip4',n:'Diplômé du secondaire',d:'Ton animal obtient son CESS',f:()=>!!S.pet&&!!S.pet.sco&&S.pet.sco.niv>=4},
+ {id:'dip6',n:'Master en poche',d:'Ton animal termine son master',f:()=>!!S.pet&&!!S.pet.sco&&S.pet.sco.niv>=6},
+ {id:'men',n:'Grande distinction',d:'Un diplôme avec au moins 16/20',f:()=>!!S.pet&&!!S.pet.sco&&S.pet.sco.dips.some(d=>d.note>=16)},
+ {id:'job1',n:'Première paie',d:'Ton animal termine son premier service',f:()=>!!S.pet&&!!S.pet.job&&S.pet.job.tot>=1},
+ {id:'jobx',n:'Expert',d:'Ton animal devient expert dans un métier',f:()=>!!S.pet&&!!S.pet.job&&Object.values(S.pet.job.sh).some(n=>n>=15)}
 ];
 function checkAch(){ACH.forEach(a=>{if(!S.g.ach.includes(a.id)&&a.f()){S.g.ach.push(a.id);toast(`🏆 Succès : ${a.n} (+2 % de revenus)`);save()}})}
 /* boucle */
@@ -1065,9 +1097,10 @@ function tick(){
   if(S.pet){const st=stageOf(S.pet);if(st>(S.pet.st||0)){S.pet.st=st;toast(`🎉 ${S.pet.name} grandit : ${STAGES[st].n} !`);confetti();save();if(petOpen)renderPet()}}
   if(cabOpen)updCab();
   if(petOpen){const k=petKey();if(k!==lastPetKey){lastPetKey=k;renderPet()}else updPet()}
+  updPill();
 }
 let lastPetKey='';
-const petKey=()=>S.pet?(S.pet.hosp?'h':S.pet.mal?S.pet.mal.i+S.pet.mal.s+(S.pet.mal.dx?1:0)+S.pet.mal.done.length:'-'):'';
+const petKey=()=>{const p=S.pet;if(!p)return '';return (p.hosp?'h':p.mal?p.mal.i+p.mal.s+(p.mal.dx?1:0)+p.mal.done.length:'-')+'|'+(p.act?p.act.k:'')+'|'+(p.sco?[p.sco.niv,p.sco.j,p.sco.ins,p.sco.dev,p.sco.fail].join('.'):'')+'|'+(p.job?p.job.id+'.'+p.job.tot:'')};
 setInterval(tick,250);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function scheduleVip(){clearTimeout(vipT);vipT=setTimeout(spawnVip,(50+Math.random()*100)*1000)}
@@ -1255,6 +1288,7 @@ const CARE=[
  {id:'promenade',ic:'🌳',n:'Promenade',g:{joie:20},b:50,s:180,r:'Quelle belle balade !',play:1},
  {id:'balle',ic:'🎾',n:'Partie de balle',g:{joie:30},b:80,s:240,r:'Encore ! Encore !',play:1,risk:.04},
  {id:'peluche',ic:'🧸',n:'Nouvelle peluche',g:{joie:55},b:200,s:600,r:'Je l’adore !',play:1},
+ {id:'gouter',ic:'🧃',n:'Goûter vitaminé',g:{en:25,faim:5},b:30,s:90,r:'Plein d’énergie !'},
  {id:'vaccin',ic:'💉',n:'Vaccin et bilan de santé',g:{sante:20},b:250,s:900,r:'Même pas mal !',vac:1}
 ];
 /* maladies : 3 stades ; sans soins pendant 24 h, on passe au stade suivant. [id, icône, nom, minutes de revenus] */
@@ -1267,7 +1301,7 @@ const MALADIES=[
 ];
 const GRAV=['léger','sérieux','grave'];
 const HOSP_MIN=150;
-const GICON={faim:'🍖',joie:'💖',prop:'🛁',sante:'❤️‍🩹'};
+const GICON={faim:'🍖',joie:'💖',prop:'🛁',sante:'❤️‍🩹',en:'⚡'};
 let petOpen=false,petTab='soins',adoptSp='chat';
 const clamp=v=>Math.max(0,Math.min(100,v));
 function petMin(){return S.pet?Math.min(S.pet.faim,S.pet.joie,S.pet.prop):0}
@@ -1277,49 +1311,173 @@ const careCost=c=>Math.max(c.b,Math.ceil(cps(false)*c.s));
 const vetCost=min=>Math.max(min*12,Math.ceil(cps(false)*min*60));
 const itemCost=k=>Math.ceil(priceOf(k)*rate());
 const gColor=v=>v>=60?'#7fd4b0':v>=30?'#ffd56b':'#ff9f87';
-function petFix(){const p=S.pet;if(!p)return;if(p.sante===undefined)p.sante=100;if(p.mal===undefined)p.mal=null;p.hosp=!!p.hosp;p.vacc=p.vacc||0;p.imm=p.imm||0;p.cast=p.cast||0;p.cures=p.cures||0;p.decs=p.decs||['chambre'];p.own=p.own||[];p.wear=p.wear||{};delete p.cud}
+function petFix(){const p=S.pet;if(!p)return;if(p.sante===undefined)p.sante=100;if(p.mal===undefined)p.mal=null;p.hosp=!!p.hosp;p.vacc=p.vacc||0;p.imm=p.imm||0;p.cast=p.cast||0;p.cures=p.cures||0;p.decs=p.decs||['chambre'];p.own=p.own||[];p.wear=p.wear||{};delete p.cud;
+  if(p.en===undefined)p.en=100;p.act=p.act||null;p.sco=Object.assign({niv:0,ins:false,j:0,notes:[],dev:0,fail:0,dips:[],tj:0},p.sco||{});p.job=Object.assign({id:null,sh:{},tot:0,gain:0},p.job||{});p.log=p.log||[]}
 petFix();
-function petMood(p){if(p.hosp||p.mal)return 'malade';if(p.faim<25)return 'faim';const m=Math.min(p.faim,p.joie,p.prop);if(m<30)return 'triste';if(m>=70)return 'joie';return 'ok'}
+function petMood(p){if(p.hosp||p.mal)return 'malade';if(p.act&&p.act.k==='dodo')return 'dodo';if(p.faim<25)return 'faim';const m=Math.min(p.faim,p.joie,p.prop);if(m<30)return 'triste';if(m>=70)return 'joie';return 'ok'}
 const illOf=p=>p.mal?MALADIES.find(x=>x.id===p.mal.i):null;
 const illName=p=>{const M=illOf(p);return M?M.st[p.mal.s].n:''};
 function moodLabel(){const p=S.pet;if(!p)return '';const m=petMood(p);
+  if(p.act&&!p.hosp&&!p.mal)return p.name+' · '+actLine(p);
   return p.name+' '+(p.hosp?'est à la clinique vétérinaire 🚑':m==='malade'?'est malade 🤒':m==='faim'?'a faim 🍖':p.prop<25?'aimerait un bain 🛁':m==='triste'?'s’ennuie un peu':m==='joie'?'est aux anges':'va bien')}
 function phrase(p){const sp=SPECIES[p.sp]||SPECIES.chat;
   if(p.hosp)return 'Ramène-moi à la maison…';
   if(p.mal)return 'Je ne me sens pas bien… 🤒';
+  const a=p.act;
+  if(a&&a.k==='dodo')return 'Zzz…';
+  if(a&&a.k==='ecole')return `J’apprends plein de choses ! Révise pour que je valide ma journée (${a.got}/${a.need}).`;
+  if(a&&a.k==='travail')return `Au boulot ! Chaque bonne réponse que tu donnes, c’est un client de plus (${a.got}/${a.need}).`;
+  if(a&&a.k==='devoirs')return `Tu m’aides pour mes devoirs ? (${a.got}/${a.need})`;
   if(p.faim<25)return `${sp.son} J’ai faim… une gamelle ?`;
   if(p.prop<25)return 'Un petit bain, s’il te plaît ? 🛁';
   if(p.joie<30)return 'Tu viens réviser un peu avec moi ?';
+  if(p.en<20)return 'Je suis épuisé… une petite sieste ?';
+  if(p.sco&&!p.sco.ins&&p.sco.niv<SCHOOL.length&&Math.random()<.3)return 'Tu m’inscris à l’école ? Je veux apprendre !';
+  if(p.job&&p.job.id&&Math.random()<.2)return 'Je peux aller travailler, si tu révises avec moi.';
   const L=[`${sp.son} Ça me fait plaisir de te voir !`,'On fait un petit quiz ensemble ?','Chaque bonne réponse me fait sourire !','Un schéma à placer, ça te dit ?',`${sp.son} Tu m’emmènes en promenade ?`];
   return L[Math.floor(Math.random()*L.length)];
 }
 function petMsg(t){setTimeout(()=>toast(t),400)}
 function pickIllness(p){if(p.faim<25)return 'ventre';if(p.prop<25)return Math.random()<.5?'oreille':'rhume';const L=['rhume','ventre','oreille','dent','rhume','dent','patte'];return L[Math.floor(Math.random()*L.length)]}
-function petSick(id){const p=S.pet;p.mal={i:id,s:p.sante<35?1:0,h:0,dx:false,done:[]};petMsg(`🤒 ${p.name} ne se sent pas bien : direction le vétérinaire !`)}
+function setIll(id,sv,when){const p=S.pet;p.mal={i:id,s:sv,h:0,dx:false,done:[]};if(p.act&&p.act.k!=='dodo')finishAct('malade',when)}
+function petSick(id,when){const p=S.pet;setIll(id,p.sante<35?1:0,when);plog(`🤒 Tombé malade`,when);petMsg(`🤒 ${p.name} ne se sent pas bien : direction le vétérinaire !`)}
 function petDecay(){
-  const p=S.pet;if(!p)return;const now=Date.now();let h=(now-(p.t||now))/3600000;p.t=now;
-  if(p.hosp||h<=0)return;
-  let tt=now-h*3600000;
-  while(h>0){
-    const d=Math.min(h,1);h-=d;tt+=d*3600000;
+  const p=S.pet;if(!p)return;const now=Date.now();let from=p.t||now;p.t=now;
+  if(p.hosp||now<=from)return;
+  while(from<now){
+    let to=Math.min(now,from+H1);
+    if(p.act&&p.act.end>from&&p.act.end<to)to=p.act.end;
+    const d=(to-from)/H1,k=p.act?p.act.k:'';
     p.faim=clamp(p.faim-3*d);p.prop=clamp(p.prop-2*d);
     const neg=p.faim<25||p.prop<25;
     p.joie=clamp(p.joie-(2+(neg?2:0)+(p.mal?2:0))*d);
+    if(k==='dodo')p.en=clamp(p.en+25*d);else if(k!=='ecole'&&k!=='travail')p.en=clamp(p.en+4*d);
     if(p.mal){
       p.mal.h=(p.mal.h||0)+d;
-      if(p.mal.h>=24&&p.mal.s<2){p.mal.s++;p.mal.h=0;p.mal.done=[];petMsg(`⚠️ Sans soins, ${p.name} va plus mal : ${illName(p).toLowerCase()}`)}
+      if(p.mal.h>=24&&p.mal.s<2){p.mal.s++;p.mal.h=0;p.mal.done=[];plog(`⚠️ Sa maladie s’aggrave : ${illName(p).toLowerCase()}`,to);petMsg(`⚠️ Sans soins, ${p.name} va plus mal : ${illName(p).toLowerCase()}`)}
       p.sante=clamp(p.sante-[1,1.5,2.5][p.mal.s]*d);
     }else{
       p.sante=clamp(p.sante+((p.faim<20||p.prop<20)?-2:1.5)*d);
-      if(tt>p.imm){let r=.003+(p.faim<25?.02:0)+(p.prop<25?.02:0)+(p.joie<25?.01:0);if(p.vacc>tt)r*=.3;if(Math.random()<r*d)petSick(pickIllness(p))}
+      if(to>p.imm){let r=.003+(p.faim<25?.02:0)+(p.prop<25?.02:0)+(p.joie<25?.01:0);if(p.vacc>to)r*=.3;if(Math.random()<r*d)petSick(pickIllness(p),to)}
     }
-    if(p.sante<=0){p.hosp=true;p.mal=null;petMsg(`🚑 ${p.name} a été emmené à la clinique vétérinaire`);save();break}
+    if(p.sante<=0){p.hosp=true;p.mal=null;if(p.act)finishAct('malade',to);plog('🚑 Emmené à la clinique vétérinaire',to);petMsg(`🚑 ${p.name} a été emmené à la clinique vétérinaire`);save();break}
+    from=to;
+    if(p.act&&p.act.end<=from)finishAct('temps',from);
   }
 }
 function malSteps(p){const st=illOf(p).st[p.mal.s];return (p.mal.dx?[]:[['consult','🩺','Consultation chez le vétérinaire',10]]).concat(st.tr)}
 const stepDone=(p,id)=>id==='consult'?p.mal.dx:p.mal.done.includes(id);
 function petStudy(){const p=S.pet;if(!p||p.hosp)return;p.joie=clamp(p.joie+1);if(p.faim>=25&&!p.mal)p.love=(p.love||0)+1}
 function petGoal(){const p=S.pet;if(!p||p.hosp)return;p.joie=clamp(p.joie+15);p.love=(p.love||0)+10;petMsg(`🐾 ${p.name} est aux anges : objectif du jour atteint ! (+15 💖)`)}
+/* ---------- Sa vie : école, devoirs, travail, sommeil ---------- */
+const SCHOOL=[
+ {id:'mat',ic:'🖍️',n:'Maternelle',dip:'diplôme de maternelle',days:3,need:5,ex:5,b:60,m:3},
+ {id:'pri',ic:'✏️',n:'Primaire',dip:'CEB',days:5,need:8,ex:10,b:150,m:6},
+ {id:'sec1',ic:'📐',n:'Secondaire inférieur',dip:'CE1D',days:6,need:10,ex:15,b:300,m:10},
+ {id:'sec2',ic:'🧪',n:'Secondaire supérieur',dip:'CESS',days:8,need:12,ex:20,b:500,m:15},
+ {id:'he',ic:'🎓',n:'Haute école',dip:'bachelier',days:10,need:15,ex:25,b:900,m:25},
+ {id:'ma',ic:'📜',n:'Master',dip:'master',days:12,need:15,ex:30,b:1500,m:40}
+];
+const PASS=12;
+const JOBS=[
+ {id:'journaux',ic:'🗞️',n:'Livreur de journaux',req:0,need:8,b:40,m:4,en:20},
+ {id:'chiens',ic:'🦮',n:'Promeneur de chiens',req:1,need:8,b:70,m:6,en:20},
+ {id:'cafe',ic:'☕',n:'Serveur au café',req:2,need:10,b:120,m:9,en:25},
+ {id:'animalerie',ic:'🐠',n:'Vendeur en animalerie',req:3,need:10,b:200,m:13,en:25},
+ {id:'soignant',ic:'🩺',n:'Aide-soignant',req:4,need:12,b:350,m:18,en:30},
+ {id:'ergo',ic:'🧩',n:'Ergothérapeute',req:5,need:12,b:600,m:25,en:30},
+ {id:'directeur',ic:'🏥',n:'Directeur de clinique',req:6,need:15,b:1000,m:35,en:30}
+];
+const RANKS=[{n:'Débutant',s:0,x:1},{n:'Confirmé',s:5,x:1.3},{n:'Expert',s:15,x:1.6}];
+const H1=3600000;
+const feeOf=(base,min)=>Math.max(base,Math.ceil(cps(false)*min*60));
+const insFee=L=>feeOf(L.b,L.m),dayFee=()=>feeOf(15,1),devFee=()=>feeOf(10,.5),sessFee=()=>feeOf(100,5);
+function rankOf(n){let r=0;RANKS.forEach((x,k)=>{if(n>=x.s)r=k});return r}
+const jobSh=(p,id)=>(p.job.sh||{})[id]||0;
+const salary=(J,p)=>Math.ceil(feeOf(J.b,J.m)*RANKS[rankOf(jobSh(p,J.id))].x);
+const mention=n=>n>=18?'La plus grande distinction':n>=16?'Grande distinction':n>=14?'Distinction':'Satisfaction';
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const n1=x=>String(Math.round(x*10)/10).replace('.',',');
+const ucf=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const actIc=k=>({ecole:'🏫',devoirs:'📖',travail:'💼',dodo:'😴'})[k]||'';
+const away=p=>!!(p.act&&(p.act.k==='ecole'||p.act.k==='travail'));
+const asleep=p=>!!(p.act&&p.act.k==='dodo');
+function plog(t,when=Date.now()){const p=S.pet;if(!p)return;(p.log=p.log||[]).unshift([when,t]);if(p.log.length>40)p.log.length=40}
+function actBlock(p,en){
+  if(p.hosp)return 'À la clinique';
+  if(p.mal)return 'Il est malade';
+  if(p.act)return 'Déjà occupé';
+  if(p.faim<20)return 'Il a trop faim';
+  if(en&&p.en<en)return 'Trop fatigué';
+  return '';
+}
+function startAct(k,o){S.pet.act=Object.assign({k,t0:Date.now(),got:0,ko:0},o);save()}
+function petHit(ok){
+  const p=S.pet,a=p&&p.act;if(!a||a.k==='dodo'||Date.now()>=a.end)return;
+  ok?a.got++:a.ko++;
+  if(a.got>=a.need)finishAct('ok');
+  updPill();
+}
+/* r : 'ok' objectif atteint, 'temps' temps écoulé, 'rappel' rappelé, 'malade' tombé malade */
+function finishAct(r,when=Date.now()){
+  const p=S.pet,a=p&&p.act;if(!a)return;p.act=null;
+  if(a.k==='ecole'){
+    const L=SCHOOL[a.lvl??p.sco.niv]||SCHOOL[0];
+    if(r==='ok'){
+      const note=Math.round(20*a.got/Math.max(1,a.got+a.ko));
+      p.sco.j++;p.sco.tj=(p.sco.tj||0)+1;p.sco.notes.push(note);p.love=(p.love||0)+5;p.joie=clamp(p.joie+5);
+      plog(`🏫 Journée d’école validée : ${note}/20 (${L.n}, ${p.sco.j}/${L.days})`,when);
+      petMsg(p.sco.j>=L.days?`🏫 ${p.name} a fini son année : il peut passer l’examen !`:`🏫 ${p.name} a validé sa journée d’école : ${note}/20`);
+    }else if(r==='temps'){
+      p.joie=clamp(p.joie-10);plog(`🏫 Journée d’école ratée : ${a.got}/${a.need} bonnes réponses en 3 h`,when);
+      petMsg(`🏫 Journée d’école ratée : il fallait ${a.need} bonnes réponses`);
+    }else plog(r==='malade'?'🏫 Rentré de l’école car malade':'🏫 Rentré de l’école avant la fin',when);
+  }else if(a.k==='devoirs'){
+    if(r==='ok'){p.sco.dev=Math.min(3,(p.sco.dev||0)+1);p.love=(p.love||0)+3;plog(`📖 Devoirs terminés (${p.sco.dev}/3 comptent pour l’examen)`,when);petMsg(`📖 ${p.name} a fini ses devoirs`)}
+    else plog(`📖 Devoirs pas terminés (${a.got}/${a.need})`,when);
+  }else if(a.k==='travail'){
+    const J=JOBS.find(j=>j.id===a.job)||JOBS[0];
+    const full=salary(J,p),pay=r==='ok'?full:Math.floor(full*Math.min(1,a.got/a.need));
+    if(pay>0){earn(pay);p.job.gain=(p.job.gain||0)+pay}
+    if(r==='ok'){
+      const before=rankOf(jobSh(p,J.id));p.job.sh[J.id]=jobSh(p,J.id)+1;p.job.tot=(p.job.tot||0)+1;p.love=(p.love||0)+3;
+      plog(`💼 Service terminé (${J.n}) : +${fmt(pay)} €`,when);petMsg(`💼 ${p.name} a fini son service : +${fmt(pay)} €`);
+      const after=rankOf(jobSh(p,J.id));
+      if(after>before){plog(`⭐ Promotion : ${J.n.toLowerCase()} ${RANKS[after].n.toLowerCase()}`,when);petMsg(`⭐ Promotion : ${p.name} passe ${RANKS[after].n.toLowerCase()}, son salaire monte`);confetti()}
+    }else plog(`💼 Service interrompu (${a.got}/${a.need}) : ${pay>0?'+'+fmt(pay)+' € au prorata':'pas de paie'}`,when);
+  }else if(a.k==='dodo'){
+    plog(r==='temps'?'😴 Il s’est réveillé':'😴 Réveillé avant la fin',when);
+  }
+  save();
+}
+function actLine(p){const a=p.act;if(!a)return '';
+  if(a.k==='dodo')return `😴 Il dort encore ${dur(Math.max(60,(a.end-Date.now())/1000))}`;
+  return `${actIc(a.k)} ${a.k==='ecole'?'À l’école':a.k==='travail'?'Au travail':'Devoirs'} : ${a.got}/${a.need} bonnes réponses`;
+}
+function updPill(){
+  const p=S.pet,a=p&&p.act,on=!!(a&&a.k!=='dodo'&&Date.now()<a.end&&(!Q.hidden||!V.hidden));
+  let el=document.getElementById('actpill');
+  if(!on){if(el)el.hidden=true;return}
+  if(!el){el=document.createElement('div');el.id='actpill';document.body.appendChild(el)}
+  el.hidden=false;const t=`${actIc(a.k)} ${p.name} ${a.got}/${a.need}`;if(el.textContent!==t)el.textContent=t;
+}
+async function petExam(){
+  const id=CID||(LISTE[0]&&LISTE[0].id);if(!id){toast('Ajoute d’abord un cours : c’est sur lui que porte l’examen');return false}
+  if(CID!==id||!C){const c=await loadCourse(id);if(!c){viewPet();return false}C=c;POOL=buildPool(C);CID=id}
+  startQuiz({n:SCHOOL[S.pet.sco.niv].ex,exam:true});return true;
+}
+function examDone(good,total){
+  const p=S.pet,L=SCHOOL[p.sco.niv],ex=20*good/total,bu=p.sco.notes.length?avg(p.sco.notes):ex,dv=.5*Math.min(3,p.sco.dev||0);
+  const note=Math.min(20,Math.round((.7*ex+.3*bu+dv)*10)/10),ok=note>=PASS,men=ok?mention(note):'';
+  if(ok){
+    p.sco.dips.push({n:p.sco.niv,note,men,t:Date.now()});p.sco.niv++;Object.assign(p.sco,{ins:false,j:0,notes:[],dev:0,fail:0});
+    p.love=(p.love||0)+30;p.joie=clamp(p.joie+20);plog(`🎓 ${ucf(L.dip)} réussi : ${n1(note)}/20, ${men.toLowerCase()}`);
+  }else{p.sco.fail=(p.sco.fail||0)+1;p.joie=clamp(p.joie-10);plog(`📝 ${ucf(L.dip)} raté : ${n1(note)}/20, il faut ${PASS}`)}
+  save();
+  return {ok,note,ex,bu,dv,men,L};
+}
+const backToPet=()=>{if(location.hash==='#animal')viewPet();else location.hash='animal'};
+const whenTxt=t=>{const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}),k=Math.round((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);return (k===0?'aujourd’hui':k===1?'hier':d.toLocaleDateString('fr-BE',{day:'numeric',month:'short'}))+' '+hm};
 function petSVG(p,cls=''){
   const sp=SPECIES[p.sp]||SPECIES.chat,C=sp.c,D=sp.d,I=sp.in,L='#3b2f4a',m=petMood(p),sc=STAGES[stageOf(p)].s;
   const W=`stroke="${L}" stroke-width="4" stroke-linejoin="round"`;
@@ -1349,7 +1507,7 @@ function petSVG(p,cls=''){
   const eo=x=>pe?`<circle cx="${x}" cy="92" r="8" fill="#fff"/><circle cx="${x}" cy="93" r="5" fill="${L}"/><circle cx="${x+2}" cy="90" r="2" fill="#fff"/>`:`<circle cx="${x}" cy="92" r="8" fill="${L}"/><circle cx="${x+3}" cy="89" r="3" fill="#fff"/>`;
   const eh=x=>`<path d="M${x-9} 95 Q${x} 82 ${x+9} 95" fill="none" stroke="${pe?'#fff':L}" stroke-width="5" stroke-linecap="round"/>`;
   const ed=x=>`<path d="M${x-9} 91 Q${x} 98 ${x+9} 91" fill="none" stroke="${pe?'#fff':L}" stroke-width="5" stroke-linecap="round"/>`;
-  let eyes=m==='malade'?ed(80)+ed(120):m==='joie'?eh(80)+eh(120):eo(80)+eo(120);
+  let eyes=m==='malade'||m==='dodo'?ed(80)+ed(120):m==='joie'?eh(80)+eh(120):eo(80)+eo(120);
   if(m==='triste'||m==='faim')eyes+=`<path d="M67 75 L90 80" stroke="${L}" stroke-width="4" stroke-linecap="round"/><path d="M133 75 L110 80" stroke="${L}" stroke-width="4" stroke-linecap="round"/>`;
   const mouth=m==='malade'?`<path d="M90 120 Q95 116 100 120 Q105 124 110 120" fill="none" stroke="${L}" stroke-width="3.5" stroke-linecap="round"/><g transform="rotate(-20 104 117)"><rect x="104" y="113" width="34" height="8" rx="4" fill="#fff" stroke="${L}" stroke-width="2.5"/><circle cx="135" cy="117" r="4.5" fill="#ff5a5a"/></g>`
     :m==='joie'?`<path d="M88 114 Q100 129 112 114 Z" fill="#ff7a8a" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`
@@ -1371,13 +1529,15 @@ function petSVG(p,cls=''){
    stetho:`<path d="M66 136 Q100 172 134 136" fill="none" stroke="#6b7280" stroke-width="5" stroke-linecap="round"/><path d="M112 158 L118 166" stroke="#6b7280" stroke-width="5"/><circle cx="120" cy="171" r="8" fill="#cbd5e1" stroke="${L}" stroke-width="3"/>`
   };
   const w=p.wear||{},acc=k=>w[k]&&A[w[k]]?A[w[k]]:'';
-  return `<svg viewBox="0 -18 200 230" class="petsvg ${cls}" aria-hidden="true"><ellipse cx="100" cy="204" rx="60" ry="7" fill="#0002"/><g transform="translate(100 206) scale(${sc}) translate(-100 -206)">${tail}<ellipse cx="100" cy="152" rx="56" ry="44" fill="${C}" ${W}/>${arms}<ellipse cx="100" cy="162" rx="30" ry="24" fill="#fff" opacity=".45"/><ellipse cx="74" cy="192" rx="17" ry="10" fill="${pe?D:C}" ${W}/><ellipse cx="126" cy="192" rx="17" ry="10" fill="${pe?D:C}" ${W}/>${(p.cast||0)>Date.now()?`<rect x="56" y="181" width="36" height="22" rx="10" fill="#fff" ${W}/><path d="M66 183 v18 M74 183 v18 M82 183 v18" stroke="#d6d0e6" stroke-width="2.5"/>`:''}${ears}<circle cx="100" cy="90" r="54" fill="${C}" ${W}/>${front}${face}${acc('cou')}${eyes}${nose}${mouth}<ellipse cx="64" cy="108" rx="9" ry="6" fill="${m==='malade'?'#8fd3b0':'#ff8fa3'}" opacity=".55"/><ellipse cx="136" cy="108" rx="9" ry="6" fill="${m==='malade'?'#8fd3b0':'#ff8fa3'}" opacity=".55"/>${m==='malade'?`<path d="M150 56 q7 11 0 16 q-7 -5 0 -16z" fill="#7ad0ff" stroke="${L}" stroke-width="2.5"/>`:''}${acc('visage')}${acc('tete')}</g></svg>`;
+  return `<svg viewBox="0 -18 200 230" class="petsvg ${cls}" aria-hidden="true"><ellipse cx="100" cy="204" rx="60" ry="7" fill="#0002"/><g transform="translate(100 206) scale(${sc}) translate(-100 -206)">${tail}<ellipse cx="100" cy="152" rx="56" ry="44" fill="${C}" ${W}/>${arms}<ellipse cx="100" cy="162" rx="30" ry="24" fill="#fff" opacity=".45"/><ellipse cx="74" cy="192" rx="17" ry="10" fill="${pe?D:C}" ${W}/><ellipse cx="126" cy="192" rx="17" ry="10" fill="${pe?D:C}" ${W}/>${(p.cast||0)>Date.now()?`<rect x="56" y="181" width="36" height="22" rx="10" fill="#fff" ${W}/><path d="M66 183 v18 M74 183 v18 M82 183 v18" stroke="#d6d0e6" stroke-width="2.5"/>`:''}${ears}<circle cx="100" cy="90" r="54" fill="${C}" ${W}/>${front}${face}${acc('cou')}${eyes}${nose}${mouth}<ellipse cx="64" cy="108" rx="9" ry="6" fill="${m==='malade'?'#8fd3b0':'#ff8fa3'}" opacity=".55"/><ellipse cx="136" cy="108" rx="9" ry="6" fill="${m==='malade'?'#8fd3b0':'#ff8fa3'}" opacity=".55"/>${m==='malade'?`<path d="M150 56 q7 11 0 16 q-7 -5 0 -16z" fill="#7ad0ff" stroke="${L}" stroke-width="2.5"/>`:''}${acc('visage')}${acc('tete')}${p.act&&p.act.k==='ecole'?`<path d="M64 120 Q58 152 66 184" fill="none" stroke="#ff9f87" stroke-width="8" stroke-linecap="round"/><path d="M136 120 Q142 152 134 184" fill="none" stroke="#ff9f87" stroke-width="8" stroke-linecap="round"/>`:''}${p.act&&p.act.k==='travail'?`<rect x="112" y="136" width="30" height="18" rx="4" fill="#fff" ${W}/><path d="M118 143 h18 M118 148 h12" stroke="${L}" stroke-width="2.5"/>`:''}${p.act&&p.act.k==='devoirs'?`<g transform="translate(100 178)"><path d="M-34 -6 Q-17 -15 0 -6 Q17 -15 34 -6 L34 16 Q17 7 0 16 Q-17 7 -34 16 Z" fill="#fff" ${W}/><path d="M0 -6 V16" stroke="${L}" stroke-width="3"/><path d="M-26 0 h18 M-26 6 h14 M8 0 h18 M8 6 h14" stroke="#b9a6ff" stroke-width="2.5"/></g>`:''}</g>${m==='dodo'?`<g font-weight="800" fill="#8b7fd6"><text x="150" y="36" font-size="22">z</text><text x="166" y="14" font-size="30">Z</text></g>`:''}</svg>`;
 }
-function sceneSVG(d){
+function sceneSVG(d,ic=''){
   const fl=[[40,200,'#ff9fb5'],[80,222,'#ffe68a'],[300,206,'#b9a6ff'],[330,226,'#ff9f87'],[62,182,'#fff']].map(([x,y,c])=>`<path d="M${x} ${y} v14" stroke="#4f9e7a" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#ffd34d"/>`).join('');
   const tr=[[30,120,'#4f9e7a'],[80,100,'#5fb08a'],[290,104,'#4f9e7a'],[335,124,'#5fb08a']].map(([x,y,c])=>`<rect x="${x-5}" y="${y+50}" width="10" height="26" fill="#9b6b43"/><path d="M${x} ${y} L${x-28} ${y+56} H${x+28} Z" fill="${c}"/>`).join('');
   const st=Array.from({length:22},(_,k)=>`<circle cx="${(k*67)%350+5}" cy="${(k*41)%140+8}" r="${k%3?1.6:2.6}" fill="#fff" opacity=".85"/>`).join('');
   const S0={
+   ecole:`<rect width="360" height="240" fill="#fff4dc"/><rect y="172" width="360" height="68" fill="#e8d2b0"/><rect x="62" y="16" width="236" height="104" rx="8" fill="#c99a63"/><rect x="72" y="26" width="216" height="84" rx="4" fill="#3f6b52"/><text x="90" y="62" font-size="26" font-weight="800" fill="#f4f1e8">A B C</text><text x="90" y="98" font-size="24" font-weight="800" fill="#f4f1e8">2 + 2 = 4</text><circle cx="322" cy="56" r="18" fill="#fff" stroke="#c99a63" stroke-width="4"/><path d="M322 46 v10 l7 5" stroke="#3b2f4a" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="14" y="146" width="84" height="10" rx="4" fill="#b98a55"/><rect x="20" y="156" width="7" height="40" fill="#9c7246"/><rect x="85" y="156" width="7" height="40" fill="#9c7246"/><rect x="262" y="146" width="84" height="10" rx="4" fill="#b98a55"/><rect x="268" y="156" width="7" height="40" fill="#9c7246"/><rect x="333" y="156" width="7" height="40" fill="#9c7246"/><rect x="24" y="128" width="16" height="18" rx="3" fill="#ff9f87"/><rect x="300" y="126" width="22" height="20" rx="3" fill="#9fe3c6"/>`,
+   travail:`<rect width="360" height="240" fill="#eef3ff"/><rect y="176" width="360" height="64" fill="#d9e1f2"/><rect x="20" y="40" width="130" height="9" rx="4" fill="#b9c4dc"/><rect x="20" y="96" width="130" height="9" rx="4" fill="#b9c4dc"/><rect x="28" y="16" width="22" height="24" rx="4" fill="#ff9f87"/><rect x="56" y="22" width="18" height="18" rx="4" fill="#9fe3c6"/><rect x="80" y="12" width="26" height="28" rx="4" fill="#b9a6ff"/><rect x="112" y="20" width="24" height="20" rx="4" fill="#ffe68a"/><rect x="30" y="70" width="26" height="26" rx="4" fill="#bfe0ff"/><rect x="62" y="76" width="20" height="20" rx="4" fill="#ff9fb5"/><rect x="88" y="66" width="22" height="30" rx="4" fill="#9fe3c6"/><rect x="116" y="74" width="26" height="22" rx="4" fill="#ff9f87"/><rect x="30" y="134" width="300" height="46" rx="8" fill="#c99a63"/><rect x="30" y="134" width="300" height="10" rx="5" fill="#b07f4b"/><rect x="278" y="146" width="48" height="30" rx="7" fill="#fff" stroke="#b07f4b" stroke-width="3"/><text x="302" y="168" font-size="19" text-anchor="middle">${ic||'💼'}</text><rect x="40" y="114" width="40" height="20" rx="4" fill="#8a93a8"/><rect x="46" y="104" width="28" height="12" rx="3" fill="#cfd6e4"/>`,
    clinique:`<rect width="360" height="240" fill="#eef7f4"/><rect y="170" width="360" height="70" fill="#d6e9e3"/><rect x="270" y="26" width="58" height="58" rx="10" fill="#fff" stroke="#c9dcd5" stroke-width="4"/><path d="M299 40 v30 M284 55 h30" stroke="#ff6b6b" stroke-width="10" stroke-linecap="round"/><rect x="40" y="40" width="70" height="56" rx="6" fill="#cfeaff" stroke="#c9dcd5" stroke-width="4"/><rect x="62" y="150" width="236" height="40" rx="12" fill="#bfe0ff"/><rect x="62" y="186" width="10" height="34" fill="#9aa7b5"/><rect x="288" y="186" width="10" height="34" fill="#9aa7b5"/>`,
    chambre:`<rect width="360" height="240" fill="#fbe9f7"/><rect y="168" width="360" height="72" fill="#f1d3bd"/><rect x="26" y="26" width="86" height="72" rx="8" fill="#bfe0ff" stroke="#c9a98f" stroke-width="6"/><path d="M69 26 V98 M26 62 H112" stroke="#c9a98f" stroke-width="5"/><rect x="262" y="40" width="60" height="46" rx="4" fill="#ffe68a" stroke="#c9a98f" stroke-width="5"/><circle cx="292" cy="63" r="10" fill="#ff9f87"/><ellipse cx="180" cy="214" rx="120" ry="18" fill="#d9b7f0" opacity=".7"/>`,
    jardin:`<rect width="360" height="240" fill="#d6efff"/><circle cx="304" cy="46" r="26" fill="#ffe68a"/><path d="M0 170 Q90 150 180 168 T360 164 V240 H0 Z" fill="#9fe3c6"/>${fl}`,
@@ -1390,23 +1550,40 @@ function sceneSVG(d){
 function petCard(){
   if(!S.pet)return `<button class="petcard pc2" id="gopet2"><span class="mini">🐾</span><span style="flex:1"><b>Adopte un animal</b><small>Tu t’en occupes avec l’argent de ton cabinet, que tu gagnes en révisant</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
   const p=S.pet,al=p.hosp||p.mal;
-  return `<button class="petcard pc2${al?' alert':''}" id="gopet2"><span class="pmini">${petSVG(p)}</span><span style="flex:1"><b>${esc(p.name)}</b><small>${p.hosp?'🚑 À la clinique : paie la facture pour le ramener':p.mal?'🤒 Malade : direction le vétérinaire':esc(moodLabel())}</small><span class="mg">${['faim','joie','prop','sante'].map(k=>`<span class="mgt"><i style="width:${Math.round(p[k])}%;background:${gColor(p[k])}"></i></span>`).join('')}</span></span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
+  const line=p.hosp?'🚑 À la clinique : paie la facture pour le ramener':p.mal?'🤒 Malade : direction le vétérinaire':p.act?actLine(p):moodLabel();
+  return `<button class="petcard pc2${al?' alert':''}" id="gopet2"><span class="pmini">${petSVG(p)}</span><span style="flex:1"><b>${esc(p.name)}</b><small>${esc(line)}</small><span class="mg">${['faim','joie','prop','sante','en'].map(k=>`<span class="mgt"><i style="width:${Math.round(p[k])}%;background:${gColor(p[k])}"></i></span>`).join('')}</span></span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
 }
 function viewPet(){
   petOpen=true;
   $('#ttl').textContent=S.pet?S.pet.name:'Mon animal';$('#back').hidden=false;$('#nav').hidden=!CID;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='animal'));
-  renderPet();window.scrollTo(0,0);
+  renderPet();updPill();window.scrollTo(0,0);
 }
 const effects=g=>Object.entries(g).map(([k,v])=>`+${v} ${GICON[k]}`).join(' · ');
 const moneyLine=()=>`<div class="xpline"><span style="display:grid;line-height:1.3"><span>💶 <b id="pm" style="font-size:18px"></b></span><span>🏥 <b id="po" style="font-size:15px"></b></span></span><button id="tostudy">📚 Réviser pour gagner</button></div>`;
+const goStudy=()=>{location.hash=(CID||(LISTE[0]&&LISTE[0].id)||'')+'-jouer'};
 function vetCard(p){
   const steps=malSteps(p),M=illOf(p),left=Math.max(1,Math.ceil(24-(p.mal.h||0)));
   const first=steps.findIndex(st=>!stepDone(p,st[0]));
   const when=p.mal.s===2?'Stade grave : sa santé baisse vite, soigne-le sans attendre.':`${p.mal.dx?'Stade '+GRAV[p.mal.s]+' · ':'Va chez le vétérinaire pour savoir ce qui ne va pas. '}Sans soins, ça s’aggrave dans ${left} h.`;
   return `<div class="vet"><h3>${M.ic} ${p.mal.dx?esc(illName(p)):'Quelque chose ne va pas'}</h3><p>${when}</p>
   ${steps.map((st,k)=>{const dn=stepDone(p,st[0]);return `<div class="step${dn?' ok':''}"><span>${st[1]}</span><b>${esc(st[2])}</b>${dn?'<em>✅</em>':k===first?`<button class="buy" data-vet="${st[0]}" data-min="${st[3]}"></button>`:'<em>ensuite</em>'}</div>`}).join('')}
-  <p class="note" style="margin:6px 0 0">Malade, il ne peut pas jouer et ton cabinet gagne 15 % de moins.</p></div>`;
+  <p class="note" style="margin:6px 0 0">Malade, il ne peut ni jouer, ni aller à l’école, ni travailler, et ton cabinet gagne 15 % de moins.</p></div>`;
+}
+function actCard(p){
+  const a=p.act;if(!a)return '';
+  if(a.k==='dodo')return `<div class="actc"><div class="ah"><span>${a.end-a.t0>2*H1?'🌙':'😴'}</span><b>${esc(p.name)} dort</b></div><p>Il récupère 25 ⚡ par heure. Pendant qu’il dort, on ne peut pas s’occuper de lui.</p><p class="note" id="actt" style="margin:0 0 10px"></p><button class="big alt" data-stop="1">Le réveiller</button></div>`;
+  const L=SCHOOL[a.lvl??p.sco.niv],J=JOBS.find(j=>j.id===a.job);
+  const ttl=a.k==='ecole'?`À l’école · ${L?L.n:''}, journée ${p.sco.j+1}/${L?L.days:''}`:a.k==='travail'?`Au travail · ${J?J.n:''}`:'Devoirs à la maison';
+  const how=a.k==='travail'?`Chaque bonne réponse que tu donnes en révisant compte comme un client servi. Il est payé dès qu’il en a servi ${a.need}, sinon au prorata au bout de 4 h.`
+    :a.k==='ecole'?`Il suit les cours pendant que tu révises : il lui faut ${a.need} bonnes réponses de ta part en 3 h pour valider la journée. Tes erreurs baissent sa note.`
+    :`Il fait ses devoirs pendant que tu révises : ${a.need} bonnes réponses en 1 h.`;
+  return `<div class="actc"><div class="ah"><span>${actIc(a.k)}</span><b>${esc(ttl)}</b></div><p>${how}</p><div class="bar"><i id="actb"></i></div><p class="note" id="actt" style="margin:6px 0 10px"></p><div class="row"><button class="big" id="tostudy2" style="flex:2">📚 Réviser maintenant</button><button class="big alt" data-stop="1" style="flex:1">${a.k==='devoirs'?'Arrêter':'Rappeler'}</button></div></div>`;
+}
+function petScene(p){
+  const a=p.act,k=a?a.k:'',J=k==='travail'?JOBS.find(j=>j.id===a.job):null;
+  const scn=p.hosp?'clinique':k==='ecole'?'ecole':k==='travail'?'travail':p.decor;
+  return `<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneSVG(scn,J?J.ic:'')}${k==='dodo'?'<rect width="360" height="240" fill="#1b1640" opacity=".42"/>':''}</svg>`;
 }
 function renderPet(){
   lastPetKey=petKey();
@@ -1416,39 +1593,74 @@ function renderPet(){
     <label for="aname" style="display:block;font-weight:800;margin-bottom:6px">Son nom</label><input class="search" id="aname" maxlength="20" value="${esc(NAMES[adoptSp])}">
     <button class="big" id="adopt">Adopter 🐾</button>`;
     document.querySelectorAll('[data-asp]').forEach(b=>b.onclick=()=>{adoptSp=b.dataset.asp;renderPet()});
-    $('#adopt').onclick=()=>{const v=$('#aname').value.trim().slice(0,20)||NAMES[adoptSp];
-      S.pet={sp:adoptSp,name:v,faim:80,joie:80,prop:80,sante:100,love:0,st:0,t:Date.now(),own:[],wear:{},decs:['chambre'],decor:'chambre',mal:null,hosp:false,vacc:0,imm:Date.now()+24*3600000,cast:0,cures:0};
+    $('#adopt').onclick=()=>{const v=$('#aname').value.trim().slice(0,20)||NAMES[adoptSp],now=Date.now();
+      S.pet={sp:adoptSp,name:v,faim:80,joie:80,prop:80,sante:100,en:100,love:0,st:0,t:now,decor:'chambre',imm:now+24*H1};petFix();
       save();confetti();toast(`🐾 Bienvenue à ${v} !`);viewPet()};
     return;
   }
   const p=S.pet;
-  const gauges=`<div class="gauges">${[['faim','Faim'],['joie','Joie'],['prop','Propreté'],['sante','Santé']].map(([k,l])=>`<div class="gauge"><span>${GICON[k]} ${l}</span><div class="bar"><i id="g-${k}"></i></div><b id="v-${k}"></b></div>`).join('')}</div>`;
+  const gauges=`<div class="gauges">${[['faim','Faim'],['joie','Joie'],['prop','Propreté'],['sante','Santé'],['en','Énergie']].map(([k,l])=>`<div class="gauge"><span>${GICON[k]} ${l}</span><div class="bar"><i id="g-${k}"></i></div><b id="v-${k}"></b></div>`).join('')}</div>`;
   if(p.hosp){
-    $('#app').innerHTML=`<div class="scene"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneSVG('clinique')}</svg><div class="bubble">${esc(phrase(p))}</div><div class="petbox">${petSVG(p)}</div></div>
+    $('#app').innerHTML=`<div class="scene">${petScene(p)}<div class="bubble">${esc(phrase(p))}</div><div class="petbox">${petSVG(p)}</div></div>
     <div class="vet"><h3>🚑 ${esc(p.name)} est à la clinique vétérinaire</h3><p>Sa santé est tombée à zéro. Les vétérinaires s’occupent de lui, mais pour le ramener à la maison il faut payer la facture.</p>
     <button class="big" id="hospay" data-hospay="1"></button>
     <p class="note" style="margin-top:10px">Tant qu’il est à la clinique, ton cabinet gagne 30 % de moins. Pour gagner l’argent, révise : chaque bonne réponse ouvre ton cabinet.</p></div>
     ${moneyLine()}`;
-    $('#tostudy').onclick=()=>{location.hash=(CID||(LISTE[0]&&LISTE[0].id)||'')+'-jouer'};
+    $('#tostudy').onclick=goStudy;
     $('#app').onclick=petClick;updPet();return;
   }
   const st=stageOf(p),nx=STAGES[st+1],lo=p.love||0;
-  $('#app').innerHTML=`<div class="scene"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneSVG(p.decor)}</svg><div class="bubble" id="bub">${esc(phrase(p))}</div><div class="petbox" id="petbox" role="button" tabindex="0" aria-label="Caresser ${esc(p.name)}">${petSVG(p)}</div></div>
+  $('#app').innerHTML=`<div class="scene">${petScene(p)}<div class="bubble" id="bub">${esc(phrase(p))}</div><div class="petbox" id="petbox" role="button" tabindex="0" aria-label="Caresser ${esc(p.name)}">${petSVG(p)}</div></div>
   ${p.mal?vetCard(p):''}
+  ${actCard(p)}
   ${gauges}
   <p class="note">${STAGES[st].n}${nx?` · ${lo}/${nx.l} 💖 pour devenir ${nx.n}`:' · stade maximum atteint'}</p>
   <div class="bar" style="margin:4px 0 8px"><i style="width:${nx?Math.round(100*(lo-STAGES[st].l)/(nx.l-STAGES[st].l)):100}%"></i></div>
   <p class="note" id="pbonus" style="margin-bottom:12px"></p>
   ${moneyLine()}
-  <div class="chips" id="pt">${[['soins','Soins'],['style','Accessoires'],['decor','Décors'],['infos','Infos']].map(([k,l])=>`<button data-pt="${k}" aria-pressed="${petTab===k}">${l}</button>`).join('')}</div>
+  <div class="chips" id="pt">${[['soins','Soins'],['vie','Sa vie'],['style','Accessoires'],['decor','Décors'],['infos','Infos']].map(([k,l])=>`<button data-pt="${k}" aria-pressed="${petTab===k}">${l}</button>`).join('')}</div>
   <div id="plist">${petList()}</div>`;
   $('#petbox').onclick=()=>react(phrase(p));
-  $('#tostudy').onclick=()=>{location.hash=(CID||(LISTE[0]&&LISTE[0].id)||'')+'-jouer'};
+  $('#tostudy').onclick=goStudy;
+  if($('#tostudy2'))$('#tostudy2').onclick=goStudy;
   $('#app').onclick=petClick;
   updPet();
 }
+function vieRow(ic,ttl,sub,attr){return `<div class="gen"><span class="gi">${ic}</span><span class="gt"><b>${ttl}</b><small>${sub}</small></span><button class="buy" ${attr}></button></div>`}
+function vieList(p){
+  const sco=p.sco,L=SCHOOL[sco.niv],J=JOBS.find(j=>j.id===p.job.id);
+  let h=`<p class="note" style="margin:0 0 12px">L’école, les devoirs et le travail avancent avec tes bonnes réponses : pendant qu’il y est, chaque question que tu réussis en révisant compte pour lui.</p>`;
+  h+=`<h3 class="sec" style="margin-top:4px">🏫 École</h3>`;
+  if(!L)h+=`<div class="card"><p style="margin:0;font-weight:700">${esc(p.name)} a tous ses diplômes, jusqu’au master. Il peut faire le métier qu’il veut.</p></div>`;
+  else{
+    h+=`<div class="gen"><span class="gi">${L.ic}</span><span class="gt"><b>${L.n}</b><small>${sco.ins?`Journées validées : ${Math.min(sco.j,L.days)}/${L.days} · puis examen (${ucf(L.dip)})`:`Pas encore inscrit · ${L.days} journées puis l’examen (${ucf(L.dip)})`}</small></span></div>`;
+    if(sco.ins){
+      h+=`<div class="bar" style="margin:-2px 0 10px"><i style="width:${Math.round(100*Math.min(sco.j,L.days)/L.days)}%"></i></div>`;
+      if(sco.notes.length)h+=`<p class="note" style="margin:0 0 10px">Bulletin : ${sco.notes.map(n=>`<span class="nt">${n}</span>`).join('')} · moyenne ${n1(avg(sco.notes))}/20</p>`;
+      if(sco.j<L.days)h+=vieRow('🎒','Aller à l’école',`Il revient dès que tu as donné ${L.need} bonnes réponses (3 h max) · −20 ⚡`,'data-go="ecole"');
+      h+=vieRow('📖','Étudier à la maison',`Devoirs : ${sco.dev||0}/3 faits, chacun ajoute 0,5 point à sa note finale · 5 bonnes réponses (1 h max) · −10 ⚡`,'data-go="devoirs"');
+      if(sco.j>=L.days)h+=vieRow('📝',`Examen : ${ucf(L.dip)}`,`${L.ex} questions de ton cours, c’est toi qui réponds. Note finale : 70 % examen, 30 % bulletin, plus les devoirs. Il faut ${PASS}/20.${sco.fail?` Raté ${sco.fail} fois : seconde session payante.`:''}`,'data-exam="1"');
+    }else h+=vieRow('🏫',`Inscription en ${L.n.toLowerCase()}`,'Le minerval de l’année. Ensuite il pourra aller à l’école et faire ses devoirs.','data-ins="1"');
+  }
+  if(sco.dips.length)h+=`<div class="card" style="padding:14px"><h3 style="font-size:18px;margin-bottom:6px">Ses diplômes</h3>${sco.dips.map(d=>`<div class="dip">🎓 ${ucf(SCHOOL[d.n].dip)} · ${n1(d.note)}/20 · ${d.men}</div>`).join('')}</div>`;
+  h+=`<h3 class="sec">💼 Travail</h3>`;
+  if(J){const sh=jobSh(p,J.id),rk=rankOf(sh),nr=RANKS[rk+1];
+    h+=vieRow(J.ic,`${J.n} · ${RANKS[rk].n}`,`${sh} service${sh>1?'s':''}${nr?` · ${nr.n.toLowerCase()} après ${nr.s}`:''} · <span data-sal="1"></span> par service · ${J.need} bonnes réponses (4 h max) · −${J.en} ⚡`,'data-go="travail"');
+  }else h+=`<p class="note" style="margin:0 0 10px">Choisis-lui un métier. Les meilleurs demandent des diplômes.</p>`;
+  h+=JOBS.map(j=>{const ok=sco.niv>=j.req,cur=p.job.id===j.id;
+    return `<div class="gen${ok?'':' lock'}"><span class="gi">${j.ic}</span><span class="gt"><b>${j.n}</b><small>${ok?`Environ <span data-jsal="${j.id}"></span> par service`:`Demande : ${j.req?ucf(SCHOOL[j.req-1].dip):''}`}</small></span><button class="buy" data-job="${j.id}" ${!ok||cur?'disabled':''}>${cur?'Son métier':ok?'Choisir':'🔒'}</button></div>`}).join('');
+  if(p.job.tot)h+=`<p class="note">${p.job.tot} service${p.job.tot>1?'s':''} terminé${p.job.tot>1?'s':''} · ${fmt(p.job.gain||0)} € gagnés au total</p>`;
+  h+=`<h3 class="sec">😴 Repos</h3>`;
+  h+=vieRow('😴','Sieste','1 h · +25 ⚡','data-go="sieste"');
+  h+=vieRow('🌙','Nuit complète','8 h · recharge toute son énergie','data-go="nuit"');
+  h+=`<p class="note" style="margin:0 0 10px">Sans dormir, il récupère quand même 4 ⚡ par heure à la maison.</p>`;
+  h+=`<h3 class="sec">📒 Son journal</h3>`;
+  h+=(p.log||[]).length?`<div class="card" style="padding:10px 14px">${p.log.slice(0,15).map(([t,x])=>`<div class="lg"><small>${whenTxt(t)}</small><span>${esc(x)}</span></div>`).join('')}</div>`:`<p class="note">Rien pour l’instant.</p>`;
+  return h;
+}
 function petList(){
   const p=S.pet;
+  if(petTab==='vie')return vieList(p);
   if(petTab==='soins'){
     return `<p class="note" style="margin:0 0 12px">Tout se paie avec l’argent du cabinet (le prix suit tes revenus). Ses jauges baissent avec le temps : s’il a faim, s’il est sale ou triste trop longtemps, il risque de tomber malade.</p>`
     +CARE.map(c=>`<div class="gen"><span class="gi">${c.ic}</span><span class="gt"><b>${esc(c.n)}</b><small>${effects(c.g)}${c.vac?' · protège 7 jours des maladies':''}${c.risk?' · attention, il peut se blesser':''}</small></span><button class="buy" data-care="${c.id}"></button></div>`).join('');
@@ -1465,15 +1677,18 @@ function petList(){
   }
   return `<div class="card"><h3 style="font-size:20px">Comment ça marche</h3><ul class="howto">
    <li>📚 Ton cabinet ne gagne de l’argent que lorsqu’il est ouvert : chaque bonne réponse l’ouvre 1 min, chaque erreur retire 20 s. Pas de révisions, pas d’argent.</li>
-   <li>💶 Tout ce qui concerne ton animal coûte de l’argent : repas, toilette, jeux, vaccin, vétérinaire, opérations, accessoires, décors.</li>
+   <li>💶 Tout ce qui concerne ton animal coûte de l’argent : repas, toilette, jeux, vaccin, vétérinaire, opérations, école, accessoires, décors.</li>
    <li>🍖 💖 🛁 Ses jauges baissent avec le temps, même quand le site est fermé.</li>
+   <li>🏫 Il va à l’école de la maternelle au master. Une journée d’école, des devoirs ou un service au travail avancent avec tes bonnes réponses pendant qu’il y est. Chaque année se termine par un examen : c’est toi qui réponds aux questions.</li>
+   <li>💼 Ses diplômes débloquent de meilleurs métiers. Il est payé à chaque service terminé et passe confirmé puis expert, avec un meilleur salaire.</li>
+   <li>⚡ L’école et le travail le fatiguent : il récupère en dormant (sieste ou nuit) ou avec un goûter.</li>
    <li>🤒 S’il a faim, s’il est sale ou triste trop longtemps, il risque de tomber malade. Il peut aussi se blesser en jouant à la balle, parfois jusqu’à la fracture. Le vaccin réduit le risque pendant 7 jours.</li>
    <li>🩺 Malade : consultation, puis traitement. Sans soins, la maladie s’aggrave au bout de 24 h, puis encore 24 h plus tard, et les cas graves passent par la radio, l’échographie ou l’opération.</li>
    <li>🚑 Si sa santé tombe à zéro, il part à la clinique : il faut payer la facture pour le ramener.</li>
    <li>🏥 En pleine forme, il donne jusqu’à +30 % de revenus au cabinet, et +10 % d’XP si ses jauges sont au-dessus de 70 %. Malade : −15 % ; à la clinique : −30 %.</li>
    <li>📈 Chaque bonne réponse lui donne +1 💖 et le fait grandir. Objectif du jour atteint : +15 💖.</li></ul></div>
   <div class="card"><h3 style="font-size:20px">Son nom</h3><input class="search" id="pname" maxlength="20" value="${esc(p.name)}" style="margin:8px 0"><button class="big alt" id="rename">Enregistrer</button></div>
-  <div class="card"><h3 style="font-size:20px">Changer d’espèce</h3><p class="note">Il garde ses jauges, sa croissance et ses accessoires.</p><div class="spgrid">${Object.entries(SPECIES).map(([k,v])=>`<button data-sp="${k}" aria-pressed="${p.sp===k}">${petSVG(Object.assign({},p,{sp:k,mal:null,hosp:false}))}<span>${v.n}</span></button>`).join('')}</div></div>`;
+  <div class="card"><h3 style="font-size:20px">Changer d’espèce</h3><p class="note">Il garde ses jauges, sa croissance, ses diplômes et ses accessoires.</p><div class="spgrid">${Object.entries(SPECIES).map(([k,v])=>`<button data-sp="${k}" aria-pressed="${p.sp===k}">${petSVG(Object.assign({},p,{sp:k,mal:null,hosp:false,act:null}))}<span>${v.n}</span></button>`).join('')}</div></div>`;
 }
 function react(msg){
   const bub=$('#bub');if(bub)bub.textContent=msg;
@@ -1481,31 +1696,66 @@ function react(msg){
   const sc=document.querySelector('.scene');if(!sc)return;
   for(let k=0;k<4;k++){const h=document.createElement('span');h.className='heart';h.textContent='💖';h.style.left=(38+Math.random()*24)+'%';h.style.top=(40+Math.random()*25)+'%';h.style.animationDelay=(k*.12)+'s';sc.appendChild(h);setTimeout(()=>h.remove(),1500)}
 }
+const setBtn=(b,txt,dis)=>{if(b.textContent!==txt)b.textContent=txt;b.disabled=!!dis};
 function updPet(){
   const p=S.pet;if(!p)return;const m=S.g.m,now=Date.now();
-  ['faim','joie','prop','sante'].forEach(k=>{const g=$('#g-'+k);if(!g)return;const v=Math.round(p[k]);g.style.width=v+'%';g.style.background=gColor(v);$('#v-'+k).textContent=v+' %'});
+  ['faim','joie','prop','sante','en'].forEach(k=>{const g=$('#g-'+k);if(!g)return;const v=Math.round(p[k]);g.style.width=v+'%';g.style.background=gColor(v);$('#v-'+k).textContent=v+' %'});
   const pb=$('#pbonus');if(pb)pb.textContent=p.mal?'Malade : ton cabinet gagne 15 % de moins, pas de bonus d’XP.':`Bonus : +${Math.round(30*petMin()/100)} % de revenus au cabinet`+(petMin()>=70?' · +10 % d’XP sur tes révisions':' · garde faim, joie et propreté au-dessus de 70 % pour gagner +10 % d’XP');
   const pm=$('#pm');if(pm)pm.textContent=fmt(m)+' €';
   const po=$('#po');if(po)po.textContent=boostOn()?'ouvert encore '+boostLeft():'cabinet fermé';
+  const a=p.act;
+  if(a){const ab=$('#actb');if(ab)ab.style.width=Math.min(100,Math.round(100*a.got/a.need))+'%';
+    const at=$('#actt');if(at)at.textContent=a.k==='dodo'?`Réveil dans ${dur(Math.max(60,(a.end-now)/1000))} · ${Math.round(p.en)} ⚡`:`${a.got}/${a.need} bonnes réponses${a.ko?` · ${a.ko} erreur${a.ko>1?'s':''}`:''} · encore ${dur(Math.max(60,(a.end-now)/1000))}`}
+  const busyTxt=away(p)?(a.k==='ecole'?'À l’école':'Au travail'):asleep(p)?'Il dort':'';
   document.querySelectorAll('.buy[data-care]').forEach(b=>{const c=CARE.find(x=>x.id===b.dataset.care);const cost=careCost(c);
-    if(c.vac&&p.vacc>now){b.textContent=`Protégé ${Math.ceil((p.vacc-now)/86400000)} j`;b.disabled=true;return}
-    if(c.play&&p.mal){b.textContent='Trop malade';b.disabled=true;return}
-    const full=Object.keys(c.g).every(k=>p[k]>=99.5);b.textContent=full?'Plein':`💶 ${fmt(cost)} €`;b.disabled=full||cost>m});
-  document.querySelectorAll('.buy[data-vet]').forEach(b=>{const c=vetCost(+b.dataset.min);b.textContent=`💶 ${fmt(c)} €`;b.disabled=c>m});
-  document.querySelectorAll('.buy[data-pbuy]').forEach(b=>{const k=b.dataset.pbuy,c=itemCost(k);b.textContent=`💶 ${fmt(c)} €`;b.disabled=maxed(k)||c>m});
-  const hp=$('#hospay');if(hp){const c=vetCost(HOSP_MIN);hp.textContent=`Payer ${fmt(c)} € et le ramener`;hp.disabled=c>m}
+    if(busyTxt){setBtn(b,busyTxt,1);return}
+    if(c.vac&&p.vacc>now){setBtn(b,`Protégé ${Math.ceil((p.vacc-now)/86400000)} j`,1);return}
+    if(c.play&&p.mal){setBtn(b,'Trop malade',1);return}
+    const full=Object.keys(c.g).every(k=>p[k]>=99.5);setBtn(b,full?'Plein':`💶 ${fmt(cost)} €`,full||cost>m)});
+  document.querySelectorAll('.buy[data-vet]').forEach(b=>{const c=vetCost(+b.dataset.min);setBtn(b,`💶 ${fmt(c)} €`,c>m)});
+  document.querySelectorAll('.buy[data-pbuy]').forEach(b=>{const k=b.dataset.pbuy,c=itemCost(k);setBtn(b,`💶 ${fmt(c)} €`,maxed(k)||c>m)});
+  const hp=$('#hospay');if(hp){const c=vetCost(HOSP_MIN);setBtn(hp,`Payer ${fmt(c)} € et le ramener`,c>m)}
+  if(!p.sco)return;
+  const L=SCHOOL[p.sco.niv],J=JOBS.find(j=>j.id===p.job.id);
+  document.querySelectorAll('.buy[data-go]').forEach(b=>{const k=b.dataset.go;
+    if(k==='sieste'||k==='nuit'){setBtn(b,p.act||p.hosp?'Occupé':p.en>=99.5?'En forme':'Dormir',p.act||p.hosp||p.en>=99.5);return}
+    if(k==='ecole'){const f=dayFee(),bl=actBlock(p,20);setBtn(b,bl||`💶 ${fmt(f)} €`,bl||f>m);return}
+    if(k==='devoirs'){if((p.sco.dev||0)>=3){setBtn(b,'3/3 faits',1);return}const f=devFee(),bl=actBlock(p,10);setBtn(b,bl||`💶 ${fmt(f)} €`,bl||f>m);return}
+    if(k==='travail'&&J){const bl=actBlock(p,J.en);setBtn(b,bl||'Y aller',bl)}
+  });
+  const ib=document.querySelector('.buy[data-ins]');if(ib&&L){const f=insFee(L);setBtn(ib,`💶 ${fmt(f)} €`,f>m)}
+  const eb=document.querySelector('.buy[data-exam]');if(eb){const bl=p.act?'Déjà occupé':p.mal||p.hosp?'Il est malade':'';
+    if(bl)setBtn(eb,bl,1);else if(p.sco.fail){const f=sessFee();setBtn(eb,`💶 ${fmt(f)} €`,f>m)}else setBtn(eb,'Passer',0)}
+  const sl=document.querySelector('[data-sal]');if(sl&&J)sl.textContent=fmt(salary(J,p))+' €';
+  document.querySelectorAll('[data-jsal]').forEach(s=>{const j=JOBS.find(x=>x.id===s.dataset.jsal);s.textContent=fmt(salary(j,p))+' €'});
 }
 function petClick(e){
   const b=e.target.closest('button');if(!b||b.disabled||!S.pet)return;const p=S.pet,sp=SPECIES[p.sp],now=Date.now();
   if(b.dataset.pt){petTab=b.dataset.pt;renderPet();return}
-  if(b.dataset.hospay){const c=vetCost(HOSP_MIN);if(S.g.m<c)return;S.g.m-=c;Object.assign(p,{hosp:false,mal:null,sante:60,faim:60,prop:60,joie:40,imm:now+24*3600000,t:now});p.cures++;save();toast(`🏠 ${p.name} est de retour à la maison !`);renderPet();react('Merci de m’avoir ramené ! 💖');return}
+  if(b.dataset.hospay){const c=vetCost(HOSP_MIN);if(S.g.m<c)return;S.g.m-=c;Object.assign(p,{hosp:false,mal:null,act:null,sante:60,faim:60,prop:60,joie:40,imm:now+24*H1,t:now});p.cures++;plog('🏠 Revenu de la clinique');save();toast(`🏠 ${p.name} est de retour à la maison !`);renderPet();react('Merci de m’avoir ramené ! 💖');return}
   if(b.dataset.vet){if(!p.mal)return;const id=b.dataset.vet,c=vetCost(+b.dataset.min);if(S.g.m<c)return;S.g.m-=c;
-    if(id==='consult'){p.mal.dx=true;toast(`🩺 Diagnostic : ${illName(p)}`)}else{p.mal.done.push(id);if(id==='platre')p.cast=now+24*3600000}
-    if(malSteps(p).every(st=>stepDone(p,st[0]))){toast(`💖 ${p.name} est guéri !`);p.mal=null;p.sante=clamp(p.sante+30);p.imm=now+12*3600000;p.cures++;confetti();save();renderPet();react(`${sp.son} Je me sens beaucoup mieux !`);return}
+    if(p.act)finishAct('rappel');
+    if(id==='consult'){p.mal.dx=true;toast(`🩺 Diagnostic : ${illName(p)}`);plog(`🩺 Diagnostic : ${illName(p)}`)}else{p.mal.done.push(id);if(id==='platre')p.cast=now+24*H1}
+    if(malSteps(p).every(st=>stepDone(p,st[0]))){toast(`💖 ${p.name} est guéri !`);plog(`💖 Guéri : ${illName(p)}`);p.mal=null;p.sante=clamp(p.sante+30);p.imm=now+12*H1;p.cures++;confetti();save();renderPet();react(`${sp.son} Je me sens beaucoup mieux !`);return}
     save();renderPet();return}
-  if(b.dataset.care){const c=CARE.find(x=>x.id===b.dataset.care);const cost=careCost(c);if(S.g.m<cost)return;S.g.m-=cost;
+  if(b.dataset.stop){if(!p.act)return;const k=p.act.k;finishAct('rappel');renderPet();react(k==='dodo'?'Hmm… déjà ?':'Me revoilà !');return}
+  if(b.dataset.go){const k=b.dataset.go,L=SCHOOL[p.sco.niv];
+    if(k==='sieste'||k==='nuit'){if(p.act||p.hosp)return;startAct('dodo',{end:now+(k==='nuit'?8:1)*H1});plog(k==='nuit'?'🌙 Il va se coucher':'😴 Il fait une sieste');renderPet();return}
+    if(k==='ecole'){if(!L||!p.sco.ins||p.sco.j>=L.days||actBlock(p,20))return;const f=dayFee();if(S.g.m<f)return;S.g.m-=f;p.en=clamp(p.en-20);
+      startAct('ecole',{need:L.need,end:now+3*H1,lvl:p.sco.niv});plog(`🏫 Parti à l’école (${L.n}, journée ${p.sco.j+1}/${L.days})`);toast(`🏫 ${p.name} est à l’école : révise pour qu’il suive les cours`);renderPet();return}
+    if(k==='devoirs'){if(!L||!p.sco.ins||(p.sco.dev||0)>=3||actBlock(p,10))return;const f=devFee();if(S.g.m<f)return;S.g.m-=f;p.en=clamp(p.en-10);
+      startAct('devoirs',{need:5,end:now+H1});plog('📖 Il commence ses devoirs');renderPet();return}
+    if(k==='travail'){const J=JOBS.find(j=>j.id===p.job.id);if(!J||actBlock(p,J.en))return;p.en=clamp(p.en-J.en);
+      startAct('travail',{need:J.need,end:now+4*H1,job:J.id});plog(`💼 Parti travailler (${J.n})`);toast(`💼 ${p.name} est au travail : chaque bonne réponse compte`);renderPet();return}
+    return}
+  if(b.dataset.ins){const L=SCHOOL[p.sco.niv];if(!L||p.sco.ins)return;const f=insFee(L);if(S.g.m<f)return;S.g.m-=f;Object.assign(p.sco,{ins:true,j:0,notes:[],dev:0,fail:0});plog(`🏫 Inscrit en ${L.n.toLowerCase()}`);save();toast(`🎒 ${p.name} est inscrit en ${L.n.toLowerCase()} !`);renderPet();return}
+  if(b.dataset.exam){const L=SCHOOL[p.sco.niv];if(!L||!p.sco.ins||p.sco.j<L.days||p.act||p.mal||p.hosp)return;
+    if(p.sco.fail){const f=sessFee();if(S.g.m<f)return;S.g.m-=f;plog(`📝 Seconde session payée (${fmt(f)} €)`);save()}
+    petExam();return}
+  if(b.dataset.job){const J=JOBS.find(j=>j.id===b.dataset.job);if(!J||p.sco.niv<J.req||p.act&&p.act.k==='travail')return;p.job.id=J.id;plog(`💼 Nouveau métier : ${J.n.toLowerCase()}`);save();toast(`${J.ic} ${p.name} devient ${J.n.toLowerCase()}`);renderPet();return}
+  if(b.dataset.care){if(away(p)||asleep(p))return;const c=CARE.find(x=>x.id===b.dataset.care);const cost=careCost(c);if(S.g.m<cost)return;S.g.m-=cost;
     Object.entries(c.g).forEach(([k,v])=>{p[k]=clamp(p[k]+v)});p.love=(p.love||0)+3;if(c.vac)p.vacc=now+7*86400000;
-    if(c.risk&&!p.mal&&Math.random()<c.risk){const r=Math.random(),sv=r<.6?0:r<.85?1:2;p.mal={i:'patte',s:sv,h:0,dx:false,done:[]};save();renderPet();react('Aïe ! Ma patte…');toast(`🩹 ${p.name} s’est fait mal à la patte en jouant${sv===2?' : ça a l’air grave':''}`);return}
+    if(c.risk&&!p.mal&&Math.random()<c.risk){const r=Math.random(),sv=r<.6?0:r<.85?1:2;setIll('patte',sv);plog('🩹 Blessé à la patte en jouant');save();renderPet();react('Aïe ! Ma patte…');toast(`🩹 ${p.name} s’est fait mal à la patte en jouant${sv===2?' : ça a l’air grave':''}`);return}
     save();renderPet();react(`${sp.son} ${c.r}`);return}
   if(b.dataset.pbuy){const k=b.dataset.pbuy,c=itemCost(k),[t,id]=k.split(':');if(S.g.m<c||maxed(k))return;S.g.m-=c;
     if(t==='a'){const a=ACC.find(x=>x.id===id);p.own.push(id);p.wear[a.slot]=id;toast(`${a.ic} ${a.n} pour ${p.name} !`)}
