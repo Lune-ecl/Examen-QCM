@@ -36,6 +36,13 @@ Site d’étude personnel (1re bac ergo, Haute École Condorcet), pensé d’abo
 - **Lien avec les révisions** : chaque bonne réponse ajoute 20 s (+5 s par niveau de Concentration) au boost ×2 des revenus (réserve max 30 min + 10 min par niveau) ; entraînement « Je savais » et placement réussi du premier coup : 10 s ; paire d’associations : 8 s.
 - Gains hors ligne à 50 % (+10 %/niveau de Gestion) pendant 4 h max (+1 h/niveau). Étoiles VIP 🌟 aléatoires sur la vue cabinet (gain, frénésie ×7, clics ×10). Succès `ACH` (jeu + révisions) : +2 % chacun. Diplôme (prestige) dès 1 M € gagnés : remise à zéro des €, de l’équipe et des améliorations, +10 % par diplôme, on garde déblocages, formation, jokers, couleurs et succès.
 
+## Mon animal (demande de la propriétaire : l’argent doit servir à s’occuper d’un animal, une vraie utilité motivante)
+- Vue globale `#animal` (onglet 🐾 de la barre, carte en haut de l’accueil). État dans `S.pet` : espèce `sp` (chat, chien, lapin, panda, renard, dessins SVG maison dans `petSVG`), `name`, jauges `faim`, `joie`, `prop` (0–100), `love` (croissance), `own`/`wear` (accessoires par emplacement tête/visage/cou), `decs`/`decor` (décors `sceneSVG`), `cud` (câlins du jour).
+- Les jauges baissent avec le temps, même site fermé (`petDecay` : faim −3/h, propreté −2/h, joie −2/h, −4/h si faim ou propreté < 25). Il ne meurt jamais, ne tombe jamais malade.
+- **L’argent du cabinet** paie les soins `CARE` (gamelle, friandise, festin, toilettage, bain, balle, peluche), prix = max(base, N s de revenus). Câlin gratuit, 3 par jour. Accessoires `ACC` et décors `DECOR` : en XP ou en argent pour le double (`a:`, `d:` dans `payBtns`), la couronne demande le stade Adulte.
+- **Lien avec les révisions** : bonne réponse +1 joie et +1 croissance (si faim ≥ 25), objectif du jour +15 joie et +10 croissance. Stades `STAGES` : Bébé, Jeune (150), Ado (500), Adulte (1 200).
+- **Bonus** : revenus du cabinet × (1 + 0,3 × plus petite jauge / 100) dans `baseMult()` ; si les 3 jauges ≥ 70 %, XP × 1,1 dans `addXP`. Succès liés à l’animal (`pet1`, `pet2`, `pet3`).
+
 ## Ajouter un cours
 1. Écrire `cours/<id>.json` au format ci-dessus, images dans `cours/<id>/`.
 2. Ajouter l’entrée dans `cours/liste.json`.

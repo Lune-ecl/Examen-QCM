@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mes révisions</title>
-<meta name="claude:search" content="Site d’étude personnel pour réviser ses cours sur téléphone : fiches de révision, QCM, vrai ou faux chronométré, jeux d’associations, schémas d’anatomie où l’on place les étiquettes, et un jeu incrémental de cabinet d’ergothérapie où l’XP gagnée en révisant débloque des métiers. Couleurs pastel, points d’expérience, série de jours et objectif quotidien. Comparable à une application de flashcards ou de quiz type Quizlet.">
+<meta name="claude:search" content="Site d’étude personnel pour réviser ses cours sur téléphone : fiches de révision, QCM, vrai ou faux chronométré, jeux d’associations, schémas d’anatomie où l’on place les étiquettes, et un jeu incrémental de cabinet d’ergothérapie où l’XP gagnée en révisant débloque des métiers, et un animal de compagnie virtuel à nourrir avec l’argent du cabinet. Couleurs pastel, points d’expérience, série de jours et objectif quotidien. Comparable à une application de flashcards ou de quiz type Quizlet.">
 <meta name="theme-color" content="#b9a6ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,7 +74,8 @@ main{padding:18px 0 24px}
 
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
-.nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.nav .wrap{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+.nav button{font-size:11px}
 .nav button{border:0;background:none;padding:8px 0 10px;font-weight:800;font-size:12px;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
 .nav button i{font-style:normal;font-size:22px;line-height:1.1}
 .nav button.on{color:var(--deep)}
@@ -86,6 +87,7 @@ main{padding:18px 0 24px}
  <button data-v="jouer"><i>🎯</i>Jouer</button>
  <button data-v="schemas"><i>🦴</i>Schémas</button>
  <button data-v="cabinet"><i>🏥</i>Cabinet</button>
+ <button data-v="animal"><i>🐾</i>Animal</button>
 </div></nav>
 
 <style>
@@ -264,6 +266,37 @@ td:first-child{font-weight:700}
 .tplus{display:block;margin:0 auto 8px;border:0;background:var(--butter);color:#3a2f00;border-radius:99px;padding:6px 14px;font-weight:800;min-height:40px}
 .stats span:nth-child(even){text-align:right;color:var(--deep)}
 </style>
+<style>
+.scene{position:relative;aspect-ratio:3/2;border-radius:24px;overflow:hidden;border:2px solid var(--line);margin-bottom:12px;background:#fff}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.petbox{position:absolute;left:50%;bottom:1%;width:48%;transform:translateX(-50%);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.petsvg{display:block;width:100%;height:auto;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.petsvg.jump{animation:jump .55s ease-out}
+@keyframes bob{50%{transform:translateY(-3%) scaleY(1.02)}}
+@keyframes jump{30%{transform:translateY(-14%) scale(1.04)}65%{transform:translateY(0) scaleY(.94)}}
+.bubble{position:absolute;top:5%;left:50%;transform:translateX(-50%);background:#fff;color:#2a2440;border-radius:16px;padding:7px 12px;font-weight:800;font-size:14px;line-height:1.3;width:max-content;max-width:80%;text-align:center;box-shadow:0 3px 0 #0001}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.heart{position:absolute;font-size:22px;animation:heart 1.2s ease-out forwards;pointer-events:none}
+@keyframes heart{to{transform:translateY(-80px) scale(1.3);opacity:0}}
+.gauges{display:grid;gap:8px;margin-bottom:6px}
+.gauge{display:grid;grid-template-columns:7.2em 1fr 3.8em;align-items:center;gap:8px;font-weight:800;font-size:14px;white-space:nowrap}
+.gauge .bar{margin:0;height:12px}
+.gauge .bar i{transition:width .3s}
+.gauge b{text-align:right;color:var(--soft)}
+.pc2{background:var(--card);border:2px solid var(--line);color:var(--ink)}
+.pmini{width:74px;flex:none}
+.pmini .petsvg,.spgrid .petsvg,.gi .petsvg{animation:none}
+.mg{display:grid;gap:4px;margin-top:6px}
+.mgt{display:block;height:6px;border-radius:9px;background:var(--lav2);overflow:hidden}
+.mgt i{display:block;height:100%;border-radius:9px}
+.spgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.spgrid button{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:6px 6px 8px;font-weight:800;display:grid;gap:2px;justify-items:center}
+.spgrid button[aria-pressed=true]{border-color:var(--deep);background:var(--lav2)}
+.dmini{width:48px;height:32px;border-radius:8px;overflow:hidden;display:block}
+.dmini svg{width:100%;height:100%;display:block}
+.howto{margin:8px 0 0;padding-left:20px}
+.howto li{margin:6px 0}
+</style>
 <div class="viewer" id="viewer" hidden></div>
 
 <script>
@@ -284,9 +317,13 @@ const COLORS={lavande:'c-lav',menthe:'c-mint',peche:'c-peach',beurre:'c-butter',
 
 function addXP(n){
   if(!n)return;
+  if(S.pet&&petMin()>=70)n=Math.round(n*1.1);
   const t=today();
   if(S.last!==t){S.streak=(S.last===yest())?S.streak+1:1;S.last=t}
-  S.xp+=n;S.days[t]=(S.days[t]||0)+n;save();head();
+  const prev=S.days[t]||0;
+  S.xp+=n;S.days[t]=prev+n;
+  if(prev<GOAL&&prev+n>=GOAL)petGoal();
+  save();head();
 }
 const bal=()=>Math.max(0,S.xp-(S.spent||0));
 function head(){
@@ -372,7 +409,7 @@ function cardHTML(t,r){
 }
 function record(id,ok){
   const r=S.q[id]||{ok:0,ko:0,l:null};
-  ok?r.ok++:r.ko++;r.l=ok?1:0;r.t=Date.now();S.q[id]=r;if(ok)addBoost(20+5*lv('conc'));save();
+  ok?r.ok++:r.ko++;r.l=ok?1:0;r.t=Date.now();S.q[id]=r;if(ok){addBoost(20+5*lv('conc'));petStudy()}save();
 }
 function chapMastery(chap){
   const ids=POOL.filter(p=>p.chap===chap).map(p=>p.id);
@@ -384,9 +421,10 @@ function chapMastery(chap){
 /* ---------- routing ---------- */
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
-  closeQuiz();closeViewer();cabOpen=false;document.querySelectorAll('.vip').forEach(v=>v.remove());
+  closeQuiz();closeViewer();cabOpen=false;petOpen=false;$('#app').onclick=null;document.querySelectorAll('.vip').forEach(v=>v.remove());
   if(!h){CID='';home();return}
   if(h==='cabinet'){viewCab();return}
+  if(h==='animal'){viewPet();return}
   const it=LISTE.slice().sort((a,b)=>b.id.length-a.id.length).find(x=>h===x.id||h.startsWith(x.id+'-'));
   if(!it){CID='';home();return}
   const view=h.slice(it.id.length+1);
@@ -412,12 +450,14 @@ function home(){
   $('#ttl').textContent='Mes révisions';$('#back').hidden=true;$('#nav').hidden=true;
   $('#app').innerHTML=`<section class="hero"><div class="wrap" style="padding:0">
    <p>Un peu chaque jour, c’est ce qui marche.</p>${goalBlock()}</div></section>
-   <button class="petcard" id="gopet"><span class="mini">🏥</span><span style="flex:1"><b>Mon cabinet</b><small>${fmt(S.g.m)} € · +${fmt(cps())} €/s · ${bal()} ✨ à dépenser</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>
+   ${petCard()}
+   <button class="petcard" id="gopet" style="margin-top:10px"><span class="mini">🏥</span><span style="flex:1"><b>Mon cabinet</b><small>${fmt(S.g.m)} € · +${fmt(cps())} €/s · ${bal()} ✨ à dépenser</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>
    <h2 class="sec">Mes cours</h2>
    ${LISTE.map(c=>`<button class="course" data-c="${esc(c.id)}"><span class="dot ${COLORS[c.couleur]||'c-lav'}">${esc((c.court||c.titre).slice(0,2))}</span><span style="flex:1"><h3>${esc(c.titre)}</h3><small>${esc(c.matiere||'')}</small></span><span aria-hidden="true" style="font-size:22px;color:var(--soft)">›</span></button>`).join('')||'<p>Aucun cours trouvé.</p>'}
    <div class="add"><b>Ajouter un cours</b><br>Envoie tes PDF à Claude en lui demandant de les ajouter à ce site : le nouveau cours apparaîtra ici, avec ses fiches et ses jeux.</div>`;
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.c});
   $('#gopet').onclick=()=>{location.hash='cabinet'};
+  $('#gopet2').onclick=()=>{location.hash='animal'};
 }
 
 /* ---------- course home ---------- */
@@ -610,7 +650,7 @@ function startQuiz(o){
     if(p>=80)confetti();
     const msg=p===100?'Sans faute !':p>=80?'Très solide.':p>=50?'Bonne base, les erreurs vont revenir pour que tu les fixes.':'C’est en se trompant qu’on retient : on recommence ?';
     Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Fermer">✕</button><div class="bar"><i style="width:100%"></i></div><b></b></div></div>
-    <div class="wrap end"><div class="score">${good}/${list.length}</div><h2 style="font-size:26px;margin-top:8px">${msg}</h2><p>+${xp} XP · ${bal()} ✨ à dépenser dans ton cabinet</p><p>${boostOn()?'📚 Boost ×2 du cabinet : encore '+boostLeft():''}</p></div>
+    <div class="wrap end"><div class="score">${good}/${list.length}</div><h2 style="font-size:26px;margin-top:8px">${msg}</h2><p>+${xp} XP · ${bal()} ✨ à dépenser dans ton cabinet</p><p>${boostOn()?'📚 Boost ×2 du cabinet : encore '+boostLeft():''}</p>${S.pet?`<p>🐾 ${esc(moodLabel())}</p>`:''}</div>
     <div class="wrap" style="display:grid;gap:10px"><button class="big" id="again">Rejouer</button><button class="big alt" id="close">Terminer</button></div>`;
     $('#qx').onclick=$('#close').onclick=()=>{closeQuiz();refresh()};
     $('#again').onclick=()=>startQuiz(o);
@@ -941,7 +981,7 @@ function fmt(n){
 }
 const dur=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min`};
 const gMult=id=>2**GTH.filter((t,i)=>S.g.ups.includes(id+i)).length;
-const baseMult=()=>(1+.1*lv('motiv'))*(1+.1*S.g.dip)*(1+.02*S.g.ach.length);
+const baseMult=()=>(1+.1*lv('motiv'))*(1+.1*S.g.dip)*(1+.02*S.g.ach.length)*petMult();
 function cps(live=true){let r=0;GENS.forEach(g=>{r+=g.p*ownG(g.id)*gMult(g.id)});r*=baseMult();if(live){if(boostOn())r*=2;if(frOn())r*=7}return r}
 function clickVal(){
   let v=1+.5*lv('main');
@@ -989,7 +1029,10 @@ const ACH=[
  {id:'p15',n:'Cartographe',d:'Finir 15 schémas à placer',f:()=>placeRuns()>=15},
  {id:'vf20',n:'Éclair',d:'20 bonnes réponses au vrai/faux éclair',f:()=>Math.max(0,...Object.values(S.best))>=20},
  {id:'l5',n:'Niveau 5',d:'Atteindre le niveau 5',f:()=>levelOf(S.xp)>=5},
- {id:'l10',n:'Niveau 10',d:'Atteindre le niveau 10',f:()=>levelOf(S.xp)>=10}
+ {id:'l10',n:'Niveau 10',d:'Atteindre le niveau 10',f:()=>levelOf(S.xp)>=10},
+ {id:'pet1',n:'Premier compagnon',d:'Adopter un animal',f:()=>!!S.pet},
+ {id:'pet2',n:'Ça pousse !',d:'Ton animal atteint le stade Ado',f:()=>!!S.pet&&stageOf(S.pet)>=2},
+ {id:'pet3',n:'Compagnon adulte',d:'Ton animal devient adulte',f:()=>!!S.pet&&stageOf(S.pet)>=3}
 ];
 function checkAch(){ACH.forEach(a=>{if(!S.g.ach.includes(a.id)&&a.f()){S.g.ach.push(a.id);toast(`🏆 Succès : ${a.n} (+2 % de revenus)`);save()}})}
 /* boucle */
@@ -1000,7 +1043,10 @@ function tick(){
   S.g.t=now;
   if(now-achT>2000){achT=now;checkAch()}
   if(now-saveT>5000){saveT=now;save()}
+  petDecay();
+  if(S.pet){const st=stageOf(S.pet);if(st>(S.pet.st||0)){S.pet.st=st;toast(`🎉 ${S.pet.name} grandit : ${STAGES[st].n} !`);confetti();save();if(petOpen)renderPet()}}
   if(cabOpen)updCab();
+  if(petOpen)updPet();
 }
 setInterval(tick,250);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
@@ -1056,8 +1102,10 @@ function priceOf(k){const [t,id]=k.split(':');
   if(t==='f')return xpuCost(XPU.find(u=>u.id===id));
   if(t==='l')return GENS.find(g=>g.id===id).xp;
   if(t==='i')return INV.find(u=>u.id===id).x;
+  if(t==='a')return ACC.find(u=>u.id===id).x;
+  if(t==='d')return DECOR.find(u=>u.id===id).x;
   return THEMES.find(u=>u.id===id).x;}
-const maxed=k=>{const [t,id]=k.split(':');if(t!=='f')return false;const u=XPU.find(x=>x.id===id);return lv(id)>=u.max};
+const maxed=k=>{const [t,id]=k.split(':');if(t==='a'){const a=ACC.find(x=>x.id===id);return !!(a.st&&S.pet&&stageOf(S.pet)<a.st)}if(t!=='f')return false;const u=XPU.find(x=>x.id===id);return lv(id)>=u.max};
 const payBtns=k=>`<span class="pay"><button class="buy xp pb" data-k="${k}" data-c="xp"></button><button class="buy pb" data-k="${k}" data-c="eur"></button></span>`;
 function pay(k,c){const x=priceOf(k);if(maxed(k))return false;
   if(c==='xp'){if(bal()<x)return false;S.spent=(S.spent||0)+x;head()}
@@ -1105,11 +1153,18 @@ function cabList(){
    <div class="card"><h3 style="font-size:20px;margin-bottom:8px">Statistiques</h3><div class="stats">
    <span>Gagné depuis le début</span><span>${fmt(S.g.all)} €</span><span>Patients soignés (clics)</span><span>${fmt(S.g.clicks)}</span><span>Étoiles VIP</span><span>${S.g.vip}</span><span>Bonnes réponses</span><span>${okCount()}</span><span>Niveau</span><span>${levelOf(S.xp)}</span><span>XP gagnée en tout</span><span>${S.xp}</span></div></div>`;
 }
+function updPay(){
+  const m=S.g.m;
+  document.querySelectorAll('.rt').forEach(x=>{x.textContent=fmt(2*rate())});
+  document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k,x=priceOf(k);
+    if(b.dataset.c==='xp'){b.textContent=`✨ ${fmt(x)} XP`;b.disabled=maxed(k)||x>bal()}
+    else{const e=eurOf(x);b.textContent=`💶 ${fmt(e)} €`;b.disabled=maxed(k)||e>m}});
+}
 function updCab(){
   const m=S.g.m;
   const cm=$('#cm');if(!cm)return;
   cm.textContent=fmt(m)+' €';
-  $('#cr').textContent=`+${fmt(cps())} €/s · ${fmt(clickVal())} € par clic`;
+  $('#cr').textContent=`+${fmt(cps())} €/s · ${fmt(clickVal())} € par clic${S.pet?` · 🐾 +${Math.round(30*petMin()/100)} %`:''}`;
   const parts=[];
   parts.push(boostOn()?`📚 Boost révision ×2 : encore ${boostLeft()}`:`📚 Réponds juste à des questions pour lancer le boost ×2 (+${20+5*lv('conc')} s par bonne réponse)`);
   if(frOn())parts.push(`🌟 Frénésie ×7 : ${mmss(S.g.fr-Date.now())}`);
@@ -1117,11 +1172,8 @@ function updCab(){
   const cb=$('#cb');cb.textContent=parts.join(' · ');cb.classList.toggle('on',boostOn()||frOn()||cfOn());
   $('#hand').classList.toggle('gold',cfOn());
   $('#cx').textContent=bal();
-  document.querySelectorAll('.rt').forEach(x=>{x.textContent=fmt(2*rate())});
+  updPay();
   document.querySelectorAll('.buy[data-g]').forEach(b=>{const g=GENS.find(x=>x.id===b.dataset.g);const k=buyN==='max'?Math.max(1,maxBuy(g)):buyN;const c=gCost(g,k);b.innerHTML=`Embaucher ×${k}<br>${fmt(c)} €`;b.disabled=c>m});
-  document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k,x=priceOf(k);
-    if(b.dataset.c==='xp'){b.textContent=`✨ ${fmt(x)} XP`;b.disabled=maxed(k)||x>bal()}
-    else{const e=eurOf(x);b.textContent=`💶 ${fmt(e)} €`;b.disabled=maxed(k)||e>m}});
   const dg=$('#dg');if(dg){dg.textContent='+'+dipGain();$('#pres').disabled=dipGain()<1}
 }
 function cabClick(e){
@@ -1147,9 +1199,225 @@ function cabClick(e){
   }
 }
 
+/* ---------- Mon animal ---------- */
+const SPECIES={
+ chat:{n:'Chat',c:'#ffd3a8',d:'#f0a868',in:'#ffb3c1',nose:'#ff8fa3',son:'Miaou !'},
+ chien:{n:'Chien',c:'#f0d6b6',d:'#b9875c',in:'#ffb3c1',nose:'#3b2f4a',son:'Ouaf !'},
+ lapin:{n:'Lapin',c:'#f7f4ff',d:'#ddd5f0',in:'#ffc2d4',nose:'#ff8fa3',son:'*grignote*'},
+ panda:{n:'Panda',c:'#ffffff',d:'#3a3445',in:'#ffc2d4',nose:'#3a3445',son:'Grou !'},
+ renard:{n:'Renard',c:'#ffa25e',d:'#e07a3c',in:'#fff4ea',nose:'#3b2f4a',son:'Yip !'}
+};
+const NAMES={chat:'Mochi',chien:'Biscuit',lapin:'Pompon',panda:'Bambou',renard:'Roux'};
+const STAGES=[{n:'Bébé',l:0,s:.8},{n:'Jeune',l:150,s:.88},{n:'Ado',l:500,s:.95},{n:'Adulte ⭐',l:1200,s:1}];
+const ACC=[
+ {id:'noeud',slot:'tete',ic:'🎀',n:'Nœud',x:40},
+ {id:'fete',slot:'tete',ic:'🥳',n:'Chapeau de fête',x:90},
+ {id:'bonnet',slot:'tete',ic:'🧶',n:'Bonnet',x:100},
+ {id:'fleurs',slot:'tete',ic:'🌸',n:'Couronne de fleurs',x:120},
+ {id:'couronne',slot:'tete',ic:'👑',n:'Couronne',x:400,st:3},
+ {id:'lunettes',slot:'visage',ic:'👓',n:'Lunettes',x:60},
+ {id:'soleil',slot:'visage',ic:'🕶️',n:'Lunettes de soleil',x:80},
+ {id:'papillon',slot:'cou',ic:'🎀',n:'Nœud papillon',x:60},
+ {id:'echarpe',slot:'cou',ic:'🧣',n:'Écharpe',x:80},
+ {id:'stetho',slot:'cou',ic:'🩺',n:'Stéthoscope',x:150}
+];
+const SLOTN={tete:'Tête',visage:'Visage',cou:'Cou'};
+const DECOR=[{id:'chambre',n:'Chambre',x:0},{id:'jardin',n:'Jardin',x:120},{id:'plage',n:'Plage',x:200},{id:'foret',n:'Forêt',x:250},{id:'nuit',n:'Nuit étoilée',x:300}];
+const CARE=[
+ {id:'gamelle',ic:'🥣',n:'Gamelle',g:{faim:30},b:20,s:30,r:'Miam !'},
+ {id:'friandise',ic:'🍪',n:'Friandise',g:{faim:10,joie:12},b:15,s:20,r:'Une friandise, trop bien !'},
+ {id:'festin',ic:'🍲',n:'Festin',g:{faim:70,joie:8},b:60,s:90,r:'Le festin ! Merci !'},
+ {id:'toilette',ic:'🧼',n:'Toilettage',g:{prop:30,joie:5},b:15,s:20,r:'Que c’est doux !'},
+ {id:'bain',ic:'🛁',n:'Bain moussant',g:{prop:100,joie:5},b:40,s:60,r:'Tout propre ! ✨'},
+ {id:'balle',ic:'🎾',n:'Partie de balle',g:{joie:30},b:50,s:75,r:'Encore ! Encore !'},
+ {id:'peluche',ic:'🧸',n:'Nouvelle peluche',g:{joie:55},b:120,s:180,r:'Je l’adore !'}
+];
+const GICON={faim:'🍖',joie:'💖',prop:'🛁'};
+let petOpen=false,petTab='soins',adoptSp='chat';
+const clamp=v=>Math.max(0,Math.min(100,v));
+function petMin(){return S.pet?Math.min(S.pet.faim,S.pet.joie,S.pet.prop):0}
+function petMult(){return S.pet?1+.3*petMin()/100:1}
+function stageOf(p){const L=[0,150,500,1200];let i=0;L.forEach((l,k)=>{if((p.love||0)>=l)i=k});return i}
+const careCost=c=>Math.max(c.b,Math.ceil(cps(false)*c.s));
+const gColor=v=>v>=60?'#7fd4b0':v>=30?'#ffd56b':'#ff9f87';
+const hugLeft=()=>{const p=S.pet;return p&&p.cud&&p.cud.d===today()?Math.max(0,3-p.cud.n):3};
+function petMood(p){if(p.faim<25)return 'faim';const m=Math.min(p.faim,p.joie,p.prop);if(m<30)return 'triste';if(m>=70)return 'joie';return 'ok'}
+function moodLabel(){const p=S.pet;if(!p)return '';const m=petMood(p);
+  return p.name+' '+(m==='faim'?'a faim 🍖':p.prop<25?'aimerait un bain 🛁':m==='triste'?'s’ennuie un peu':m==='joie'?'est aux anges':'va bien')}
+function phrase(p){const sp=SPECIES[p.sp]||SPECIES.chat;
+  if(p.faim<25)return `${sp.son} J’ai faim… une gamelle ?`;
+  if(p.prop<25)return 'Un petit bain, s’il te plaît ? 🛁';
+  if(p.joie<30)return 'Tu viens réviser un peu avec moi ?';
+  const L=[`${sp.son} Ça me fait plaisir de te voir !`,'On fait un petit quiz ensemble ?','Chaque bonne réponse me fait sourire !','Un schéma à placer, ça te dit ?',`${sp.son} Un câlin ?`];
+  return L[Math.floor(Math.random()*L.length)];
+}
+function petDecay(){const p=S.pet;if(!p)return;const now=Date.now();let h=(now-(p.t||now))/3600000;p.t=now;
+  while(h>0){const d=Math.min(h,1);p.faim=clamp(p.faim-3*d);p.prop=clamp(p.prop-2*d);p.joie=clamp(p.joie-(2+((p.faim<25||p.prop<25)?2:0))*d);h-=d}}
+function petStudy(){const p=S.pet;if(!p)return;p.joie=clamp(p.joie+1);if(p.faim>=25)p.love=(p.love||0)+1}
+function petGoal(){const p=S.pet;if(!p)return;p.joie=clamp(p.joie+15);p.love=(p.love||0)+10;setTimeout(()=>toast(`🐾 ${p.name} est aux anges : objectif du jour atteint ! (+15 💖)`),300)}
+function petSVG(p,cls=''){
+  const sp=SPECIES[p.sp]||SPECIES.chat,C=sp.c,D=sp.d,I=sp.in,L='#3b2f4a',m=petMood(p),sc=STAGES[stageOf(p)].s;
+  const W=`stroke="${L}" stroke-width="4" stroke-linejoin="round"`;
+  let tail='',ears='',front='',face='',arms='';
+  if(p.sp==='chat'){
+    ears=`<path d="M54 72 L50 16 L94 46 Z" fill="${C}" ${W}/><path d="M146 72 L150 16 L106 46 Z" fill="${C}" ${W}/><path d="M61 61 L59 31 L83 47 Z" fill="${I}"/><path d="M139 61 L141 31 L117 47 Z" fill="${I}"/>`;
+    tail=`<path d="M148 168 Q192 160 184 112" fill="none" stroke="${L}" stroke-width="17" stroke-linecap="round"/><path d="M148 168 Q192 160 184 112" fill="none" stroke="${C}" stroke-width="9" stroke-linecap="round"/>`;
+    face=`<g stroke="${L}" stroke-width="2.5" stroke-linecap="round"><path d="M62 106 L36 101"/><path d="M62 112 L38 115"/><path d="M138 106 L164 101"/><path d="M138 112 L162 115"/></g>`;
+  }else if(p.sp==='chien'){
+    tail=`<path d="M150 160 Q178 150 172 126" fill="none" stroke="${L}" stroke-width="15" stroke-linecap="round"/><path d="M150 160 Q178 150 172 126" fill="none" stroke="${D}" stroke-width="7" stroke-linecap="round"/>`;
+    front=`<ellipse cx="50" cy="92" rx="17" ry="33" transform="rotate(18 50 92)" fill="${D}" ${W}/><ellipse cx="150" cy="92" rx="17" ry="33" transform="rotate(-18 150 92)" fill="${D}" ${W}/>`;
+    face=`<ellipse cx="100" cy="111" rx="25" ry="18" fill="#fff8ef"/>`;
+  }else if(p.sp==='lapin'){
+    ears=`<ellipse cx="76" cy="30" rx="14" ry="38" fill="${C}" ${W}/><ellipse cx="124" cy="30" rx="14" ry="38" fill="${C}" ${W}/><ellipse cx="76" cy="32" rx="7" ry="27" fill="${I}"/><ellipse cx="124" cy="32" rx="7" ry="27" fill="${I}"/>`;
+    tail=`<circle cx="152" cy="168" r="14" fill="#fff" ${W}/>`;
+  }else if(p.sp==='panda'){
+    ears=`<circle cx="58" cy="46" r="17" fill="${D}" ${W}/><circle cx="142" cy="46" r="17" fill="${D}" ${W}/>`;
+    tail=`<circle cx="150" cy="172" r="10" fill="${D}"/>`;
+    arms=`<ellipse cx="58" cy="150" rx="15" ry="26" transform="rotate(20 58 150)" fill="${D}"/><ellipse cx="142" cy="150" rx="15" ry="26" transform="rotate(-20 142 150)" fill="${D}"/>`;
+    face=`<ellipse cx="79" cy="92" rx="14" ry="18" transform="rotate(28 79 92)" fill="${D}"/><ellipse cx="121" cy="92" rx="14" ry="18" transform="rotate(-28 121 92)" fill="${D}"/>`;
+  }else{
+    ears=`<path d="M52 74 L46 12 L92 44 Z" fill="${C}" ${W}/><path d="M148 74 L154 12 L108 44 Z" fill="${C}" ${W}/><path d="M50 32 L46 12 L66 26 Z" fill="${L}"/><path d="M150 32 L154 12 L134 26 Z" fill="${L}"/>`;
+    tail=`<path d="M146 172 Q204 170 188 108 Q172 126 150 140 Z" fill="${C}" ${W}/><path d="M188 108 Q180 122 171 127 Q188 134 192 118 Z" fill="#fff"/>`;
+    face=`<path d="M48 98 Q100 150 152 98 Q140 128 100 133 Q60 128 48 98 Z" fill="#fff8ef"/>`;
+  }
+  const pe=p.sp==='panda';
+  const eo=x=>pe?`<circle cx="${x}" cy="92" r="8" fill="#fff"/><circle cx="${x}" cy="93" r="5" fill="${L}"/><circle cx="${x+2}" cy="90" r="2" fill="#fff"/>`:`<circle cx="${x}" cy="92" r="8" fill="${L}"/><circle cx="${x+3}" cy="89" r="3" fill="#fff"/>`;
+  const eh=x=>`<path d="M${x-9} 95 Q${x} 82 ${x+9} 95" fill="none" stroke="${pe?'#fff':L}" stroke-width="5" stroke-linecap="round"/>`;
+  let eyes=m==='joie'?eh(80)+eh(120):eo(80)+eo(120);
+  if(m==='triste'||m==='faim')eyes+=`<path d="M67 75 L90 80" stroke="${L}" stroke-width="4" stroke-linecap="round"/><path d="M133 75 L110 80" stroke="${L}" stroke-width="4" stroke-linecap="round"/>`;
+  const mouth=m==='joie'?`<path d="M88 114 Q100 129 112 114 Z" fill="#ff7a8a" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`
+    :m==='faim'?`<ellipse cx="100" cy="119" rx="5" ry="6.5" fill="${L}"/>`
+    :m==='triste'?`<path d="M90 122 Q100 113 110 122" fill="none" stroke="${L}" stroke-width="4" stroke-linecap="round"/>`
+    :`<path d="M91 115 Q100 122 109 115" fill="none" stroke="${L}" stroke-width="4" stroke-linecap="round"/>`;
+  const nose=p.sp==='lapin'?`<ellipse cx="100" cy="104" rx="5" ry="4" fill="${sp.nose}"/>`:`<path d="M93 102 L107 102 L100 109 Z" fill="${sp.nose}" stroke="${sp.nose}" stroke-width="3" stroke-linejoin="round"/>`;
+  const fl=[[60,55],[79,45],[100,40],[121,45],[140,55]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="10" fill="${['#ff9fb5','#ffe68a','#b9a6ff','#9fe3c6','#ff9f87'][k]}" stroke="${L}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/>`).join('');
+  const A={
+   noeud:`<g transform="translate(134 46) rotate(18)"><path d="M0 0 L-20 -13 L-20 13 Z" fill="#ff7aa8" ${W}/><path d="M0 0 L20 -13 L20 13 Z" fill="#ff7aa8" ${W}/><circle r="7" fill="#ff4d8d" stroke="${L}" stroke-width="3"/></g>`,
+   fete:`<path d="M100 -4 L76 46 Q100 56 124 46 Z" fill="#9fe3c6" ${W}/><path d="M89 21 L111 21 M83 34 L117 34" stroke="#ff9f87" stroke-width="5"/><circle cx="100" cy="-6" r="8" fill="#ffe68a" stroke="${L}" stroke-width="3"/>`,
+   bonnet:`<path d="M48 64 Q100 -4 152 64 Z" fill="#8fb8ff" ${W}/><rect x="45" y="54" width="110" height="18" rx="9" fill="#5b8def" ${W}/><circle cx="100" cy="14" r="11" fill="#fff" stroke="${L}" stroke-width="3"/>`,
+   fleurs:fl,
+   couronne:`<path d="M68 52 L70 16 L86 34 L100 10 L114 34 L130 16 L132 52 Z" fill="#ffd34d" ${W}/><circle cx="100" cy="40" r="5" fill="#ff6b8a"/><circle cx="82" cy="44" r="3.5" fill="#7ad0ff"/><circle cx="118" cy="44" r="3.5" fill="#7ad0ff"/>`,
+   lunettes:`<g fill="#bfe0ff66" stroke="${L}" stroke-width="4"><circle cx="80" cy="92" r="15"/><circle cx="120" cy="92" r="15"/></g><path d="M95 92 L105 92" stroke="${L}" stroke-width="4"/>`,
+   soleil:`<g fill="#2b2540" stroke="${L}" stroke-width="4"><rect x="62" y="80" width="34" height="22" rx="9"/><rect x="104" y="80" width="34" height="22" rx="9"/></g><path d="M96 88 L104 88" stroke="${L}" stroke-width="4"/><path d="M68 86 L77 86" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+   papillon:`<g transform="translate(100 146)"><path d="M0 0 L-22 -12 L-22 12 Z" fill="#7b61e8" ${W}/><path d="M0 0 L22 -12 L22 12 Z" fill="#7b61e8" ${W}/><circle r="6" fill="#5b4bb0" stroke="${L}" stroke-width="3"/></g>`,
+   echarpe:`<path d="M52 134 Q100 154 148 134 L148 150 Q100 170 52 150 Z" fill="#ff6b6b" ${W}/><path d="M118 152 L128 186 L108 184 Z" fill="#ff6b6b" ${W}/><path d="M70 142 L70 156 M90 147 L90 161 M110 147 L110 161 M130 142 L130 156" stroke="#fff" stroke-width="3" opacity=".7"/>`,
+   stetho:`<path d="M66 136 Q100 172 134 136" fill="none" stroke="#6b7280" stroke-width="5" stroke-linecap="round"/><path d="M112 158 L118 166" stroke="#6b7280" stroke-width="5"/><circle cx="120" cy="171" r="8" fill="#cbd5e1" stroke="${L}" stroke-width="3"/>`
+  };
+  const w=p.wear||{},acc=k=>w[k]&&A[w[k]]?A[w[k]]:'';
+  return `<svg viewBox="0 -18 200 230" class="petsvg ${cls}" aria-hidden="true"><ellipse cx="100" cy="204" rx="60" ry="7" fill="#0002"/><g transform="translate(100 206) scale(${sc}) translate(-100 -206)">${tail}<ellipse cx="100" cy="152" rx="56" ry="44" fill="${C}" ${W}/>${arms}<ellipse cx="100" cy="162" rx="30" ry="24" fill="#fff" opacity=".45"/><ellipse cx="74" cy="192" rx="17" ry="10" fill="${pe?D:C}" ${W}/><ellipse cx="126" cy="192" rx="17" ry="10" fill="${pe?D:C}" ${W}/>${ears}<circle cx="100" cy="90" r="54" fill="${C}" ${W}/>${front}${face}${acc('cou')}${eyes}${nose}${mouth}<ellipse cx="64" cy="108" rx="9" ry="6" fill="#ff8fa3" opacity=".5"/><ellipse cx="136" cy="108" rx="9" ry="6" fill="#ff8fa3" opacity=".5"/>${acc('visage')}${acc('tete')}</g></svg>`;
+}
+function sceneSVG(d){
+  const fl=[[40,200,'#ff9fb5'],[80,222,'#ffe68a'],[300,206,'#b9a6ff'],[330,226,'#ff9f87'],[62,182,'#fff']].map(([x,y,c])=>`<path d="M${x} ${y} v14" stroke="#4f9e7a" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.5" fill="#ffd34d"/>`).join('');
+  const tr=[[30,120,'#4f9e7a'],[80,100,'#5fb08a'],[290,104,'#4f9e7a'],[335,124,'#5fb08a']].map(([x,y,c])=>`<rect x="${x-5}" y="${y+50}" width="10" height="26" fill="#9b6b43"/><path d="M${x} ${y} L${x-28} ${y+56} H${x+28} Z" fill="${c}"/>`).join('');
+  const st=Array.from({length:22},(_,k)=>`<circle cx="${(k*67)%350+5}" cy="${(k*41)%140+8}" r="${k%3?1.6:2.6}" fill="#fff" opacity=".85"/>`).join('');
+  const S0={
+   chambre:`<rect width="360" height="240" fill="#fbe9f7"/><rect y="168" width="360" height="72" fill="#f1d3bd"/><rect x="26" y="26" width="86" height="72" rx="8" fill="#bfe0ff" stroke="#c9a98f" stroke-width="6"/><path d="M69 26 V98 M26 62 H112" stroke="#c9a98f" stroke-width="5"/><rect x="262" y="40" width="60" height="46" rx="4" fill="#ffe68a" stroke="#c9a98f" stroke-width="5"/><circle cx="292" cy="63" r="10" fill="#ff9f87"/><ellipse cx="180" cy="214" rx="120" ry="18" fill="#d9b7f0" opacity=".7"/>`,
+   jardin:`<rect width="360" height="240" fill="#d6efff"/><circle cx="304" cy="46" r="26" fill="#ffe68a"/><path d="M0 170 Q90 150 180 168 T360 164 V240 H0 Z" fill="#9fe3c6"/>${fl}`,
+   plage:`<rect width="360" height="240" fill="#cfeaff"/><circle cx="60" cy="48" r="24" fill="#ffe68a"/><rect y="118" width="360" height="56" fill="#7cc4f0"/><path d="M0 132 Q30 126 60 132 T120 132 T180 132 T240 132 T300 132 T360 132" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M0 172 Q180 158 360 172 V240 H0 Z" fill="#ffe2a8"/><path d="M300 176 l10 -40 l10 40 z" fill="#ff9f87"/>`,
+   foret:`<rect width="360" height="240" fill="#e3f6ec"/>${tr}<path d="M0 182 Q180 168 360 182 V240 H0 Z" fill="#b8e2c8"/>`,
+   nuit:`<rect width="360" height="240" fill="#2b2558"/>${st}<circle cx="300" cy="50" r="22" fill="#fff3c4"/><circle cx="292" cy="44" r="5" fill="#f3e3a6"/><path d="M0 184 Q180 170 360 184 V240 H0 Z" fill="#3e3680"/>`
+  };
+  return S0[d]||S0.chambre;
+}
+function petCard(){
+  if(!S.pet)return `<button class="petcard pc2" id="gopet2"><span class="mini">🐾</span><span style="flex:1"><b>Adopte un animal</b><small>Tu t’en occupes avec l’argent de ton cabinet, il grandit quand tu révises</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
+  const p=S.pet;
+  return `<button class="petcard pc2" id="gopet2"><span class="pmini">${petSVG(p)}</span><span style="flex:1"><b>${esc(p.name)}</b><small>${esc(moodLabel())}</small><span class="mg">${['faim','joie','prop'].map(k=>`<span class="mgt"><i style="width:${Math.round(p[k])}%;background:${gColor(p[k])}"></i></span>`).join('')}</span></span><span aria-hidden="true" style="font-size:22px">›</span></button>`;
+}
+function viewPet(){
+  petOpen=true;
+  $('#ttl').textContent=S.pet?S.pet.name:'Mon animal';$('#back').hidden=false;$('#nav').hidden=!CID;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==='animal'));
+  renderPet();window.scrollTo(0,0);
+}
+const effects=g=>Object.entries(g).map(([k,v])=>`+${v} ${GICON[k]}`).join(' · ');
+function renderPet(){
+  if(!S.pet){
+    $('#app').innerHTML=`<section class="hero"><div class="wrap" style="padding:0"><h2 style="font-size:28px">Adopte ton compagnon</h2><p>Tu t’en occupes avec l’argent de ton cabinet, et il grandit quand tu révises.</p></div></section>
+    <div class="spgrid">${Object.entries(SPECIES).map(([k,v])=>`<button data-asp="${k}" aria-pressed="${adoptSp===k}">${petSVG({sp:k,faim:90,joie:90,prop:90,love:1200})}<span>${v.n}</span></button>`).join('')}</div>
+    <label for="aname" style="display:block;font-weight:800;margin-bottom:6px">Son nom</label><input class="search" id="aname" maxlength="20" value="${esc(NAMES[adoptSp])}">
+    <button class="big" id="adopt">Adopter 🐾</button>`;
+    document.querySelectorAll('[data-asp]').forEach(b=>b.onclick=()=>{adoptSp=b.dataset.asp;renderPet()});
+    $('#adopt').onclick=()=>{const v=$('#aname').value.trim().slice(0,20)||NAMES[adoptSp];
+      S.pet={sp:adoptSp,name:v,faim:80,joie:80,prop:80,love:0,st:0,t:Date.now(),own:[],wear:{},decs:['chambre'],decor:'chambre',cud:{d:'',n:0}};
+      save();confetti();toast(`🐾 Bienvenue à ${v} !`);viewPet()};
+    return;
+  }
+  const p=S.pet,st=stageOf(p),nx=STAGES[st+1],lo=p.love||0;
+  $('#app').innerHTML=`<div class="scene"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneSVG(p.decor)}</svg><div class="bubble" id="bub">${esc(phrase(p))}</div><div class="petbox" id="petbox" role="button" tabindex="0" aria-label="Caresser ${esc(p.name)}">${petSVG(p)}</div></div>
+  <div class="gauges">${[['faim','Faim'],['joie','Joie'],['prop','Propreté']].map(([k,l])=>`<div class="gauge"><span>${GICON[k]} ${l}</span><div class="bar"><i id="g-${k}"></i></div><b id="v-${k}"></b></div>`).join('')}</div>
+  <p class="note">${STAGES[st].n}${nx?` · ${lo}/${nx.l} 💖 pour devenir ${nx.n}`:' · stade maximum atteint'}</p>
+  <div class="bar" style="margin:4px 0 8px"><i style="width:${nx?Math.round(100*(lo-STAGES[st].l)/(nx.l-STAGES[st].l)):100}%"></i></div>
+  <p class="note" id="pbonus" style="margin-bottom:12px"></p>
+  <div class="xpline"><span style="display:grid;line-height:1.3"><span>💶 <b id="pm" style="font-size:18px"></b></span><span>✨ <b id="px" style="font-size:16px"></b></span></span><button id="tocab">🏥 Gagner de l’argent</button></div>
+  <div class="chips" id="pt">${[['soins','Soins'],['style','Accessoires'],['decor','Décors'],['infos','Infos']].map(([k,l])=>`<button data-pt="${k}" aria-pressed="${petTab===k}">${l}</button>`).join('')}</div>
+  <div id="plist">${petList()}</div>`;
+  $('#petbox').onclick=()=>react(phrase(p));
+  $('#tocab').onclick=()=>{location.hash='cabinet'};
+  $('#app').onclick=petClick;
+  updPet();
+}
+function petList(){
+  const p=S.pet;
+  if(petTab==='soins'){
+    return `<p class="note" style="margin:0 0 12px">Les soins se paient avec l’argent du cabinet (le prix suit tes revenus). Ses jauges baissent doucement avec le temps.</p>
+    <div class="gen"><span class="gi">🤗</span><span class="gt"><b>Câlin</b><small>+8 💖 · gratuit, 3 par jour</small></span><button class="buy" data-hug="1"></button></div>`
+    +CARE.map(c=>`<div class="gen"><span class="gi">${c.ic}</span><span class="gt"><b>${esc(c.n)}</b><small>${effects(c.g)}</small></span><button class="buy" data-care="${c.id}"></button></div>`).join('');
+  }
+  if(petTab==='style'){
+    return payNote()+['tete','visage','cou'].map(sl=>`<h3 class="sec" style="margin-top:6px">${SLOTN[sl]}</h3>`+ACC.filter(a=>a.slot===sl).map(a=>{
+      const own=(p.own||[]).includes(a.id),worn=(p.wear||{})[sl]===a.id;
+      const btn=own?`<button class="buy" data-wear="${a.id}">${worn?'Retirer':'Porter'}</button>`:payBtns('a:'+a.id);
+      return `<div class="gen"><span class="gi">${a.ic}</span><span class="gt"><b>${esc(a.n)}</b><small>${worn?'Porté en ce moment':own?'Acheté':a.st?'Se débloque au stade Adulte':'Accessoire pour '+esc(p.name)}</small></span>${btn}</div>`}).join('')).join('');
+  }
+  if(petTab==='decor'){
+    return payNote()+DECOR.map(d=>{const own=p.decs.includes(d.id),on=p.decor===d.id;
+      return `<div class="gen"><span class="gi"><span class="dmini"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice">${sceneSVG(d.id)}</svg></span></span><span class="gt"><b>${esc(d.n)}</b><small>${on?'Utilisé en ce moment':own?'Acheté':'Un nouvel endroit pour '+esc(p.name)}</small></span>${own?`<button class="buy" data-decor="${d.id}" ${on?'disabled':''}>${on?'Utilisé':'Utiliser'}</button>`:payBtns('d:'+d.id)}</div>`}).join('');
+  }
+  return `<div class="card"><h3 style="font-size:20px">Comment ça marche</h3><ul class="howto">
+   <li>🍖 💖 🛁 Ses jauges baissent doucement avec le temps, même quand le site est fermé.</li>
+   <li>💶 L’argent du cabinet sert à le nourrir, le laver et jouer avec lui.</li>
+   <li>📚 Chaque bonne réponse lui donne +1 💖 et le fait grandir. Objectif du jour atteint : +15 💖.</li>
+   <li>🏥 Plus il va bien, plus ton cabinet gagne : jusqu’à +30 % de revenus.</li>
+   <li>✨ Si ses trois jauges sont au-dessus de 70 %, tes révisions rapportent +10 % d’XP.</li>
+   <li>🎀 Accessoires et décors : en XP, ou en argent pour le double.</li>
+   <li>Il ne tombe jamais malade et ne part jamais : au pire, il boude un peu.</li></ul></div>
+  <div class="card"><h3 style="font-size:20px">Son nom</h3><input class="search" id="pname" maxlength="20" value="${esc(p.name)}" style="margin:8px 0"><button class="big alt" id="rename">Enregistrer</button></div>
+  <div class="card"><h3 style="font-size:20px">Changer d’espèce</h3><p class="note">Il garde ses jauges, sa croissance et ses accessoires.</p><div class="spgrid">${Object.entries(SPECIES).map(([k,v])=>`<button data-sp="${k}" aria-pressed="${p.sp===k}">${petSVG(Object.assign({},p,{sp:k}))}<span>${v.n}</span></button>`).join('')}</div></div>`;
+}
+function react(msg){
+  const bub=$('#bub');if(bub)bub.textContent=msg;
+  const sv=document.querySelector('#petbox .petsvg');if(sv){sv.classList.remove('jump');void sv.getBoundingClientRect();sv.classList.add('jump');setTimeout(()=>sv.classList.remove('jump'),600)}
+  const sc=document.querySelector('.scene');if(!sc)return;
+  for(let k=0;k<4;k++){const h=document.createElement('span');h.className='heart';h.textContent='💖';h.style.left=(38+Math.random()*24)+'%';h.style.top=(40+Math.random()*25)+'%';h.style.animationDelay=(k*.12)+'s';sc.appendChild(h);setTimeout(()=>h.remove(),1500)}
+}
+function updPet(){
+  const p=S.pet;if(!p||!$('#g-faim'))return;
+  ['faim','joie','prop'].forEach(k=>{const v=Math.round(p[k]);const g=$('#g-'+k);g.style.width=v+'%';g.style.background=gColor(v);$('#v-'+k).textContent=v+' %'});
+  const pb=$('#pbonus');if(pb)pb.textContent=`Bonus : +${Math.round(30*petMin()/100)} % de revenus au cabinet`+(petMin()>=70?' · +10 % d’XP sur tes révisions':' · garde ses 3 jauges au-dessus de 70 % pour gagner +10 % d’XP');
+  $('#pm').textContent=fmt(S.g.m)+' €';$('#px').textContent=bal()+' XP';
+  document.querySelectorAll('.buy[data-care]').forEach(b=>{const c=CARE.find(x=>x.id===b.dataset.care);const cost=careCost(c);const full=Object.keys(c.g).every(k=>p[k]>=99.5);b.textContent=full?'Plein':`💶 ${fmt(cost)} €`;b.disabled=full||cost>S.g.m});
+  const hb=document.querySelector('.buy[data-hug]');if(hb){const n=hugLeft();hb.textContent=n?`🤗 Encore ${n}`:'Demain';hb.disabled=!n}
+  updPay();
+}
+function petClick(e){
+  const b=e.target.closest('button');if(!b||b.disabled||!S.pet)return;const p=S.pet,sp=SPECIES[p.sp];
+  if(b.dataset.pt){petTab=b.dataset.pt;renderPet();return}
+  if(b.dataset.hug){if(hugLeft()<1)return;if(!p.cud||p.cud.d!==today())p.cud={d:today(),n:0};p.cud.n++;p.joie=clamp(p.joie+8);p.love=(p.love||0)+2;save();renderPet();react('Câlin ! 💖');return}
+  if(b.dataset.care){const c=CARE.find(x=>x.id===b.dataset.care);const cost=careCost(c);if(S.g.m<cost)return;S.g.m-=cost;Object.entries(c.g).forEach(([k,v])=>{p[k]=clamp(p[k]+v)});p.love=(p.love||0)+3;save();renderPet();react(`${sp.son} ${c.r}`);return}
+  if(b.dataset.wear){const a=ACC.find(x=>x.id===b.dataset.wear);p.wear=p.wear||{};p.wear[a.slot]=p.wear[a.slot]===a.id?null:a.id;save();renderPet();return}
+  if(b.dataset.decor){p.decor=b.dataset.decor;save();renderPet();return}
+  if(b.dataset.sp){p.sp=b.dataset.sp;save();renderPet();return}
+  if(b.dataset.k){const k=b.dataset.k,[t,id]=k.split(':');if(!pay(k,b.dataset.c))return;
+    if(t==='a'){const a=ACC.find(x=>x.id===id);p.own=p.own||[];p.own.push(id);p.wear=p.wear||{};p.wear[a.slot]=id;toast(`${a.ic} ${a.n} pour ${p.name} !`)}
+    if(t==='d'){const d=DECOR.find(x=>x.id===id);p.decs.push(id);p.decor=id;toast(`🏡 Nouveau décor : ${d.n}`)}
+    save();renderPet();react('Merci ! 💖');return}
+  if(b.id==='rename'){const v=$('#pname').value.trim().slice(0,20);if(v){p.name=v;save();$('#ttl').textContent=v;toast('Nom enregistré');renderPet()}return}
+}
+
 /* ---------- init ---------- */
 $('#back').onclick=()=>{const h=location.hash.slice(1);if(CID&&h!==CID)location.hash=CID;else location.hash=''};
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='cabinet')location.hash='cabinet';else go(b.dataset.v)});
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='cabinet'||v==='animal')location.hash=v;else go(v)});
 $('#lvl').onclick=()=>{location.hash='cabinet'};
 window.addEventListener('hashchange',route);
 loadList().then(route);
