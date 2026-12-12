@@ -22,7 +22,9 @@ Site d’étude personnel (1re bac ergo, Haute École Condorcet), pensé d’abo
 
 ## Fonctionnement
 - Navigation par ancre : `#<id-cours>`, `-fiches`, `-jouer`, `-schemas`. Barre d’onglets en bas.
-- Jeux : quiz mélangé, QCM seuls, vrai/faux éclair (60 s, record), associations (5 paires), défi coupes, revoir mes erreurs. Tirage pondéré : les questions jamais vues et ratées reviennent plus souvent ; une question est « maîtrisée » après 2 réussites.
+- Jeux : quiz mélangé, QCM seuls, vrai/faux éclair (60 s, record), associations (5 paires), défi coupes, revoir mes erreurs. Nombre de questions au choix (stepper ± 5, préréglages 10 à 100, « Toutes »), retenu dans `revisions.n`.
+- **Jamais les mêmes questions** (demande de la propriétaire) : le tirage prend d’abord les questions jamais posées, puis les plus anciennes (`S.q[id].t`). Une seule question par notion (`g` = table + ligne + champ) dans une série. Une question est « maîtrisée » après 2 réussites.
+- **Questions précises** (demande de la propriétaire) : gabarits en phrases complètes avec article (`D`, `d`, `de` pour les muscles), titre du schéma dans les questions de coupe. Les pièges trop proches de la bonne réponse sont écartés (`sim`) et une question inverse n’est pas posée si plusieurs lignes ont la même valeur. Après chaque réponse : bonne réponse + fiche de l’élément.
 - Schémas : zoom à deux doigts ou + / −, cases à toucher pour révéler, mode « Entraînement » (une case orange à la fois, « Je savais / À revoir »).
 
 ## Ajouter un cours
