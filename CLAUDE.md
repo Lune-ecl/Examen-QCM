@@ -1,20 +1,30 @@
-# Muscu QCM : contexte du projet
+# Mes révisions : contexte du projet
 
-Site de révision personnel pour l'examen du cours **« Initiation à la musculation » (1re bac Ergo)**. Tout est en français.
+Site d’étude personnel (1re bac ergo, Haute École Condorcet), pensé d’abord pour le téléphone. Il remplace l’ancien site « Muscu QCM » (cours de musculation terminé, retiré à la demande de la propriétaire). Tout est en français. Il doit pouvoir accueillir plusieurs cours.
 
-- **Pas de base de données, rien d'enregistré** (demande de la propriétaire) : pas de Supabase, pas de `localStorage`. Les erreurs d'une série ne vivent que dans la page (bouton « Refaire mes erreurs »).
-- Le PDF du cours n'est **pas** dans le dépôt (dépôt public) : seules les fiches retranscrites en texte sont dans `index.html`, sans les images.
+## Choix de la propriétaire
+- **Progression enregistrée dans le navigateur** (`localStorage`, clé `revisions.v1`) : XP, niveau, série de jours, objectif du jour, résultats par question et par schéma. Rien n’est envoyé ailleurs, pas de base de données.
+- **Les schémas du cours sont dans le dépôt** (images JPEG dans `cours/<id>/`), même si le dépôt est public : choix explicite de la propriétaire.
+- Pas de tics d’écriture IA dans les textes du site.
 
 ## Fichiers
-- `index.html` : tout le site (HTML, CSS, JS, aucune étape de build). Polices Barlow / Barlow Condensed (Google Fonts).
+- `index.html` : tout le site (HTML, CSS, JS, aucune étape de build). Polices Baloo 2 + Nunito (Google Fonts). Palette pastel, thème clair et sombre (`light-dark`).
+- `cours/liste.json` : liste des cours affichés à l’accueil (`id`, `fichier`, `titre`, `court`, `matiere`, `couleur` parmi lavande, menthe, peche, beurre, ciel).
+- `cours/<id>.json` : un cours. `cours/<id>/` : ses images de schémas.
+
+## Format d’un cours (`cours/<id>.json`)
+- `chapitres` : `[{id, titre, court}]`.
+- `fiches` : `[{chap, titre, blocs}]`, blocs `{t:"p"|"key"|"ul"|"tab", x | h,r}` (`tab` à plus de 2 colonnes s’empile sur téléphone).
+- `tables` : données structurées (muscles, artères, ligaments, articulations). `cle` = champ du nom, `champs` = `[{k, l, q, rq}]` : `q` génère « nom → valeur », `rq` « valeur → nom » (gabarits `{champ}`). Chaque ligne donne aussi un vrai/faux généré et des associations. Les tables s’affichent comme cartes dans les fiches (`sections` pour les regrouper). Pour les muscles, `D` (nom avec article) est ajouté au build.
+- `associations` : `[{titre, chap, paires:[[gauche, droite]]}]`.
+- `questions` : QCM rédigés `{chap, q, r:[bonne, fausses…]}` ou vrai/faux `{chap, vf:true, q, v, e}`.
+- `schemas` : `{id, page, img, w, h, chap, titre, mode}` ; `mode:"masques"` avec `boites` (cases [x,y,l,h] en fractions de l’image, posées automatiquement sur les légendes écrites), `mode:"numeros"` avec `legende` ([numéro, nom]) qui génère « Que désigne le n° X ? », `mode:"observer"` (pas de légende).
 
 ## Fonctionnement
-- **À l'examen, seulement les exercices et leurs muscles** : `CATS` ne garde que `muscles`, donc seules les questions de muscles sont tirées (séries, entraînement sur une fiche, tests). Les générateurs et questions des autres thèmes (technique, souffle, charges, vocab) restent dans le code, désactivés : pour les remettre, les rajouter dans `CATS`. Plus de choix de thèmes sur l'accueil. Dans les fiches, muscles et notes sont visibles, le reste (posture, consignes, respiration, rythme, charge) est replié sous « Le reste de la fiche (pas à l'examen) » et s'ouvre si la question porte dessus.
-- `EXOS` : les 31 fiches du cours (adducteurs, abducteurs, abductions de la hanche, pompes, gainage et enroulement vertébral retirés : pas à l'examen) (muscles, posture, consignes, respiration, rythme, charges filles/garçons, notes, page). Une ligne qui commence par `~` est trop générale pour servir de piège à une autre fiche : elle peut être une bonne réponse, jamais une mauvaise.
-- `FAM` : famille de chaque muscle. Un muscle ne sert jamais de piège à un exercice qui a déjà un muscle de la même famille. **Tout nouveau muscle ajouté dans `EXOS` doit avoir une entrée dans `FAM`.**
-- `GEN` : générateurs de questions à partir des fiches (M1 muscle sollicité, M2 liste de muscles → exercice, M3 muscle → exercice, M4 muscle non cité, M5 cocher tous les muscles, VF vrai/faux, P1 posture, C1 consigne, I1 reconnaître l'exercice, R1 respiration, R2 rythme, CH1 charge, CH2 charges → exercice, AS relier 2 ou 3 listes de muscles à leur exercice : question sans `options`, avec `q.assoc` = { exos, lignes }, affichée et corrigée à part ; MX donner tous les muscles d'un exercice : banque de muscles en ordre alphabétique (`alpha`, `banque`), pas dans `TYPES`, seulement pour le test muscles ; MN tous les muscles d'un exercice sont donnés (`q.muscles`, affichés dans `#q-muscles`), on choisit l'exercice parmi 6 propositions du périmètre, rien à écrire ; jamais d'exercice aux muscles identiques parmi les pièges).
-- `QR` : questions rédigées avec explication. Seules celles du thème `muscles` sont tirées ; elles ont toutes une fiche (`exo`).
-- « À retenir » : aide-mémoire à lire (groupes de muscles, squats), sans entraînement ni case à cocher.
-- Tirage : chaque série mélange questions, propositions et ordre ; pas deux fois la même question dans une série, pas deux questions de suite sur le même exercice. Réglages : 10 / 20 / 40 / ∞ questions, parties du corps ; bouton « S'entraîner sur cet exercice » dans chaque fiche. Tests muscles (accueil : « Muscles → nom de l'exercice » et « Exercice → tous ses muscles », suivent le choix toutes les fiches / mes fiches et les parties du corps ; onglet Fiches : les mêmes sur les fiches cochées) : `demarrer({ donner: "nom" | "muscles" })`, une question MN ou MX par exercice, chacun une fois, sans tenir compte du nombre de questions choisi.
-- « Mes fiches » : on coche les fiches que l'on connaît (`S.connues`, ids d'`EXOS`), au moins deux pour lancer un test (avec une seule, pas d'autres muscles pour les pièges), dans l'onglet Fiches, à la fin d'un entraînement sur une fiche ou sur l'accueil. En mode « Mes fiches », la série ne pose que des questions de ces fiches (une question liée à plusieurs fiches demande qu'elles soient toutes cochées ; une question sans fiche appartient à « À retenir ») et toutes les propositions (muscles, lignes de posture ou de consigne, noms d'exercices) viennent des fiches cochées (`PERIMETRE`, `dansPerimetre`, `assez`) : s'il en manque, la question a moins de propositions (au moins deux) ou n'est pas posée. Les questions rédigées qui citent d'autres exercices dans leurs propositions doivent lister ces fiches dans `exos`. Dans ce mode, jamais deux fois la même question : la série s'arrête quand il n'y a plus de question nouvelle et le bilan le dit. La sélection n'est pas enregistrée : elle s'efface au rechargement.
-- Après chaque réponse : bonne réponse, explication, d'où viennent les pièges, fiche de l'exercice (section concernée surlignée).
+- Navigation par ancre : `#<id-cours>`, `-fiches`, `-jouer`, `-schemas`. Barre d’onglets en bas.
+- Jeux : quiz mélangé, QCM seuls, vrai/faux éclair (60 s, record), associations (5 paires), défi coupes, revoir mes erreurs. Tirage pondéré : les questions jamais vues et ratées reviennent plus souvent ; une question est « maîtrisée » après 2 réussites.
+- Schémas : zoom à deux doigts ou + / −, cases à toucher pour révéler, mode « Entraînement » (une case orange à la fois, « Je savais / À revoir »).
+
+## Ajouter un cours
+1. Écrire `cours/<id>.json` au format ci-dessus, images dans `cours/<id>/`.
+2. Ajouter l’entrée dans `cours/liste.json`.

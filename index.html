@@ -3,1767 +3,675 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Muscu QCM · Révisions</title>
-<meta name="claude:search" content="QCM interactif pour réviser un cours d’initiation à la musculation : exercices et muscles sollicités (31 exercices). Questions et propositions tirées au hasard, avec explication et fiche après chaque réponse. Fiches de révision consultables. Quiz, flashcards, révision d’examen.">
-<meta name="description" content="QCM interactifs pour réviser le cours d’initiation à la musculation (1re bac Ergo).">
-<meta name="theme-color" content="#17191c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2317191c'/%3E%3Crect x='5' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3Crect x='11' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='17' y='22' width='14' height='4' rx='1' fill='%23fff'/%3E%3Crect x='31' y='13' width='6' height='22' rx='1.5' fill='%23fff'/%3E%3Crect x='38' y='17' width='5' height='14' rx='1.5' fill='%23ff5b1f'/%3E%3C/svg%3E">
+<title>Mes révisions</title>
+<meta name="claude:search" content="Site d’étude personnel pour réviser ses cours sur téléphone : fiches de révision, QCM, vrai ou faux chronométré, jeux d’associations et schémas d’anatomie à légender. Couleurs pastel, points d’expérience, série de jours et objectif quotidien. Comparable à une application de flashcards ou de quiz type Quizlet.">
+<meta name="theme-color" content="#b9a6ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
-:root {
-  --fond: #f2efe8;
-  --carte: #ffffff;
-  --encre: #17191c;
-  --doux: #5c6067;
-  --ligne: #e2dccf;
-  --ligne-forte: #c9c0ae;
-  --accent: #ff5b1f;
-  --accent-fonce: #d9440d;
-  --nuit: #17191c;
-  --ok: #137544;
-  --ok-fond: #e3f3e9;
-  --ko: #bf301a;
-  --ko-fond: #fbe7e2;
-  --rayon: 16px;
-  --titre: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-  --texte: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--fond);
-  color: var(--encre);
-  font: 16px/1.5 var(--texte);
-}
-button { font: inherit; color: inherit; }
-[hidden] { display: none !important; }
-h1, h2, h3, h4 { font-family: var(--titre); line-height: 1.15; }
-
-/* En-tête */
-.tete { background: var(--nuit); color: #fff; position: sticky; top: 0; z-index: 10; }
-.tete-in {
-  max-width: 760px; margin: 0 auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
-}
-.logo { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.logo svg { width: 40px; height: 40px; flex: none; }
-.logo h1 { margin: 0; font-size: 1.65rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
-.logo h1 span { color: var(--accent); }
-.logo p { margin: 1px 0 0; font-size: .78rem; color: #b6b9bf; white-space: nowrap; }
-.onglets { display: flex; gap: 2px; background: #2a2d32; border-radius: 999px; padding: 4px; flex: none; }
-.onglets button {
-  border: 0; background: none; color: #d4d6da; cursor: pointer;
-  font-weight: 600; font-size: .92rem; padding: 7px 14px; border-radius: 999px;
-}
-.onglets button.actif { background: #fff; color: var(--nuit); }
-
-main {
-  max-width: 760px; margin: 0 auto;
-  padding: 18px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
-}
-.carte {
-  background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon);
-  padding: 20px; margin-bottom: 16px;
-}
-.carte h2 { margin: 0 0 8px; font-size: 1.7rem; font-weight: 700; }
-.carte h3 { margin: 18px 0 8px; font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--doux); }
-.carte h3:first-child { margin-top: 0; }
-.petit { font-size: .88rem; color: var(--doux); }
-
-/* Accueil */
-.intro { background: var(--nuit); color: #fff; border: 0; position: relative; overflow: hidden; }
-.intro::after {
-  content: ""; position: absolute; right: -78px; top: -78px; width: 170px; height: 170px;
-  border-radius: 50%; border: 20px solid var(--accent); opacity: .85;
-}
-.intro h2 { position: relative; z-index: 1; font-size: 2rem; text-transform: uppercase; max-width: 80%; }
-.intro p { position: relative; z-index: 1; color: #cfd2d6; margin: 0; max-width: 34em; }
-.chiffres { position: relative; z-index: 1; display: flex; gap: 22px; margin-top: 16px; flex-wrap: wrap; }
-.chiffres div { display: flex; flex-direction: column; }
-.chiffres b { font: 800 2rem/1 var(--titre); color: #fff; }
-.chiffres span { font-size: .8rem; color: #a9adb3; text-transform: uppercase; letter-spacing: .05em; }
-
-.segments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.segments button, .puce {
-  border: 2px solid var(--ligne); background: #fff; border-radius: 12px; cursor: pointer;
-  font-weight: 600; padding: 10px 8px; transition: border-color .15s, background .15s;
-}
-.segments button { font: 700 1.35rem/1 var(--titre); padding: 12px 0; }
-.segments button[aria-pressed="true"], .puce[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: #fff; }
-.puces { display: flex; flex-wrap: wrap; gap: 8px; }
-.puce { padding: 8px 14px; border-radius: 999px; font-size: .95rem; }
-.puce[aria-pressed="false"] { color: var(--doux); }
-
-.btn-principal {
-  display: block; width: 100%; margin-top: 20px; border: 0; border-radius: 14px; cursor: pointer;
-  background: var(--accent); color: #fff; font: 700 1.3rem/1 var(--titre); letter-spacing: .04em;
-  text-transform: uppercase; padding: 16px 20px; box-shadow: 0 3px 0 var(--accent-fonce);
-  transition: transform .08s, box-shadow .08s, background .15s;
-}
-.btn-principal:hover { background: #ff6a33; }
-.btn-principal:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--accent-fonce); }
-.btn-principal:disabled { background: #d7d1c5; box-shadow: none; cursor: not-allowed; color: #fff; }
-.btn-second {
-  display: block; width: 100%; margin-top: 10px; border: 2px solid var(--encre); border-radius: 14px; cursor: pointer;
-  background: #fff; font: 700 1.1rem/1 var(--titre); letter-spacing: .04em; text-transform: uppercase; padding: 13px 18px;
-}
-.btn-second:hover { background: var(--fond); }
-.lien { border: 0; background: none; cursor: pointer; color: var(--doux); font-weight: 600; padding: 6px 0; }
-.lien:hover { color: var(--encre); }
-.segments.texte { grid-template-columns: 1fr 1fr; }
-.segments.texte button { font-size: 1.12rem; padding: 12px 6px; letter-spacing: .02em; }
-.choix-fiches { margin-top: 12px; }
-.choix-fiches h4 { margin: 14px 0 6px; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--doux); }
-.puce.p-fiche { font-size: .9rem; padding: 7px 12px; }
-.puce.p-fiche[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
-.puce.p-fiche[aria-pressed="true"]::before { content: "✓ "; }
-.btn-connue {
-  display: block; width: 100%; margin-top: 10px; border: 2px solid var(--ok); border-radius: 14px; cursor: pointer;
-  background: #fff; color: var(--ok); font: 700 1.1rem/1 var(--titre); letter-spacing: .04em; text-transform: uppercase; padding: 13px 18px;
-}
-.btn-connue:hover { background: var(--ok-fond); }
-.btn-connue[aria-pressed="true"] { background: var(--ok); color: #fff; }
-.avert { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--ko-fond); color: var(--ko); font-weight: 600; font-size: .92rem; }
-
-/* Quiz */
-.barre-quiz { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-.compteur { font: 700 1.15rem/1 var(--titre); letter-spacing: .03em; text-transform: uppercase; }
-.score-live { font: 700 1.05rem/1 var(--titre); color: var(--ok); background: var(--ok-fond); padding: 6px 10px; border-radius: 999px; }
-.progression { height: 6px; background: var(--ligne); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
-.progression div { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .3s; }
-.etiquettes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.tag { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 9px; border-radius: 999px; background: var(--encre); color: #fff; }
-.tag.discret { background: var(--fond); color: var(--doux); }
-.question h2 { font: 600 1.28rem/1.35 var(--texte); margin: 0; }
-.lignes { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.lignes li { background: var(--fond); border-left: 4px solid var(--accent); border-radius: 8px; padding: 9px 12px; }
-.lignes li small { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); }
-.multi-info { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var(--accent-fonce); }
-.options { display: grid; gap: 10px; margin: 18px 0 4px; }
-.opt {
-  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
-  background: #fff; border: 2px solid var(--ligne); border-radius: 12px; padding: 11px 13px;
-  font: 500 1.02rem/1.35 var(--texte); transition: border-color .15s, background .15s, transform .08s, opacity .2s;
-}
-.opt:hover:not(:disabled) { border-color: var(--ligne-forte); }
-.opt:active:not(:disabled) { transform: scale(.99); }
-.opt .lettre {
-  flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--fond);
-  display: grid; place-items: center; font: 700 1rem/1 var(--titre); color: var(--doux);
-}
-.opt .signe { margin-left: auto; flex: none; font-weight: 700; font-size: .85rem; }
-.opt[aria-pressed="true"] { border-color: var(--encre); background: #f7f5f0; }
-.opt[aria-pressed="true"] .lettre { background: var(--encre); color: #fff; }
-.opt:disabled { cursor: default; }
-.opt.terne { opacity: .5; }
-.opt.juste { border-color: var(--ok); background: var(--ok-fond); opacity: 1; }
-.opt.juste .lettre { background: var(--ok); color: #fff; }
-.opt.juste .signe { color: var(--ok); }
-.opt.faux { border-color: var(--ko); background: var(--ko-fond); opacity: 1; }
-.opt.faux .lettre { background: var(--ko); color: #fff; }
-.opt.faux .signe { color: var(--ko); }
-.opt.manque { border-style: dashed; background: #fff; }
-
-.options.banque { display: flex; flex-wrap: wrap; gap: 8px; }
-.options.banque .opt { width: auto; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: .97rem; }
-.options.banque .lettre { display: none; }
-.options.banque .opt .signe { margin-left: 2px; }
-.q-muscles { margin-top: 14px; }
-.q-muscles span { font-size: 1rem; padding: 5px 12px; }
-.assoc { display: grid; gap: 10px; }
-.as-ligne { border: 2px solid var(--ligne); border-radius: 12px; padding: 10px 12px; background: #fff; }
-.as-ligne.juste { border-color: var(--ok); background: var(--ok-fond); }
-.as-ligne.faux { border-color: var(--ko); background: var(--ko-fond); }
-.as-muscles { font-weight: 600; margin-bottom: 8px; }
-.as-muscles small { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); }
-.as-choix { display: flex; flex-wrap: wrap; gap: 6px; }
-.as-btn { font-size: .9rem; padding: 6px 12px; }
-.as-btn:disabled { cursor: default; }
-.as-btn.juste { background: var(--ok); border-color: var(--ok); color: #fff; }
-.as-btn.faux { background: var(--ko); border-color: var(--ko); color: #fff; }
-.as-erreur { margin: 4px 0 8px; padding-left: 20px; font-size: .95rem; }
-.retour { margin-top: 16px; border-top: 1px solid var(--ligne); padding-top: 16px; animation: monte .25s ease-out; }
-@keyframes monte { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.verdict { font: 800 1.5rem/1 var(--titre); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 8px; }
-.verdict.ok { color: var(--ok); }
-.verdict.ko { color: var(--ko); }
-.bonne-rep { margin: 0 0 10px; }
-.exp { background: var(--fond); border-radius: 12px; padding: 12px 14px; }
-.exp p { margin: 0 0 8px; }
-.exp p:last-child, .exp ul:last-child { margin-bottom: 0; }
-.exp ul { margin: 6px 0 8px; padding-left: 20px; }
-.exp li { margin: 2px 0; }
-.exp .src { color: var(--doux); }
-.memo-regle { margin-top: 8px; font-size: .92rem; color: var(--doux); }
-
-/* Fiches */
-details.fiche-mini { margin-top: 12px; border: 1px solid var(--ligne); border-radius: 12px; }
-details.fiche-mini > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; }
-details.fiche-mini > summary::-webkit-details-marker { display: none; }
-details.fiche-mini > summary::before { content: "▸ "; color: var(--accent); }
-details.fiche-mini[open] > summary::before { content: "▾ "; }
-.fiche-corps { padding: 0 14px 12px; }
-.f-sec { padding: 8px 10px; border-radius: 10px; margin-top: 6px; }
-.f-sec h4 { margin: 0 0 4px; font-size: .95rem; text-transform: uppercase; letter-spacing: .05em; color: var(--doux); }
-.f-sec ul { margin: 0; padding-left: 18px; }
-.f-sec p { margin: 0; }
-.f-reste { margin-top: 8px; }
-.f-reste > summary { cursor: pointer; padding: 6px 10px; font-size: .9rem; color: var(--doux); }
-.f-sec.surligne { background: #fff3ec; box-shadow: inset 3px 0 0 var(--accent); }
-.muscles { display: flex; flex-wrap: wrap; gap: 6px; }
-.muscles span { background: var(--encre); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .88rem; font-weight: 600; }
-.f-page { margin: 8px 0 0 10px; font-size: .8rem; color: var(--doux); }
-
-.recherche input {
-  width: 100%; border: 2px solid var(--ligne); border-radius: 12px; padding: 12px 14px; font: 500 1rem var(--texte);
-  background: #fff; margin-bottom: 10px;
-}
-.recherche input:focus { outline: none; border-color: var(--encre); }
-.groupe-titre { margin: 22px 0 8px; font: 800 1.3rem/1 var(--titre); text-transform: uppercase; letter-spacing: .04em; }
-details.fiche { background: #fff; border: 1px solid var(--ligne); border-radius: 14px; margin-bottom: 10px; }
-details.fiche > summary { cursor: pointer; padding: 13px 16px; list-style: none; }
-details.fiche > summary::-webkit-details-marker { display: none; }
-.f-nom { display: block; font: 700 1.25rem/1.2 var(--titre); }
-.f-resume { display: block; font-size: .88rem; color: var(--doux); margin-top: 2px; }
-details.fiche[open] > summary { border-bottom: 1px solid var(--ligne); }
-details.fiche .fiche-corps { padding: 8px 12px 14px; }
-details.fiche .btn-second { margin-top: 12px; }
-.f-actions { padding: 0 12px 14px; }
-details.fiche .f-actions .btn-second { margin-top: 12px; }
-.f-ok {
-  display: inline-block; margin-left: 6px; vertical-align: 3px; padding: 3px 8px; border-radius: 999px;
-  background: var(--ok); color: #fff; font: 700 .72rem/1 var(--texte); text-transform: uppercase; letter-spacing: .05em;
-}
-.mf-compte { margin: 0 0 8px; font-size: .95rem; }
-.mf-compte b { font: 800 1.7rem/1 var(--titre); }
-.memo .btn-second, .memo .btn-connue { margin-top: 12px; }
-.memo h4 { margin: 14px 0 4px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; }
-.memo h4:first-of-type { margin-top: 6px; }
-.memo ul { margin: 0; padding-left: 20px; }
-.memo li { margin: 3px 0; }
-.memo summary { cursor: pointer; font: 800 1.4rem/1 var(--titre); text-transform: uppercase; list-style: none; }
-.memo summary::-webkit-details-marker { display: none; }
-.memo summary::after { content: " ▾"; color: var(--accent); }
-.memo details[open] summary::after { content: " ▴"; }
-
-/* Bilan */
-.bilan { text-align: center; }
-.anneau { width: 150px; height: 150px; display: block; margin: 4px auto 10px; }
-.anneau circle { fill: none; stroke-width: 12; }
-.anneau .a-fond { stroke: var(--ligne); }
-.anneau .a-val { stroke: var(--accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px; transition: stroke-dashoffset .8s ease-out; }
-.anneau text { font: 800 30px var(--titre); fill: var(--encre); text-anchor: middle; dominant-baseline: central; }
-.par-theme { text-align: left; margin: 16px 0 4px; display: grid; gap: 8px; }
-.pt-ligne { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .92rem; }
-.pt-barre { grid-column: 1 / -1; height: 8px; background: var(--ligne); border-radius: 99px; overflow: hidden; }
-.pt-barre div { height: 100%; background: var(--encre); border-radius: 99px; }
-.fin-fiche { margin-top: 16px; padding: 14px 0 2px; border-top: 1px solid var(--ligne); }
-.fin-fiche p { margin: 0; font-weight: 600; }
-.a-revoir { text-align: left; margin: 12px 0 0; font-size: .95rem; }
-.lien-fiche { border: 0; background: none; padding: 0; cursor: pointer; font-weight: 700; color: var(--accent-fonce); text-decoration: underline; text-underline-offset: 2px; }
-.erreur { border-top: 1px solid var(--ligne); padding: 14px 0; }
-.erreur:first-of-type { border-top: 0; padding-top: 4px; }
-.erreur .e-q { font-weight: 600; margin: 0 0 6px; }
-.erreur .e-rep { margin: 0 0 4px; font-size: .95rem; }
-.erreur .e-rep b.ko { color: var(--ko); }
-.erreur .e-rep b.ok { color: var(--ok); }
-.erreur .exp { margin-top: 8px; font-size: .93rem; }
-
-@media (max-width: 520px) {
-  .logo p { display: none; }
-  .logo h1 { font-size: 1.4rem; }
-  .logo svg { width: 34px; height: 34px; }
-  .onglets button { padding: 7px 11px; font-size: .88rem; }
-  .carte { padding: 16px; }
-  .intro h2 { font-size: 1.7rem; }
-  .question h2 { font-size: 1.17rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+:root{color-scheme:light dark;--bg:light-dark(#fbf8ff,#1b1730);--card:light-dark(#ffffff,#26203d);--ink:light-dark(#2a2440,#f3effd);--soft:light-dark(#6b6385,#b7aed0);--line:light-dark(#ece6fb,#3a3358);--lav:light-dark(#b9a6ff,#a994ff);--lav2:light-dark(#ece6ff,#352c5c);--mint:light-dark(#9fe3c6,#7fd4b0);--mint2:light-dark(#e2f7ee,#1f3d33);--peach:light-dark(#ff9f87,#ff9f87);--peach2:light-dark(#ffe7e0,#4a2a26);--butter:light-dark(#ffe68a,#f2d670);--sky:light-dark(#bfe0ff,#86b8e8);--deep:light-dark(#3b2f7a,#d9ceff);--t:"Baloo 2",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--t);line-height:1.08;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="tete">
-  <div class="tete-in">
-    <div class="logo">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="3" y="16" width="5" height="16" rx="1.5" fill="#ff5b1f"/>
-        <rect x="9" y="11" width="7" height="26" rx="1.5" fill="#fff"/>
-        <rect x="16" y="22" width="16" height="4" rx="1" fill="#fff"/>
-        <rect x="32" y="11" width="7" height="26" rx="1.5" fill="#fff"/>
-        <rect x="40" y="16" width="5" height="16" rx="1.5" fill="#ff5b1f"/>
-      </svg>
-      <div>
-        <h1>Muscu <span>QCM</span></h1>
-        <p>Initiation à la musculation · 1re bac Ergo</p>
-      </div>
-    </div>
-    <nav class="onglets" aria-label="Sections">
-      <button type="button" data-onglet="accueil" class="actif">S’entraîner</button>
-      <button type="button" data-onglet="fiches">Fiches</button>
-    </nav>
-  </div>
-</header>
+<style>
+.top{background:var(--lav);color:#241c4d;padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.top h1{font-size:26px;flex:1}
+.top .back{border:0;background:#fff8;border-radius:12px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
+.pill{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14px;flex:none}
+.pill span{background:#fffc;border-radius:999px;padding:4px 10px;white-space:nowrap}
+</style>
+<header class="top"><div class="wrap">
+ <button class="back" id="back" aria-label="Retour" hidden>‹</button>
+ <h1 id="ttl">Mes révisions</h1>
+ <div class="pill"><span id="streak" title="Jours d’affilée">🔥 0</span><span id="lvl">Niv. 1</span></div>
+</div></header>
 
-<main>
-  <!-- ACCUEIL -->
-  <section id="vue-accueil">
-    <div class="carte intro">
-      <h2>Révise ton cours en QCM</h2>
-      <p>À l’examen, il n’y a que les exercices et leurs muscles : toutes les questions portent là-dessus. Chaque série est tirée au hasard : questions, propositions et ordre changent à chaque fois. Après chaque réponse, tu as l’explication et la fiche de l’exercice.</p>
-      <div class="chiffres">
-        <div><b id="nb-exos">0</b><span>exercices</span></div>
-        <div><b id="nb-redigees">0</b><span>questions rédigées</span></div>
-        <div><b id="nb-variantes">0</b><span>variantes générées</span></div>
-      </div>
-    </div>
+<style>
+main{padding:18px 0 24px}
+.hero{background:var(--lav);color:#241c4d;padding:20px 0 26px;border-radius:0 0 28px 28px;margin:-18px 0 18px}
+.hero p{margin:4px 0 0;font-weight:600;opacity:.85}
+.goal{display:flex;align-items:center;gap:16px;margin-top:14px;background:#fff9;border-radius:20px;padding:14px}
+.ring{width:76px;height:76px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--deep) calc(var(--p)*1%),#fff 0)}
+.ring b{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--lav);font:800 18px var(--t)}
+.goal h2{font-size:22px}
+.goal small{display:block;font-weight:700;opacity:.8}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.sec{font:800 20px var(--t);margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{border:0;border-radius:22px;padding:16px;text-align:left;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;color:#241c4d;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile b{font:800 20px/1.1 var(--t)}
+.tile small{font-weight:700;opacity:.8;font-size:13px}
+.tile i{font-style:normal;font-size:28px;line-height:1}
+.c-lav{background:var(--lav)}.c-mint{background:var(--mint)}.c-peach{background:var(--peach)}.c-butter{background:var(--butter)}.c-sky{background:var(--sky)}
+.course{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px}
+.course .dot{width:56px;height:56px;border-radius:18px;flex:none;display:grid;place-items:center;font:800 22px var(--t);color:#241c4d}
+.course h3{font-size:20px}
+.course small{color:var(--soft);font-weight:700}
+.bar{height:10px;border-radius:99px;background:var(--lav2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--deep);border-radius:99px}
+.prog{display:grid;gap:12px}
+.prog div{font-weight:700}
+.prog small{float:right;color:var(--soft)}
+.add{border:2px dashed var(--line);border-radius:22px;padding:16px;color:var(--soft);font-weight:600}
+.add b{color:var(--ink)}
+</style>
+<main class="wrap" id="app"><p>Chargement des cours…</p></main>
 
-    <div class="carte">
-      <h3>Nombre de questions</h3>
-      <div class="segments" id="choix-nb">
-        <button type="button" data-nb="10" aria-pressed="false">10</button>
-        <button type="button" data-nb="20" aria-pressed="true">20</button>
-        <button type="button" data-nb="40" aria-pressed="false">40</button>
-        <button type="button" data-nb="0" aria-pressed="false" title="Sans fin : tu arrêtes quand tu veux">∞</button>
-      </div>
-      <h3>Fiches</h3>
-      <div class="segments texte" id="choix-mode">
-        <button type="button" data-mode="toutes" aria-pressed="true">Toutes les fiches</button>
-        <button type="button" data-mode="miennes" aria-pressed="false">Mes fiches (<span class="nb-connues">0</span>)</button>
-      </div>
-      <div class="choix-fiches" id="choix-fiches" hidden>
-        <p class="petit" style="margin:0">Coche les fiches que tu as déjà étudiées : la série ne pose des questions que sur elles.</p>
-        <div id="puces-fiches"></div>
-        <button type="button" class="lien" id="fiches-effacer" style="margin-top:8px">Tout décocher</button>
-      </div>
-      <h3 id="titre-zones">Parties du corps</h3>
-      <div class="puces" id="choix-zones"></div>
-      <div class="avert" id="avert-choix" hidden></div>
-      <button type="button" class="btn-principal" id="btn-go">Commencer</button>
-      <h3>Tests muscles</h3>
-      <p class="petit" style="margin:0">Chaque exercice passe une fois (selon ton choix de fiches et de parties du corps).</p>
-      <button type="button" class="btn-second" id="btn-nom">Muscles → nom de l’exercice</button>
-      <button type="button" class="btn-second" id="btn-muscles">Exercice → tous ses muscles</button>
-      <p class="petit" style="margin:12px 0 0">Rien n’est enregistré : tout reste dans cette page, et les fiches cochées s’effacent si tu la recharges. Raccourcis clavier : touches 1 à 9 pour répondre, Entrée pour continuer.</p>
-    </div>
-  </section>
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nav button{border:0;background:none;padding:8px 0 10px;font-weight:800;font-size:12px;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
+.nav button i{font-style:normal;font-size:22px;line-height:1.1}
+.nav button.on{color:var(--deep)}
+.nav button.on i{background:var(--lav2);border-radius:99px;padding:0 14px}
+</style>
+<nav class="nav" id="nav" hidden><div class="wrap">
+ <button data-v="" id="n-acc"><i>🏠</i>Accueil</button>
+ <button data-v="fiches"><i>📒</i>Fiches</button>
+ <button data-v="jouer"><i>🎯</i>Jouer</button>
+ <button data-v="schemas"><i>🦴</i>Schémas</button>
+</div></nav>
 
-  <!-- QUIZ -->
-  <section id="vue-quiz" hidden>
-    <div class="barre-quiz">
-      <button type="button" class="lien" id="btn-quitter">← Arrêter</button>
-      <div class="compteur" id="compteur"></div>
-      <div class="score-live" id="score-live">0 ✓</div>
-    </div>
-    <div class="progression"><div id="prog"></div></div>
-    <article class="carte question" id="carte-q">
-      <div class="etiquettes"><span class="tag" id="q-cat"></span><span class="tag discret" id="q-exo"></span></div>
-      <h2 id="q-texte"></h2>
-      <ul class="lignes" id="q-lignes" hidden></ul>
-      <div class="muscles q-muscles" id="q-muscles" hidden></div>
-      <p class="multi-info" id="q-multi" hidden>Plusieurs réponses : coche toutes les bonnes puis valide.</p>
-      <div class="options" id="q-options"></div>
-      <button type="button" class="btn-principal" id="btn-valider" hidden disabled>Valider</button>
-      <div class="retour" id="q-retour" aria-live="polite" hidden></div>
-      <button type="button" class="btn-principal" id="btn-suivant" hidden>Question suivante →</button>
-      <button type="button" class="btn-second" id="btn-terminer" hidden>Terminer la série</button>
-    </article>
-  </section>
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--bg)}
+.search{width:100%;border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);font-size:16px;margin-bottom:12px}
+details.f{background:var(--card);border:2px solid var(--line);border-radius:20px;margin-bottom:10px;overflow:hidden}
+details.f summary{list-style:none;padding:14px 16px;font:800 18px/1.2 var(--t);display:flex;gap:10px;align-items:center;cursor:pointer;min-height:52px}
+details.f summary::-webkit-details-marker{display:none}
+details.f summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--soft)}
+details.f[open] summary::after{content:"–"}
+details.f summary em{font-style:normal;font:700 12px Nunito;background:var(--lav2);border-radius:99px;padding:2px 8px;color:var(--deep)}
+.fb{padding:0 16px 16px}
+.fb p{margin:8px 0}
+.fb ul{margin:8px 0;padding-left:20px}
+.fb li{margin:3px 0}
+.key{background:var(--butter);color:#3a2f00;border-radius:14px;padding:10px 12px;font-weight:700;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft)}
+td:first-child{font-weight:700}
+.mc{border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;background:var(--card)}
+.mc h3{font-size:19px}
+.mc .tag{display:inline-block;font-weight:800;font-size:12px;background:var(--mint2);color:light-dark(#1d5c43,#a6ecd0);border-radius:99px;padding:2px 9px;margin:6px 0 4px}
+.mc dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px}
+.mc dt{font-weight:800;color:var(--soft);font-size:13px;padding-top:2px}
+.mc dd{margin:0}
+.hideans .mc dd{background:var(--lav2);color:transparent;border-radius:8px;cursor:pointer;user-select:none}
+.hideans .mc dd.vu{background:none;color:inherit}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 12px}
+.toggle input{width:22px;height:22px;accent-color:var(--deep)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-weight:800;font-size:12px;white-space:normal}.stack td:empty{display:none}}
+</style>
 
-  <!-- BILAN -->
-  <section id="vue-fin" hidden>
-    <div class="carte bilan">
-      <svg class="anneau" viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="a-fond" cx="60" cy="60" r="52"/>
-        <circle class="a-val" id="anneau-val" cx="60" cy="60" r="52"/>
-        <text x="60" y="60" id="anneau-txt">0%</text>
-      </svg>
-      <h2 id="fin-titre"></h2>
-      <p id="fin-texte" style="margin:0"></p>
-      <p class="petit" id="fin-epuise" style="margin:10px 0 0" hidden></p>
-      <div class="par-theme" id="fin-themes"></div>
-      <p class="a-revoir" id="fin-arevoir" hidden></p>
-      <div class="fin-fiche" id="fin-fiche" hidden>
-        <p id="fin-fiche-txt"></p>
-        <button type="button" class="btn-connue" id="btn-fin-connue" data-connue="" data-libelle="Je connais cette fiche" aria-pressed="false">Je connais cette fiche</button>
-      </div>
-      <button type="button" class="btn-principal" id="btn-erreurs">Refaire mes erreurs</button>
-      <button type="button" class="btn-second" id="btn-rejouer">Nouvelle série</button>
-      <button type="button" class="btn-second" id="btn-fin-test" hidden>Tester mes fiches</button>
-      <button type="button" class="btn-second" id="btn-reglages">Changer les réglages</button>
-    </div>
-    <div class="carte" id="carte-erreurs">
-      <h3>Tes erreurs à revoir</h3>
-      <div id="fin-erreurs"></div>
-    </div>
-  </section>
+<style>
+.quiz{position:fixed;inset:0;background:var(--bg);z-index:40;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+.qtop{position:sticky;top:0;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 10px;z-index:2}
+.qtop .wrap{display:flex;align-items:center;gap:12px}
+.qtop .x{border:0;background:var(--lav2);border-radius:14px;width:44px;height:44px;font-size:20px;flex:none}
+.qtop .bar{flex:1;margin:0;height:14px}
+.qtop b{font:800 18px var(--t);min-width:52px;text-align:right}
+.combo{font:800 15px var(--t);color:var(--deep);text-align:center;height:22px}
+.qq{font:700 22px/1.25 var(--t);margin:6px 0 14px}
+.qtype{font-weight:800;font-size:13px;color:var(--soft);margin-top:6px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;text-align:left;font-weight:700;min-height:56px;transition:background .15s,border-color .15s}
+.opt.ok{background:var(--mint2);border-color:var(--mint)}
+.opt.ko{background:var(--peach2);border-color:var(--peach)}
+.opt:disabled{cursor:default}
+.vfb{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vfb .opt{text-align:center;font:800 22px var(--t);min-height:84px}
+.expl{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--lav2);font-weight:600}
+.nextb{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.big{display:block;width:100%;border:0;border-radius:18px;padding:16px;font:800 20px var(--t);background:var(--deep);color:var(--bg);min-height:58px}
+.big.alt{background:var(--lav2);color:var(--deep)}
+.big:disabled{opacity:.45}
+.qimg{position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#fff;margin-bottom:12px}
+.qimg img{display:block;width:100%;height:auto}
+.qimg{display:block;width:100%;padding:0;cursor:zoom-in}
+.qimg span{display:block;text-align:center;font-weight:800;font-size:13px;color:#3b2f7a;background:#ece6ff;padding:8px}
+.end{text-align:center;padding:30px 0}
+.end .score{font:800 64px/1 var(--t);color:var(--deep)}
+.end p{font-weight:700;color:var(--soft)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairs .col{display:grid;gap:10px;align-content:start}
+.pairs .opt{font-size:15px;min-height:64px;padding:10px 12px}
+.pairs .opt.sel{border-color:var(--deep);background:var(--lav2)}
+.pairs .opt.done{background:var(--mint2);border-color:var(--mint);opacity:.6}
+.timer{font:800 40px var(--t);text-align:center;color:var(--deep)}
+.flash-ok{animation:fo .4s}.flash-ko{animation:fk .4s}
+@keyframes fo{50%{background:var(--mint2)}}@keyframes fk{50%{background:var(--peach2)}}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.modes{display:grid;gap:12px}
+.mode{display:flex;gap:14px;align-items:center;border:0;border-radius:22px;padding:16px;text-align:left;color:#241c4d;min-height:84px}
+.mode i{font-style:normal;font-size:32px;flex:none}
+.mode b{font:800 20px/1.1 var(--t);display:block}
+.mode small{font-weight:700;opacity:.8}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px;font-weight:800;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+</style>
+<div class="quiz" id="quiz" hidden></div>
 
-  <!-- FICHES -->
-  <section id="vue-fiches" hidden>
-    <div class="carte">
-      <h3>Mes fiches</h3>
-      <p class="mf-compte"><b id="mf-nb">0</b> / <span id="mf-total">40</span> fiches connues</p>
-      <div class="progression"><div id="mf-prog"></div></div>
-      <p class="petit" style="margin:0">Étudie une fiche, entraîne-toi dessus, puis appuie sur « Je connais cette fiche ». Le test mélange toutes les fiches que tu connais (au moins deux).</p>
-      <button type="button" class="btn-principal" id="btn-test-fiches" disabled>Coche d’abord deux fiches</button>
-      <button type="button" class="btn-second" id="btn-test-nom" disabled>Mes fiches : muscles → nom</button>
-      <button type="button" class="btn-second" id="btn-test-muscles" disabled>Mes fiches : exercice → muscles</button>
-      <p class="petit" id="mf-nbq" style="margin:8px 0 0;text-align:center"></p>
-    </div>
-    <div class="carte memo" id="carte-memo">
-      <details open id="memo-details">
-        <summary>À retenir</summary>
-        <div id="memo-contenu"></div>
-      </details>
-    </div>
-    <div class="recherche"><input type="search" id="fiche-cherche" placeholder="Chercher un exercice ou un muscle…" autocomplete="off"></div>
-    <div class="puces" id="fiche-zones"></div>
-    <div id="liste-fiches"></div>
-  </section>
-</main>
+<style>
+.slist{display:grid;gap:12px}
+.sc{display:flex;gap:12px;align-items:center;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:10px;text-align:left;width:100%}
+.sc img{width:84px;height:84px;object-fit:cover;border-radius:14px;flex:none;background:#fff}
+.sc b{font:700 17px/1.2 var(--t);display:block}
+.sc small{font-weight:800;font-size:12px;color:var(--soft)}
+.sc .bar{height:6px;margin-top:6px}
+.viewer{position:fixed;inset:0;background:var(--bg);z-index:45;display:flex;flex-direction:column}
+.vtop{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:10px;align-items:center;border-bottom:2px solid var(--line)}
+.vtop h2{font-size:18px;flex:1}
+.vtop button,.vbar button{border:0;background:var(--lav2);color:var(--deep);border-radius:14px;min-width:44px;height:44px;font-weight:800;padding:0 12px;flex:none}
+.stage{flex:1;overflow:auto;background:#fff;touch-action:pan-x pan-y;position:relative}
+.canvas{position:relative;margin:0 auto;transform-origin:0 0}
+.canvas img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.mk{position:absolute;border:0;padding:0;background:#cbbcff;border-radius:4px;box-shadow:0 0 0 1px #8f78f0 inset;transition:background .15s}
+.mk.vu{background:transparent;box-shadow:0 0 0 1.5px #8f78f088 inset}
+.mk.cur{background:#ff9f87;box-shadow:0 0 0 3px #e2563b;animation:pulse 1s infinite}
+.mk.cur.vu{background:#fff3;}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #e2563b55}}
+.vbar{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card)}
+.vbar .grow{flex:1;min-width:120px;font-weight:800;font-size:14px;color:var(--soft)}
+.vbar .go{background:var(--deep);color:var(--bg)}
+.vbar .yes{background:var(--mint);color:#173f30}
+.vbar .no{background:var(--peach);color:#4a1b10}
+.leg{columns:2;column-gap:16px;font-size:15px;margin:0;padding:0;list-style:none}
+.leg li{break-inside:avoid;padding:3px 0}
+.leg b{display:inline-block;min-width:2.2em;color:var(--deep)}
+.legbox{max-height:38vh;overflow:auto;padding:10px 14px;border-top:2px solid var(--line);background:var(--card)}
+.note{font-weight:700;color:var(--soft);font-size:14px;margin:6px 0 0}
+</style>
+<div class="viewer" id="viewer" hidden></div>
 
 <script>
-"use strict";
+{
+const KEY='revisions.v1';
+const GOAL=150;
+let S={xp:0,days:{},streak:0,last:'',q:{},m:{},best:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const levelOf=xp=>{let n=1;while(xp>=50*n*(n+1))n++;return n};
+const COLORS={lavande:'c-lav',menthe:'c-mint',peche:'c-peach',beurre:'c-butter',ciel:'c-sky'};
 
-/* =============================================================
-   LE COURS : 31 fiches d’exercices (Initiation à la musculation, BE1), sans adducteurs, abducteurs, pompes, gainage ni enroulement vertébral (pas à l’examen)
-   Une ligne qui commence par « ~ » est trop générale pour servir de
-   piège à une autre fiche (ex. « Mains aux poignées ») : elle reste
-   affichée et peut être une bonne réponse, jamais une mauvaise.
-   ============================================================= */
-const ZONES = { haut: "Haut du corps", bas: "Bas du corps", tronc: "Tronc & abdos" };
-// À l’examen : seulement les exercices et leurs muscles. Les autres thèmes (technique, souffle, charges, vocab)
-// ne sont plus tirés ; leurs générateurs et questions restent dans le code, il suffit de les remettre ici.
-const CATS = {
-  muscles: "Muscles"
-};
-
-const EXOS = [
-{ id: "dc", nom: "Développé couché", zone: "haut", groupe: "pousse", pos: "dos", page: 1,
-  muscles: ["Grand pectoral", "Deltoïde antérieur", "Triceps"],
-  posture: ["Couché sur le banc, les yeux sous la barre", "Jambes croisées, hanches et genoux fléchis à 90° (éviter l’hyperlordose)", "~Prise de barre assez large (1,5 × la largeur des épaules)", "~Ne pas casser les poignets, garder les poignets bien droits"],
-  consignes: ["Fléchir les bras en écartant les coudes et amener la charge au niveau du sternum", "~Étendre les bras à la verticale"],
-  resp: { type: "fin", txt: "Expirer à la fin de l’élévation de la barre", effort: "l’élévation de la barre", retour: "la descente de la barre vers le sternum" },
-  rythme: { txt: "Descendre la charge en 2 temps (2 secondes) ; la remonter en 1 ou 2 temps (1 ou 2 secondes)", ph: [["Descendre la charge", "2"], ["la remonter", "12"]] },
-  charge: { f: "10 à 15 kg", g: "15 à 30 kg", note: "Une barre de 10 à 15 kg pour les filles, de 15 à 30 kg pour les garçons." } },
-
-{ id: "ta", nom: "Traction assise", zone: "haut", groupe: "tirage", pos: "assis", page: 1,
-  muscles: ["Grand dorsal", "Deltoïde postérieur", "Trapèze", "Biceps brachial"],
-  posture: ["~Assis, jambes légèrement fléchies", "~Se grandir et maintenir le dos en extension"],
-  consignes: ["Amener la charge au nombril, coudes au corps", "~Conserver les épaules immobiles durant toute l’exécution"],
-  resp: { type: "fin", txt: "Expirer à la fin de la traction des bras", effort: "la traction des bras", retour: "le retour vers l’avant, bras tendus" },
-  rythme: { txt: "Tirer la charge en 1 temps ; freiner l’extension des bras en 2 temps", ph: [["Tirer la charge", "1"], ["freiner l’extension des bras", "2"]] },
-  charge: { f: "15 à 25 kg", g: "25 à 35 kg" },
-  notes: ["Poignée en prise neutre sur la poulie, dos droit, poitrine sortie."] },
-
-{ id: "step", nom: "Stepping une jambe", zone: "bas", groupe: "jambes", pos: "debout", page: 2,
-  muscles: ["Quadriceps", "Grands fessiers", "Gastrocnémiens"],
-  posture: ["Placer tout le pied sur le banc", "~Contracter les abdominaux et les fessiers"],
-  consignes: ["Effectuer une extension complète de la jambe", "~Redescendre doucement"],
-  resp: { type: "fin", txt: "Expiration à la fin de chaque poussée", effort: "chaque poussée", retour: "la redescente" },
-  rythme: { txt: "Assez lent pour réaliser une poussée complète", bonne: "Assez lent pour réaliser une poussée complète", fausses: ["Le plus vite possible, en rebondissant sur le banc", "Monter en 3 temps, redescendre en 1 temps", "Explosif à la montée, se laisser tomber à la descente"] },
-  charge: { f: "2 à 4 kg", g: "4 à 10 kg" } },
-
-{ id: "fm", nom: "Fentes marchées", zone: "bas", groupe: "jambes", pos: "debout", page: 2,
-  muscles: ["Quadriceps", "Grands fessiers", "Adducteurs", "Ischio-jambiers"],
-  posture: ["Debout, pieds écartés à la largeur des épaules"],
-  consignes: ["Élever le genou libre et faire un grand pas", "Garder le genou au-dessus du talon lors de la flexion", "Fléchir la jambe arrière en freinant", "Descendre à l’horizontale avec la cuisse avant", "~Contracter les abdominaux et fessiers (gainage : éviter l’hyperlordose)"],
-  resp: { type: "special", txt: "Expiration à la descente des hanches (= freinage)", bonne: "Expirer à la descente des hanches (= freinage)", fausses: ["Expirer à la remontée, en poussant sur la jambe avant", "Inspirer à la descente des hanches", "Bloquer sa respiration pendant toute la série"], exp: "Particularité des fentes : on expire <b>à la descente des hanches</b>, c’est-à-dire pendant le freinage. Dans la plupart des autres exercices, on expire à la fin de l’effort." },
-  rythme: { txt: "Lent : dissocier chaque phase : 1. monter le genou ; 2. grand pas et poser le pied ; 3. freiner la descente", bonne: "Lent, en dissociant chaque phase : monter le genou, grand pas et poser le pied, freiner la descente", fausses: ["Rapide et continu, sans marquer de pause", "Monter le genou en 2 temps, descendre en 1 temps", "Un pas par seconde, sans freiner la descente"] },
-  charge: { f: "0 ou sac de 5 kg", g: "Sac de 5 ou de 10 kg" } },
-
-{ id: "fa", nom: "Fentes alternées", zone: "bas", groupe: "jambes", pos: "debout", page: 3, poids: 0.6,
-  muscles: ["Quadriceps", "Grands fessiers", "Adducteurs", "Ischio-jambiers"],
-  posture: ["Debout, pieds écartés à la largeur des épaules"],
-  consignes: ["Élever le genou libre et faire un grand pas", "Garder le genou au-dessus du talon lors de la flexion", "Fléchir la jambe arrière en freinant", "Descendre à l’horizontale avec la cuisse avant", "~Contracter les abdominaux et fessiers (gainage : éviter l’hyperlordose)", "~Revenir en position de départ", "~Réaliser le même exercice avec l’autre jambe"],
-  resp: { type: "special", txt: "Expiration à la descente des hanches (= freinage)", bonne: "Expirer à la descente des hanches (= freinage)", fausses: ["Expirer à la remontée, en poussant sur la jambe avant", "Inspirer à la descente des hanches", "Bloquer sa respiration pendant toute la série"], exp: "Comme pour les fentes marchées : on expire <b>à la descente des hanches</b> (freinage)." } },
-
-{ id: "lc", nom: "Ischios machine (leg curl)", zone: "bas", groupe: "arriere", pos: "ventre", page: 3,
-  muscles: ["Ischio-jambiers"],
-  posture: ["Couché sur le ventre, mains aux poignées", "~Chevilles sous les boudins", "~Relâcher la tête et contracter les abdominaux afin d’éviter l’hyperlordose"],
-  consignes: ["Flexion des 2 jambes jusqu’à toucher les fesses avec les talons", "~Ne pas étendre complètement les jambes au retour, garder quelques degrés de flexion"],
-  resp: { type: "fin", txt: "Expiration à la fin de la flexion des jambes", effort: "la flexion des jambes", retour: "l’extension des jambes (retour)" },
-  rythme: { txt: "Fléchir en 1 temps ; étendre en 2 temps", ph: [["Fléchir", "1"], ["étendre", "2"]] },
-  charge: { f: "10 à 15 kg", g: "15 à 25 kg" } },
-
-{ id: "tn", nom: "Traction nuque", zone: "haut", groupe: "tirage", pos: "assis", page: 4,
-  muscles: ["Grand dorsal", "Biceps brachial", "Brachial antérieur", "Grand et petit rond"],
-  posture: ["~Assis face à la machine, cuisses sous les boudins", "~Prise de barre mains écartées, en pronation", "~Contracter abdominaux et fessiers, colonne droite et tronc légèrement incliné vers l’avant"],
-  consignes: ["~Tirer la charge vers le bas", "Toucher légèrement la nuque"],
-  resp: { type: "fin", txt: "Expiration à la fin de la traction des bras", effort: "la traction des bras", retour: "la remontée de la barre" },
-  rythme: { txt: "Traction en 1 temps ; extension en 2 temps", ph: [["Traction", "1"], ["extension", "2"]] },
-  charge: { f: "15 à 25 kg", g: "25 à 35 kg" } },
-
-{ id: "tbt", nom: "Tirage bras tendus à la poulie haute", zone: "haut", groupe: "tirage", pos: "debout", page: 4,
-  muscles: ["Grand dorsal", "Grand rond", "Triceps (chef long)"],
-  posture: ["~Debout face à l’appareil, pieds légèrement écartés", "~Barre saisie en pronation, bras tendus", "~Mains distantes d’une largeur d’épaule", "~Dos fixé et sangle abdominale contractée"],
-  consignes: ["Inspirer et ramener la barre jusqu’aux cuisses en conservant les bras tendus"],
-  resp: { type: "special", txt: "Expiration en fin de mouvement", bonne: "Inspirer en ramenant la barre vers les cuisses, expirer en fin de mouvement", fausses: ["Expirer en ramenant la barre, inspirer en fin de mouvement", "Bloquer sa respiration pendant toute la série", "Expirer uniquement quand la barre remonte"], exp: "Consigne : « Inspirer et ramener la barre jusqu’aux cuisses en conservant les bras tendus » ; respiration : « expiration en fin de mouvement »." } },
-
-{ id: "po", nom: "Pull over à la barre", zone: "haut", groupe: "tirage", pos: "dos", page: 5,
-  muscles: ["Grand pectoral", "Triceps (chef long)", "Grand rond", "Grand dorsal", "Dentelé antérieur", "Rhomboïde", "Petit pectoral"],
-  posture: ["~Allongé sur le banc", "~Barre prise en pronation", "~Bras tendus", "~Mains écartées largeur des épaules"],
-  consignes: ["Inspirer en gonflant la poitrine au maximum", "Descendre la barre derrière la tête en fléchissant légèrement les coudes"],
-  resp: { type: "special", txt: "Inspirer en gonflant la poitrine au maximum", bonne: "Inspirer en gonflant la poitrine au maximum", fausses: ["Expirer à fond en descendant la barre derrière la tête", "Bloquer sa respiration pendant toute la série", "Vider complètement ses poumons avant chaque répétition"], exp: "La fiche du pull over insiste sur l’inspiration : « Inspirer en gonflant la poitrine au max », puis descendre la barre derrière la tête en fléchissant légèrement les coudes." } },
-
-{ id: "ton", nom: "La tondeuse", zone: "haut", groupe: "tirage", pos: "penche", page: 5,
-  muscles: ["Grand dorsal", "Biceps brachial", "Brachial antérieur", "Grand rond", "Deltoïde"],
-  posture: ["~Dos à l’horizontale", "Bras qui ne travaille pas posé sur le banc en soutien", "Genou du côté du bras de soutien sur le banc, sous la hanche"],
-  consignes: ["Tirer la charge vers le haut, coude le long du corps", "~Ne pas tourner les épaules", "~Contrôler la descente"],
-  resp: { type: "fin", txt: "Expiration à la fin de la traction du bras", effort: "la traction du bras", retour: "la descente de l’haltère" },
-  rythme: { txt: "Traction en 1 temps ; extension en 2 temps", ph: [["Traction", "1"], ["extension", "2"]] },
-  charge: { f: "6 à 8 kg", g: "8 à 12 kg" },
-  notes: ["Haltère tenu en prise neutre."] },
-
-{ id: "rt", nom: "Redressement du tronc", zone: "tronc", groupe: "arriere", pos: "ventre", page: 6,
-  muscles: ["Muscles spinaux", "Grands fessiers", "Ischio-jambiers"],
-  posture: ["Hanches au-delà du banc", "~Chevilles sous les boudins", "~Mains en croix sur la poitrine ou derrière les oreilles, coudes écartés"],
-  consignes: ["Ne pas dépasser l’horizontale lors du redressement", "~Maintenir le dos en extension (ne pas se laisser aller à la descente)"],
-  resp: { type: "adeq", txt: "Mouvements respiratoires en adéquation avec les mouvements de la cage thoracique", effort: "le redressement", retour: "la descente" },
-  rythme: { txt: "Monter en 2 temps ; descendre en 2 temps", ph: [["Monter", "2"], ["descendre", "2"]] },
-  notes: ["Garder le dos droit (« keep back straight »)."] },
-
-{ id: "dips", nom: "Dips", zone: "haut", groupe: "pousse", pos: "appui", page: 6,
-  muscles: ["Grand pectoral", "Deltoïde antérieur", "Triceps"],
-  posture: ["En appui sur les barres parallèles", "~Bras tendus", "~Jambes dans le vide"],
-  consignes: ["Inspirer et fléchir complètement les avant-bras pour amener la poitrine au niveau des barres", "~Effectuer la répulsion"],
-  resp: { type: "special", txt: "Expiration à la fin de l’effort", bonne: "Inspirer en descendant, expirer à la fin de l’effort (répulsion)", fausses: ["Expirer en descendant, inspirer pendant la répulsion", "Bloquer sa respiration pendant toute la série", "Inspirer à la fin de la répulsion"], exp: "Consigne : « Inspirer et fléchir complètement les AB pour amener la poitrine au niveau des barres », puis « effectuer la répulsion » ; respiration : « expiration à la fin d’effort »." },
-  notes: ["Prudence avec l’articulation de l’épaule."] },
-
-{ id: "pa", nom: "Presse assise", zone: "bas", groupe: "jambes", pos: "assis", page: 7,
-  muscles: ["Quadriceps", "Grands fessiers"],
-  posture: ["~Angle cuisse-jambe de 80 à 90°", "~Pieds à plat, verticaux et complètement en appui sur les surfaces", "~Mains aux poignées"],
-  consignes: ["~Étendre et fléchir les 2 jambes", "~Ne pas aller jusqu’à l’extension complète du genou", "~Ne pas déposer la charge avant la fin de la série"],
-  resp: { type: "fin", txt: "Expiration à la fin de l’extension des jambes", effort: "l’extension des jambes", retour: "la flexion des jambes" },
-  rythme: { txt: "Extension en 1 temps ; flexion en 2 temps", ph: [["Extension", "1"], ["flexion", "2"]] },
-  charge: { f: "48 à 56 kg", g: "64 à 72 kg" } },
-
-{ id: "mp", nom: "Machine à pectoraux", zone: "haut", groupe: "pousse", pos: "assis", page: 7,
-  muscles: ["Grand pectoral", "Deltoïde antérieur", "Dentelé antérieur"],
-  posture: ["~Coudes au niveau des épaules", "~Tête et dos contre le dossier", "~Pieds à plat sur le socle"],
-  consignes: ["Fermer les bras en poussant les coudes", "Freiner l’ouverture des bras", "~Garder le dos et la tête contre le dossier"],
-  resp: { type: "fin", txt: "Expiration à la fin de la fermeture des bras", effort: "la fermeture des bras", retour: "l’ouverture des bras" },
-  rythme: { txt: "Fermeture en 1 temps ; ouverture en 2 temps", ph: [["Fermeture", "1"], ["ouverture", "2"]] },
-  charge: { f: "5 à 10 kg", g: "10 à 20 kg" } },
-
-{ id: "qm", nom: "Quadriceps machine", zone: "bas", groupe: "jambes", pos: "assis", page: 8,
-  muscles: ["Vaste médial", "Vaste latéral", "Vaste intermédiaire"],
-  posture: ["~Dos contre le dossier", "~Pieds sous les boudins", "~Mains aux poignées"],
-  consignes: ["~Étendre les deux jambes sans blocage", "~Freiner la flexion des jambes (descente)", "~Ne pas déposer la charge au cours de la série"],
-  resp: { type: "fin", txt: "Expiration à la fin de l’extension des jambes", effort: "l’extension des jambes", retour: "la flexion des jambes (descente)" },
-  rythme: { txt: "Extension en 1 temps ; flexion en 2 temps", ph: [["Extension", "1"], ["flexion", "2"]] },
-  charge: { f: "15 à 25 kg", g: "25 à 35 kg" },
-  notes: ["Le cours range ces trois vastes sous le titre « Quadriceps »."] },
-
-{ id: "trm", nom: "Triceps machine", zone: "haut", groupe: "bras", pos: "debout", page: 8,
-  muscles: ["Triceps brachial", "Ancôné"],
-  posture: ["~Pieds décalés et jambes légèrement fléchies", "~Abdominaux et fessiers contractés", "~Coudes au corps, avant-bras à l’horizontale"],
-  consignes: ["~Étendre et fléchir les deux avant-bras", "~Garder les coudes au corps", "~Mains et avant-bras alignés"],
-  resp: { type: "fin", txt: "Expiration à la fin de l’extension des bras", effort: "l’extension des bras", retour: "la flexion des avant-bras" },
-  rythme: { txt: "Extension en 1 temps ; flexion en 2 temps", ph: [["Extension", "1"], ["flexion", "2"]] },
-  charge: { f: "10 à 15 kg", g: "15 à 20 kg" },
-  notes: ["Prise en pronation."] },
-
-{ id: "rb", nom: "Relevé du bassin au sol", zone: "bas", groupe: "arriere", pos: "dos", page: 12,
-  muscles: ["Ischio-jambiers", "Grands fessiers"],
-  posture: ["~Allongé sur le dos, les mains sur le sol", "~Les bras le long du corps", "~Les genoux fléchis"],
-  consignes: ["Inspirer et décoller les fesses du sol en poussant à fond sur les pieds", "~Maintenir la position", "Redescendre le bassin sans poser les fesses"] },
-
-{ id: "eg", nom: "Élévation genoux", zone: "tronc", groupe: "abdos", pos: "appui", page: 12,
-  muscles: ["Grand droit", "Droit antérieur", "Psoas iliaque"],
-  posture: ["~Dos collé au dossier", "~Bassin en rétroversion"],
-  consignes: ["Monter les genoux fléchis entre les mains", "Ne pas toucher le mur avec les talons en descendant (pointes de pieds entre les montants verticaux)", "~Conserver la rétroversion du bassin"],
-  resp: { type: "fin", txt: "Expiration à la fin de l’élévation des genoux", effort: "l’élévation des genoux", retour: "la descente des jambes" },
-  rythme: { txt: "Grouper en 1 temps ; descendre en 1 ou 2 temps", ph: [["Grouper", "1"], ["descendre", "12"]] } },
-
-{ id: "ep", nom: "Extension des poignets à la barre", zone: "haut", groupe: "poignet", pos: "assis", page: 14,
-  muscles: ["Long et court extenseur radial du carpe", "Extenseur des doigts", "Extenseur propre du petit doigt", "Extenseur ulnaire du carpe"],
-  posture: ["Assis, les avant-bras reposant sur les cuisses ou le banc", "~Barre tenue en pronation", "Poignets en flexion passive"],
-  consignes: ["Effectuer une extension des poignets"],
-  notes: ["Excellent pour renforcer l’articulation du poignet."] },
-
-{ id: "tv", nom: "Traction verticale", zone: "haut", groupe: "epaules", pos: "debout", page: 14,
-  muscles: ["Deltoïde moyen", "Deltoïde postérieur", "Trapèze", "Biceps brachial"],
-  posture: ["~Jambes légèrement fléchies", "~Abdos et fessiers contractés", "~Mains rapprochées"],
-  consignes: ["Fléchir les bras, coudes vers l’extérieur, et amener la barre sous le menton", "~Freiner l’extension des bras"],
-  resp: { type: "adeq", txt: "Mouvements respiratoires en adéquation avec les mouvements de la cage thoracique", effort: "la traction", retour: "la descente de la barre" },
-  rythme: { txt: "Traction en 1 temps ; extension en 2 temps", ph: [["Traction", "1"], ["extension", "2"]] },
-  charge: { f: "6 à 10 kg", g: "12 à 15 kg" },
-  notes: ["Dos droit, poitrine sortie, tête haute."] },
-
-{ id: "di", nom: "Développé incliné", zone: "haut", groupe: "pousse", pos: "dos", page: 15,
-  muscles: ["Grand et petit pectoral", "Dentelé antérieur", "Deltoïde antérieur", "Triceps"],
-  posture: ["~Dos à plat sur le banc", "~Jambes fléchies", "~Bras tendus, haltères parallèles"],
-  consignes: ["~Flexion puis extension des 2 bras", "Garder les haltères et les coudes dans le plan des épaules (plan frontal)", "Les haltères pivotent d’un quart de tour pendant la flexion puis l’extension des bras"],
-  resp: { type: "fin", txt: "Expiration à la fin de l’extension", effort: "l’extension des bras", retour: "la flexion des bras" },
-  rythme: { txt: "Flexion en 2 temps ; extension en 1 ou 2 temps", ph: [["Flexion", "2"], ["extension", "12"]] },
-  charge: { f: "2 à 4 kg", g: "4 à 8 kg" } },
-
-{ id: "el", nom: "Élévation latérale", zone: "haut", groupe: "epaules", pos: "assis", page: 15,
-  muscles: ["Deltoïde moyen", "Supra-épineux", "Portion supérieure du trapèze"],
-  posture: ["~Assis sur un banc, pieds à plat au sol", "~Bras légèrement fléchis (environ 15°)"],
-  consignes: ["Élever latéralement les 2 bras", "~Garder les épaules immobiles"],
-  resp: { type: "adeq", txt: "Mouvements respiratoires en adéquation avec les mouvements de la cage thoracique", effort: "l’élévation des bras", retour: "la descente des bras" },
-  rythme: { txt: "Élévation en 1 temps ; descente en 2 temps", ph: [["Élévation", "1"], ["descente", "2"]] },
-  charge: { f: "1 à 2 kg", g: "3 à 5 kg" },
-  notes: ["Haltères en prise neutre, bras fléchis d’environ 15°."] },
-
-{ id: "sq", nom: "Squat", zone: "bas", groupe: "jambes", pos: "debout", page: 16,
-  muscles: ["Quadriceps", "Grands fessiers", "Moyens fessiers", "Adducteurs"],
-  posture: ["Se glisser sous la barre et la placer sur les trapèzes", "~Écartement des mains un peu plus large que les épaules", "~Coudes en arrière", "Reculer et se placer talons surélevés de 2 à 3 cm par une planche (sécurité pour le dos)"],
-  consignes: ["Flexion des jambes : légère antéversion du bassin", "~Inclinaison du tronc vers l’avant", "~Poids du corps sur les talons", "Ne pas s’asseoir sur le banc", "~Étendre les jambes sans les verrouiller (éviter l’hyperextension)"],
-  resp: { type: "fin", txt: "Expiration à la fin de l’élévation de la charge", effort: "l’élévation de la charge (remontée)", retour: "la flexion des jambes (descente)" },
-  rythme: { txt: "Flexion en 2 temps ; extension en 1 ou 2 temps", ph: [["Flexion", "2"], ["extension", "12"]] },
-  charge: { f: "20 kg", g: "30 à 40 kg" },
-  notes: ["Squat nuque : position très facile à obtenir, à aborder en premier avec les débutants.", "Squat clavicule : quadriceps +++.", "Squat complet : amplitude complète, fessiers et quadriceps étirés avant la contraction ; en passant la parallèle au sol : fessiers +++.", "Squat partiel : quadriceps +++.", "Le cours montre aussi trois façons de placer ses pieds : les muscles sollicités changent."] },
-
-{ id: "sqe", nom: "Squat jambes écartées", zone: "bas", groupe: "jambes", pos: "debout", page: 17, poids: 0.7,
-  muscles: ["Quadriceps", "Adducteurs (grand, long, court et petit adducteur, pectiné, gracile)", "Fessiers", "Ischio-jambiers", "Abdos et muscles sacro-lombaires"],
-  posture: ["~Idem que le squat", "~Les jambes sont largement écartées", "Pointes de pieds tournées vers l’extérieur"],
-  consignes: [],
-  notes: ["Dans le cours, « abdos et muscles sacro-lombaires » sont notés entre parenthèses."] },
-
-{ id: "tub", nom: "Triceps un bras", zone: "haut", groupe: "bras", pos: "assis", page: 18,
-  muscles: ["Triceps brachial", "Ancôné"],
-  posture: ["~Assis sur un banc", "Main libre en appui sur le banc, derrière le dos", "~Abdos contractés"],
-  consignes: ["~Fléchir et étendre le bras", "Garder le bras collé à l’oreille"],
-  resp: { type: "fin", txt: "Expiration à la fin de l’extension", effort: "l’extension du bras", retour: "la flexion du bras" },
-  rythme: { txt: "Flexion en 2 temps ; extension en 1 ou 2 temps", ph: [["Flexion", "2"], ["extension", "12"]] },
-  charge: { f: "2 à 3 kg", g: "4 à 6 kg" } },
-
-{ id: "bm", nom: "Biceps machine", zone: "haut", groupe: "bras", pos: "assis", page: 18,
-  muscles: ["Biceps brachial", "Brachial antérieur"],
-  posture: ["~Assis sur un banc", "~Bras légèrement fléchis en position basse"],
-  consignes: ["Fléchir les deux bras en restant assis", "~Ne pas tirer les épaules vers l’arrière", "~Contrôler le retour"],
-  resp: { type: "fin", txt: "Expiration à la fin de la flexion", effort: "la flexion des bras", retour: "le retour (extension des bras)" },
-  rythme: { txt: "Flexion en 1 temps ; extension en 2 temps", ph: [["Flexion", "1"], ["extension", "2"]] },
-  charge: { f: "5 à 10 kg", g: "10 à 20 kg" } },
-
-{ id: "xp", nom: "Extension des pieds", zone: "bas", groupe: "mollet", pos: "debout", page: 19,
-  muscles: ["Triceps sural"],
-  posture: ["Moitié avant des pieds sur une marche", "Jambes tendues afin de solliciter principalement le triceps sural", "~Éventuellement appui des mains sur les espaliers pour s’équilibrer", "~Regarder devant soi"],
-  consignes: ["Monter sur la pointe des pieds (extension des chevilles)", "Descendre en fléchissant la cheville (en deçà de l’horizontale)"],
-  resp: { type: "fin", txt: "À la fin de l’extension", effort: "l’extension (montée sur la pointe des pieds)", retour: "la descente des talons" },
-  rythme: { txt: "Extension en 1 temps ; flexion en 1 ou 2 temps", ph: [["Extension", "1"], ["flexion", "12"]] } },
-
-{ id: "aep", nom: "Arrière des épaules aux poulies côte à côte", zone: "haut", groupe: "epaules", pos: "debout", page: 20,
-  muscles: ["Deltoïde postérieur", "Infra-épineux", "Petit rond", "Trapèze et rhomboïdes (fin de mouvement)"],
-  posture: ["Debout face aux poulies", "~Bras tendus en avant", "Poignée droite saisie à la main gauche", "Poignée gauche saisie à la main droite"],
-  consignes: ["~Écarter les bras", "~Revenir à la position de départ en contrôlant le mouvement et recommencer"],
-  notes: ["Intérêt : rééquilibre postural.", "Trapèze et rhomboïdes travaillent en fin de mouvement (rapprochement des omoplates)."] },
-
-{ id: "aem", nom: "Arrière des épaules à la machine", zone: "haut", groupe: "epaules", pos: "assis", page: 20, poids: 0.8,
-  muscles: ["Deltoïde postérieur", "Infra-épineux", "Petit rond", "Trapèze et rhomboïdes (fin de mouvement)"],
-  posture: ["~Assis face à la machine", "~Buste appuyé sur le dossier", "~Bras tendus en avant", "~Poignées en main"],
-  consignes: ["~Écarter les bras", "Resserrer les omoplates en fin de mouvement"],
-  notes: ["Trapèze et rhomboïdes travaillent en fin de mouvement (rapprochement des omoplates)."] },
-
-{ id: "aa", nom: "Abdos alternatifs", zone: "tronc", groupe: "abdos", pos: "dos", page: 21,
-  muscles: ["Oblique externe", "Oblique interne", "Grand droit", "Psoas iliaque"],
-  posture: ["Une jambe tendue à 30-45°", "L’autre fléchie, talon à hauteur du genou de la jambe tendue", "~Les mains soutiennent la tête (éviter l’hyperflexion de la nuque)"],
-  consignes: ["Rotations du tronc : aller vers le genou opposé avec le coude tout en fléchissant la jambe", "Uniquement tourner le tronc, ne pas se redresser", "~Ne pas tirer sur la nuque"],
-  resp: { type: "special", txt: "Expirer à tous les changements", bonne: "Expirer à chaque changement", fausses: ["Expirer un changement sur deux", "Bloquer sa respiration pendant toute la série", "Inspirer à chaque changement, expirer seulement à la fin de la série"], exp: "Fiche : « Expirer tous les changements », au rythme d’un changement par seconde." },
-  rythme: { txt: "Un changement par seconde", bonne: "Un changement par seconde", fausses: ["Un changement toutes les 5 secondes", "Le plus vite possible", "Un changement toutes les 3 secondes, avec une pause à chaque fois"] } },
-
-{ id: "rbs", nom: "Relevé du buste au sol", zone: "tronc", groupe: "abdos", pos: "dos", page: 21,
-  muscles: ["Droit antérieur", "Psoas", "Tenseur du fascia lata", "Obliques (si mouvement latéral)"],
-  posture: ["~Allongé sur le dos", "~Mains derrière la tête", "~Pieds au sol", "~Genoux fléchis"],
-  consignes: ["Relever le buste en arrondissant le dos", "~Revenir à la position initiale", "~Sans reposer le buste"],
-  resp: { type: "fin", txt: "Expiration en fin d’enroulement", effort: "l’enroulement", retour: "le retour à la position initiale" } },
-];
-
-/* Familles de muscles : un muscle ne sert jamais de piège à un exercice
-   qui travaille déjà un muscle de la même famille (ex. Ancôné / Triceps). */
-const FAM = {
-  "Grand pectoral": ["pecto"], "Petit pectoral": ["pecto"], "Grand et petit pectoral": ["pecto"],
-  "Deltoïde antérieur": ["delto"], "Deltoïde moyen": ["delto"], "Deltoïde postérieur": ["delto"], "Deltoïde": ["delto"],
-  "Triceps": ["triceps"], "Triceps brachial": ["triceps"], "Triceps (chef long)": ["triceps"], "Ancôné": ["triceps"],
-  "Biceps brachial": ["flex_coude"], "Brachial antérieur": ["flex_coude"],
-  "Grand dorsal": ["dorsal"],
-  "Trapèze": ["dos_haut"], "Portion supérieure du trapèze": ["dos_haut"], "Rhomboïde": ["dos_haut"], "Trapèze et rhomboïdes (fin de mouvement)": ["dos_haut"],
-  "Grand rond": ["ronds"], "Petit rond": ["ronds"], "Grand et petit rond": ["ronds"], "Infra-épineux": ["ronds"], "Supra-épineux": ["ronds"],
-  "Dentelé antérieur": ["dentele"], "Grand dentelé": ["dentele"],
-  "Long et court extenseur radial du carpe": ["avbras"], "Extenseur des doigts": ["avbras"], "Extenseur propre du petit doigt": ["avbras"], "Extenseur ulnaire du carpe": ["avbras"],
-  "Quadriceps": ["quadri"], "Vaste médial": ["quadri"], "Vaste latéral": ["quadri"], "Vaste intermédiaire": ["quadri"],
-  "Droit antérieur": ["quadri", "flex_hanche", "abdos"], "Droit de la cuisse": ["quadri", "flex_hanche"],
-  "Grands fessiers": ["fessiers"], "Grand fessier": ["fessiers"], "Moyen fessier": ["fessiers"], "Moyens fessiers": ["fessiers"], "Petit fessier": ["fessiers"], "Fessiers": ["fessiers"],
-  "Tenseur du fascia lata": ["fessiers", "flex_hanche"],
-  "Adducteurs": ["adduct"], "Pectiné": ["adduct"], "Court adducteur": ["adduct"], "Long adducteur": ["adduct"], "Grand adducteur": ["adduct"], "Gracile": ["adduct"],
-  "Adducteurs (grand, long, court et petit adducteur, pectiné, gracile)": ["adduct"],
-  "Ischio-jambiers": ["ischio"], "Biceps fémoral": ["ischio"],
-  "Gastrocnémiens": ["mollet"], "Triceps sural": ["mollet"],
-  "Muscles spinaux": ["spinaux"], "Abdos et muscles sacro-lombaires": ["abdos", "spinaux"],
-  "Grand droit": ["abdos"], "Droit de l’abdomen": ["abdos"], "Oblique externe": ["abdos"], "Oblique interne": ["abdos"], "Obliques (si mouvement latéral)": ["abdos"],
-  "Psoas iliaque": ["flex_hanche"], "Psoas": ["flex_hanche"]
-};
-const ZONE_FAM = {
-  pecto: "haut", delto: "haut", triceps: "haut", flex_coude: "haut", dorsal: "haut", dos_haut: "haut", ronds: "haut", dentele: "haut", avbras: "haut",
-  quadri: "bas", fessiers: "bas", adduct: "bas", ischio: "bas", mollet: "bas",
-  spinaux: "tronc", abdos: "tronc", flex_hanche: "tronc"
-};
-
-/* =============================================================
-   Outils
-   ============================================================= */
-const propre = s => String(s).replace(/^~/, "");
-const generique = s => String(s).startsWith("~");
-const norm = s => propre(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const hasard = a => a[Math.floor(Math.random() * a.length)];
-function melange(a) {
-  a = a.slice();
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
+function addXP(n){
+  if(!n)return;
+  const t=today();
+  if(S.last!==t){S.streak=(S.last===yest())?S.streak+1:1;S.last=t}
+  S.xp+=n;S.days[t]=(S.days[t]||0)+n;save();head();
 }
-const prendre = (a, n) => melange(a).slice(0, n);
-const premierNombre = s => { const m = String(s).match(/\d+(?:[.,]\d+)?/); return m ? parseFloat(m[0].replace(",", ".")) : -1; };
-const nombres = s => (String(s).match(/\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.replace(",", ".")));
-function compareNombres(a, b) {
-  const x = nombres(a), y = nombres(b);
-  if (!x.length || !y.length) return x.length - y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    const d = (x[i] ?? -1) - (y[i] ?? -1);
-    if (d) return d;
-  }
-  return 0;
+function head(){
+  const st=(S.last===today()||S.last===yest())?S.streak:0;
+  $('#streak').textContent='🔥 '+st;
+  $('#lvl').textContent='Niv. '+levelOf(S.xp);
 }
-const EXO = Object.fromEntries(EXOS.map(e => [e.id, e]));
-const famillesDe = m => FAM[m] || [m];
-const famillesExo = e => new Set(e.muscles.flatMap(famillesDe));
-const zoneMuscle = m => ZONE_FAM[famillesDe(m)[0]] || "haut";
-const TOUS_MUSCLES = [...new Set(EXOS.flatMap(e => e.muscles))];
-const cleMuscles = e => e.muscles.map(norm).sort().join("|");
-const lignesExo = e => [...e.posture, ...e.consignes];
-const guill = t => `« ${t} »`;
+head();
 
-// Nombre d’exercices où chaque ligne (posture ou consigne) apparaît
-const COMPTE_LIGNES = new Map();
-EXOS.forEach(e => new Set(lignesExo(e).map(norm)).forEach(n => COMPTE_LIGNES.set(n, (COMPTE_LIGNES.get(n) || 0) + 1)));
-const uniquesDe = e => lignesExo(e).filter(l => !generique(l) && COMPTE_LIGNES.get(norm(l)) === 1);
-
-// Série « mes fiches » : PERIMETRE contient les fiches cochées. Toutes les propositions (muscles, lignes de
-// posture ou de consigne, noms d’exercices) viennent alors de ces fiches ; s’il en manque, la question a
-// moins de propositions (au moins deux), ou n’est pas posée.
-let PERIMETRE = null;
-const dansPerimetre = x => !PERIMETRE || PERIMETRE.has(x.id);
-const assez = (liste, n) => liste.length >= (PERIMETRE ? 1 : n);
-const musclesPossibles = () => PERIMETRE ? [...new Set(EXOS.filter(dansPerimetre).flatMap(e => e.muscles))] : TOUS_MUSCLES;
-
-// Muscles pièges : aucune famille commune avec l’exercice, et pas deux pièges de la même famille
-function leurresMuscles(exclure, n, zonePref, permis = () => true) {
-  const cands = melange(musclesPossibles().filter(m => !famillesDe(m).some(f => exclure.has(f)) && permis(m)));
-  cands.sort((a, b) => (zoneMuscle(b) === zonePref) - (zoneMuscle(a) === zonePref));
-  const pris = [], famPrises = new Set();
-  for (const m of cands) {
-    if (famillesDe(m).some(f => famPrises.has(f))) continue;
-    pris.push(m); famillesDe(m).forEach(f => famPrises.add(f));
-    if (pris.length === n) break;
-  }
-  return pris;
+let LISTE=[],C=null,POOL=[],CID='';
+const cache={};
+async function loadList(){
+  try{const r=await fetch('cours/liste.json');LISTE=await r.json()}catch(e){LISTE=[]}
+}
+async function loadCourse(id){
+  if(cache[id])return cache[id];
+  const it=LISTE.find(x=>x.id===id);if(!it)return null;
+  $('#app').innerHTML='<p>Chargement du cours…</p>';
+  const r=await fetch(it.fichier);const c=await r.json();
+  cache[id]=c;return c;
 }
 
-// Exercices pièges : surtout de la même partie du corps, parfois une autre
-function exosLeurres(e, n, ok) {
-  const cands = melange(EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && ok(x)));
-  const meme = cands.filter(x => x.zone === e.zone), autres = cands.filter(x => x.zone !== e.zone);
-  const k = Math.random() < 0.35 ? n - 1 : n;
-  const res = [...meme.slice(0, k), ...autres, ...meme.slice(k)].slice(0, n);
-  return assez(res, n) ? res : null;
-}
-
-// Lignes pièges (posture ou consigne) prises chez d’autres exercices, une seule par exercice ;
-// les exercices pour lesquels prefere() est vrai passent en premier
-function lignesLeurres(e, n, okExo, champ, prefere = () => true) {
-  const siens = new Set(lignesExo(e).map(norm));
-  const pool = melange(EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && okExo(x))
-    .flatMap(x => x[champ].filter(l => !generique(l)).map(l => ({ t: propre(l), src: x.id }))))
-    .filter(o => !siens.has(norm(o.t)))
-    .sort((a, b) => prefere(EXO[b.src]) - prefere(EXO[a.src]));
-  const pris = [], sources = new Set();
-  for (const o of pool) { if (sources.has(o.src)) continue; pris.push(o); sources.add(o.src); if (pris.length === n) break; }
-  return assez(pris, n) ? pris : null;
-}
-
-// Fabrique une question : mélange les propositions (sauf ordre fixe ou chiffré)
-function Q(o) {
-  o.options = o.options.map(op => ({ ...op }));
-  const vus = new Set(o.options.map(op => norm(op.t)));
-  if (vus.size !== o.options.length || !o.options.some(op => op.ok)) return null;
-  if (o.tri) { o.options = melange(o.options); o.options.sort((a, b) => compareNombres(a.t, b.t)); }
-  else if (o.alpha) o.options.sort((a, b) => a.t.localeCompare(b.t, "fr"));
-  else if (!o.fixe) o.options = melange(o.options);
-  return o;
-}
-
-const listeMusclesOptions = noms => `<ul>${noms.map(e => `<li><b>${esc(e.nom)}</b> : ${esc(e.muscles.join(", "))}</li>`).join("")}</ul>`;
-const RYTHME_TXT = { "1": "1 temps", "2": "2 temps", "12": "1 ou 2 temps", "3": "3 temps" };
-const RYTHME_SET = { "1": [1], "2": [2], "12": [1, 2], "3": [3] };
-const disjoint = (a, b) => !RYTHME_SET[a].some(x => RYTHME_SET[b].includes(x));
-const phraseRythme = ph => ph.map(([lib, v]) => lib + " en " + RYTHME_TXT[v]).join(", ");
-const REGLE_SOUFFLE = "Règle du cours : on expire <b>à la fin de la phase d’effort</b> (quand on pousse, tire ou soulève). Exceptions : fentes (expiration au freinage), redressement du tronc, traction verticale et élévation latérale (respiration « en adéquation avec la cage thoracique »).";
-const REGLE_RYTHME = "Repère : l’effort se fait en 1 temps (≈ 1 seconde), le freinage (retour) en 2 temps. Exceptions : développé couché, développé incliné, squat et triceps un bras (descente en 2 temps, remontée en 1 ou 2), redressement du tronc (2 et 2).";
-
-/* =============================================================
-   Générateurs de questions à partir des fiches
-   ============================================================= */
-const GEN = {
-  M1(e) {
-    const bonne = hasard(e.muscles);
-    const leurres = leurresMuscles(famillesExo(e), 3, e.zone);
-    if (!assez(leurres, 3)) return null;
-    return Q({ cle: `M1:${e.id}:${bonne}`, type: "M1", cat: "muscles", exo: e.id,
-      texte: `Lequel de ces muscles est sollicité par l’exercice ${guill(e.nom)} ?`,
-      options: [{ t: bonne, ok: true }, ...leurres.map(t => ({ t, ok: false }))],
-      exp: `<p>Muscles cités pour ${guill(e.nom)} : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
-  },
-  M4(e) {
-    const bons = prendre(e.muscles, 3);
-    const leurre = leurresMuscles(famillesExo(e), 1, e.zone)[0];
-    if (!leurre) return null;
-    return Q({ cle: `M4:${e.id}`, type: "M4", cat: "muscles", exo: e.id,
-      texte: `Lequel de ces muscles n’est PAS cité pour l’exercice ${guill(e.nom)} ?`,
-      options: [...bons.map(t => ({ t, ok: false })), { t: leurre, ok: true }],
-      exp: `<p>${guill(esc(leurre))} n’en fait pas partie. Muscles cités pour ${guill(e.nom)} : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
-  },
-  M5(e) {
-    const leurres = leurresMuscles(famillesExo(e), Math.max(2, 6 - e.muscles.length), e.zone);
-    if (!assez(leurres, 2)) return null;
-    return Q({ cle: `M5:${e.id}`, type: "M5", cat: "muscles", exo: e.id, multi: true,
-      texte: `Coche TOUS les muscles sollicités par l’exercice ${guill(e.nom)}.`,
-      options: [...e.muscles.map(t => ({ t, ok: true })), ...leurres.map(t => ({ t, ok: false }))],
-      exp: `<p>Il fallait cocher les ${e.muscles.length} muscles de la fiche : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
-  },
-  VF(e) {
-    // pas de muscle piège possible : on ne pose pas la question (sinon la réponse serait toujours « Vrai »)
-    const leurre = leurresMuscles(famillesExo(e), 1, e.zone)[0];
-    if (!leurre) return null;
-    const vrai = Math.random() < 0.5;
-    const m = vrai ? hasard(e.muscles) : leurre;
-    return Q({ cle: `VF:${e.id}:${m}`, type: "VF", cat: "muscles", exo: e.id, fixe: true,
-      texte: `Vrai ou faux : ${guill(m)} fait partie des muscles sollicités par l’exercice ${guill(e.nom)}.`,
-      options: [{ t: "Vrai", ok: vrai }, { t: "Faux", ok: !vrai }],
-      exp: `<p>${vrai ? "Vrai" : "Faux"}. Muscles cités pour ${guill(e.nom)} : <b>${esc(e.muscles.join(", "))}</b>.</p>`, fiche: { id: e.id, h: "muscles" } });
-  },
-  M2(e) {
-    const cible = cleMuscles(e);
-    const leurres = exosLeurres(e, 3, x => cleMuscles(x) !== cible);
-    if (!leurres) return null;
-    const memes = EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && cleMuscles(x) === cible);
-    return Q({ cle: `M2:${e.id}`, type: "M2", cat: "muscles", exo: e.id,
-      texte: `Quel exercice sollicite exactement ces muscles : ${e.muscles.join(", ")} ?`,
-      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
-      exp: `<p>Muscles des exercices proposés :</p>${listeMusclesOptions([e, ...leurres])}` +
-        (memes.length ? `<p class="src">Mêmes muscles que : ${esc(memes.map(x => x.nom).join(", "))} (pas proposé ici).</p>` : ""),
-      fiche: { id: e.id, h: "muscles" } });
-  },
-  M3(e) {
-    const m = hasard(e.muscles);
-    const fm = new Set(famillesDe(m));
-    const leurres = exosLeurres(e, 3, x => !x.muscles.some(mm => famillesDe(mm).some(f => fm.has(f))));
-    if (!leurres) return null;
-    const ou = EXOS.filter(x => dansPerimetre(x) && x.muscles.includes(m)).map(x => x.nom);
-    return Q({ cle: `M3:${e.id}:${m}`, type: "M3", cat: "muscles", exo: e.id,
-      texte: `Lequel de ces exercices sollicite le muscle ${guill(m)} ?`,
-      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
-      exp: `<p>${guill(esc(m))} est cité pour : <b>${esc(ou.join(", "))}</b>${PERIMETRE ? " (parmi tes fiches)" : ""}.</p><p>Muscles des exercices proposés :</p>${listeMusclesOptions([e, ...leurres])}`,
-      fiche: { id: e.id, h: "muscles" } });
-  },
-  P1(e) {
-    const bonne = propre(hasard(e.posture));
-    const pris = lignesLeurres(e, 3, x => x.pos !== e.pos, "posture");
-    if (!pris) return null;
-    return Q({ cle: `P1:${e.id}:${norm(bonne)}`, type: "P1", cat: "technique", exo: e.id,
-      texte: `Lequel de ces éléments fait partie de la posture de départ de l’exercice ${guill(e.nom)} ?`,
-      options: [{ t: bonne, ok: true }, ...pris.map(o => ({ t: o.t, ok: false, src: o.src }))],
-      exp: `<p>Posture de départ de ${guill(e.nom)} :</p><ul>${e.posture.map(l => `<li>${esc(propre(l))}</li>`).join("")}</ul>`,
-      sources: true, fiche: { id: e.id, h: "posture" } });
-  },
-  C1(e) {
-    if (!e.consignes.length) return null;
-    const bonne = propre(hasard(e.consignes));
-    // consignes pièges : autre partie du corps ; avec « mes fiches », aussi un autre type de mouvement de la même partie
-    const pris = lignesLeurres(e, 3, x => x.zone !== e.zone || (PERIMETRE && x.groupe !== e.groupe), "consignes", x => x.zone !== e.zone);
-    if (!pris) return null;
-    return Q({ cle: `C1:${e.id}:${norm(bonne)}`, type: "C1", cat: "technique", exo: e.id,
-      texte: `Laquelle de ces consignes s’applique à l’exercice ${guill(e.nom)} ?`,
-      options: [{ t: bonne, ok: true }, ...pris.map(o => ({ t: o.t, ok: false, src: o.src }))],
-      exp: `<p>Consignes de ${guill(e.nom)} :</p><ul>${e.consignes.map(l => `<li>${esc(propre(l))}</li>`).join("")}</ul>`,
-      sources: true, fiche: { id: e.id, h: "consignes" } });
-  },
-  I1(e) {
-    const uniques = uniquesDe(e);
-    if (!uniques.length) return null;
-    const l1 = hasard(uniques);
-    const lignes = [l1];
-    const autres = lignesExo(e).filter(l => l !== l1);
-    if (autres.length && Math.random() < 0.6) lignes.push(hasard(autres));
-    lignes.sort((a, b) => (e.posture.includes(b) ? 1 : 0) - (e.posture.includes(a) ? 1 : 0));
-    const vues = new Set(lignes.map(norm));
-    // pièges : jamais un exercice du même type de mouvement (trop proche pour trancher sur 1 ou 2 lignes)
-    const leurres = exosLeurres(e, 3, x => x.groupe !== e.groupe && !lignesExo(x).some(l => vues.has(norm(l))));
-    if (!leurres) return null;
-    return Q({ cle: `I1:${e.id}:${norm(l1)}`, type: "I1", cat: "technique", exo: e.id,
-      texte: "De quel exercice s’agit-il ?",
-      lignes: lignes.map(l => ({ etiquette: e.posture.includes(l) ? "Posture de départ" : "Consigne", t: propre(l) })),
-      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
-      exp: `<p>Ces lignes viennent de la fiche ${guill(e.nom)}.</p>`, fiche: { id: e.id, h: e.posture.includes(l1) ? "posture" : "consignes" } });
-  },
-  R1(e) {
-    const r = e.resp;
-    if (!r) return null;
-    let bonne, fausses, exp;
-    if (r.type === "fin") {
-      bonne = `Expirer à la fin de ${r.effort}`;
-      fausses = prendre([`Expirer pendant ${r.retour}`, `Inspirer à la fin de ${r.effort}`, "Bloquer sa respiration pendant toute la série", `Expirer au tout début de ${r.effort}`], 3);
-      exp = `<p>Fiche : ${guill(esc(r.txt))}.</p><p class="memo-regle">${REGLE_SOUFFLE}</p>`;
-    } else if (r.type === "adeq") {
-      bonne = "Respiration en adéquation avec les mouvements de la cage thoracique";
-      fausses = [`Bloquer sa respiration pendant ${r.effort}`, `Expirer uniquement pendant ${r.retour}`, `Inspirer à la fin de ${r.effort}`];
-      exp = `<p>Fiche : ${guill(esc(r.txt))}. Le cours le dit pour trois exercices : redressement du tronc, traction verticale et élévation latérale.</p>`;
-    } else {
-      bonne = r.bonne; fausses = r.fausses; exp = `<p>${r.exp}</p>`;
-    }
-    return Q({ cle: `R1:${e.id}`, type: "R1", cat: "souffle", exo: e.id,
-      texte: `Quelle respiration le cours indique-t-il pour l’exercice ${guill(e.nom)} ?`,
-      options: [{ t: bonne, ok: true }, ...fausses.map(t => ({ t, ok: false }))],
-      exp, fiche: { id: e.id, h: "respiration" } });
-  },
-  R2(e) {
-    const r = e.rythme;
-    if (!r) return null;
-    let bonne, fausses;
-    if (r.ph) {
-      bonne = phraseRythme(r.ph);
-      const vals = ["1", "2", "12"], combis = [];
-      vals.forEach(a => vals.concat("3").forEach(b => combis.push([a, b])));
-      const inverse = [r.ph[1][1], r.ph[0][1]];
-      const valide = c => c.some((v, i) => disjoint(v, r.ph[i][1]));
-      const cands = [inverse, ...melange(combis.filter(c => c[1] !== "3")), ...melange(combis.filter(c => c[1] === "3"))]
-        .filter(valide).map(c => phraseRythme([[r.ph[0][0], c[0]], [r.ph[1][0], c[1]]]));
-      fausses = [...new Set(cands)].filter(t => t !== bonne).slice(0, 3);
-    } else { bonne = r.bonne; fausses = r.fausses; }
-    if (fausses.length < 3) return null;
-    return Q({ cle: `R2:${e.id}`, type: "R2", cat: "souffle", exo: e.id,
-      texte: `Quel est le rythme de l’exercice ${guill(e.nom)} ?`,
-      options: [{ t: bonne, ok: true }, ...fausses.map(t => ({ t, ok: false }))],
-      exp: `<p>Fiche : ${guill(esc(r.txt))}.</p><p class="memo-regle">${REGLE_RYTHME}</p>`, fiche: { id: e.id, h: "rythme" } });
-  },
-  // Donner tous les muscles d’un exercice : cocher ceux de la fiche dans une banque de muscles (ordre alphabétique)
-  MX(e) {
-    const leurres = leurresMuscles(famillesExo(e), Math.max(4, 10 - e.muscles.length), e.zone);
-    if (!assez(leurres, 4)) return null;
-    return Q({ cle: `MX:${e.id}`, type: "MX", cat: "muscles", exo: e.id, multi: true, alpha: true, banque: true,
-      texte: `Donne tous les muscles sollicités par l’exercice ${guill(e.nom)}.`,
-      options: [...e.muscles.map(t => ({ t, ok: true })), ...leurres.map(t => ({ t, ok: false }))],
-      exp: `<p>Muscles de la fiche ${guill(e.nom)} : <b>${esc(e.muscles.join(", "))}</b>.</p>`,
-      fiche: { id: e.id, h: "muscles" } });
-  },
-  // Tous les muscles d’un exercice sont donnés : choisir l’exercice parmi 6
-  // (jamais un exercice qui a exactement les mêmes muscles parmi les pièges)
-  MN(e) {
-    const cible = cleMuscles(e);
-    const leurres = exosLeurres(e, 5, x => cleMuscles(x) !== cible);
-    if (!leurres) return null;
-    const memes = EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && cleMuscles(x) === cible);
-    return Q({ cle: `MN:${e.id}`, type: "MN", cat: "muscles", exo: e.id, muscles: e.muscles,
-      texte: "Quel exercice sollicite tous ces muscles ?",
-      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
-      exp: `<p>Muscles des exercices proposés :</p>${listeMusclesOptions([e, ...leurres])}` +
-        (memes.length ? `<p class="src">Mêmes muscles pour : ${esc(memes.map(x => x.nom).join(", "))} (pas proposé ici).</p>` : ""),
-      fiche: { id: e.id, h: "muscles" } });
-  },
-  // Relier chaque liste de muscles à son exercice (2 ou 3 exercices aux muscles tous différents)
-  AS(e) {
-    const vus = new Set([cleMuscles(e)]), autres = [];
-    const cands = melange(EXOS.filter(x => x.id !== e.id && dansPerimetre(x)));
-    cands.sort((a, b) => (b.zone === e.zone) - (a.zone === e.zone));
-    for (const x of cands) {
-      if (vus.has(cleMuscles(x))) continue;
-      vus.add(cleMuscles(x)); autres.push(x);
-      if (autres.length === 2) break;
-    }
-    if (!assez(autres, 2)) return null;
-    const tous = [e, ...autres];
-    return { cle: `AS:${tous.map(x => x.id).sort().join("+")}`, type: "AS", cat: "muscles", exo: e.id, options: [],
-      texte: "Relie chaque liste de muscles à son exercice.",
-      assoc: { exos: melange(tous.map(x => x.id)), lignes: melange(tous.map(x => x.id)) },
-      exp: `<p>Muscles cités dans les fiches :</p>${listeMusclesOptions(tous)}`, fiche: { id: e.id, h: "muscles" } };
-  },
-  CH1(e) {
-    const c = e.charge;
-    if (!c) return null;
-    const sexe = Math.random() < 0.5 ? "f" : "g";
-    const bonne = c[sexe];
-    const autreSexe = c[sexe === "f" ? "g" : "f"];
-    const pool = [...new Set(EXOS.filter(x => x.charge).flatMap(x => [x.charge.f, x.charge.g]))].filter(v => norm(v) !== norm(bonne));
-    const ref = premierNombre(bonne);
-    const proches = melange(pool).sort((a, b) => Math.abs(premierNombre(a) - ref) - Math.abs(premierNombre(b) - ref)).slice(0, 6);
-    let fausses = prendre(proches, 3);
-    if (norm(autreSexe) !== norm(bonne) && !fausses.includes(autreSexe) && Math.random() < 0.6) fausses = [autreSexe, ...fausses.slice(0, 2)];
-    return Q({ cle: `CH1:${e.id}:${sexe}`, type: "CH1", cat: "charges", exo: e.id, tri: true,
-      texte: `Charge de départ pour les ${sexe === "f" ? "filles" : "garçons"} à l’exercice ${guill(e.nom)} ?`,
-      options: [{ t: bonne, ok: true }, ...fausses.map(t => ({ t, ok: false }))],
-      exp: `<p>${guill(e.nom)} : filles <b>${esc(c.f)}</b>, garçons <b>${esc(c.g)}</b>.${c.note ? " " + esc(c.note) : ""}</p>`, fiche: { id: e.id, h: "charge" } });
-  },
-  CH2(e) {
-    const c = e.charge;
-    if (!c) return null;
-    const cle = x => norm(x.charge.f) + "|" + norm(x.charge.g);
-    const leurres = exosLeurres(e, 3, x => x.charge && cle(x) !== cle(e));
-    if (!leurres) return null;
-    const memes = EXOS.filter(x => x.id !== e.id && dansPerimetre(x) && x.charge && cle(x) === cle(e));
-    return Q({ cle: `CH2:${e.id}`, type: "CH2", cat: "charges", exo: e.id,
-      texte: `Charge de départ : filles ${c.f}, garçons ${c.g}. De quel exercice s’agit-il ?`,
-      options: [{ t: e.nom, ok: true, src: e.id }, ...leurres.map(x => ({ t: x.nom, ok: false, src: x.id }))],
-      exp: `<p>Charges des exercices proposés :</p><ul>${[e, ...leurres].map(x => `<li><b>${esc(x.nom)}</b> : filles ${esc(x.charge.f)}, garçons ${esc(x.charge.g)}</li>`).join("")}</ul>` +
-        (memes.length ? `<p class="src">Mêmes charges pour : ${esc(memes.map(x => x.nom).join(", "))} (pas proposé ici).</p>` : ""),
-      fiche: { id: e.id, h: "charge" } });
-  }
-};
-
-const TYPES = {
-  M1: { cat: "muscles", poids: 1, ok: e => e.muscles.length > 0 },
-  M2: { cat: "muscles", poids: 0.9, ok: () => true },
-  M3: { cat: "muscles", poids: 1, ok: () => true },
-  M4: { cat: "muscles", poids: 0.7, ok: e => e.muscles.length >= 3 },
-  M5: { cat: "muscles", poids: 1, ok: e => e.muscles.length >= 2 && e.muscles.length <= 7 },
-  VF: { cat: "muscles", poids: 0.5, ok: () => true },
-  AS: { cat: "muscles", poids: 0.9, ok: () => true },
-  P1: { cat: "technique", poids: 0.8, ok: e => e.posture.length > 0 },
-  C1: { cat: "technique", poids: 0.8, ok: e => e.consignes.length > 0 },
-  I1: { cat: "technique", poids: 1, ok: e => uniquesDe(e).length > 0 },
-  R1: { cat: "souffle", poids: 0.9, ok: e => !!e.resp },
-  R2: { cat: "souffle", poids: 0.8, ok: e => !!e.rythme },
-  CH1: { cat: "charges", poids: 1, ok: e => !!e.charge },
-  CH2: { cat: "charges", poids: 0.5, ok: e => !!e.charge }
-};
-
-/* =============================================================
-   Questions rédigées (avec explication)
-   ============================================================= */
-const EXP_SQUATS = "<ul><li><b>Squat nuque</b> : position très facile à obtenir, à aborder en premier avec les débutants</li><li><b>Squat clavicule</b> : quadriceps +++</li><li><b>Squat complet</b> : amplitude complète, fessiers et quadriceps étirés avant la contraction ; en passant la parallèle au sol : fessiers +++</li><li><b>Squat partiel</b> : quadriceps +++</li></ul>";
-const EXP_PRISES = "<p><b>Pronation</b> : paumes vers le bas (dos des mains vers le haut). <b>Supination</b> : paumes vers le haut. <b>Prise neutre</b> : paumes face à face, pouces vers le haut.</p><p>Dans le cours : pronation pour la traction nuque, le tirage bras tendus, le pull over, l’extension des poignets et le triceps machine ; prise neutre pour la tondeuse, l’élévation latérale et la traction assise.</p>";
-
-const QR = [
-  // Développé couché
-  { exo: "dc", cat: "technique", h: "posture", q: "Développé couché : quelle largeur de prise de barre ?", bonne: "Assez large : environ 1,5 × la largeur des épaules", fausses: ["Serrée : mains collées au milieu de la barre", "Exactement la largeur du bassin", "Très large : 3 × la largeur des épaules"], exp: "Posture de départ : « prise de barre assez large (1,5 × la largeur des épaules) »." },
-  { exo: "dc", cat: "technique", h: "consignes", q: "Développé couché : à quel niveau amène-t-on la barre ?", bonne: "Au niveau du sternum", fausses: ["Au niveau du cou", "Au niveau du nombril", "Au niveau du front"], exp: "« Fléchir les bras en écartant les coudes et amener la charge au niveau du sternum », puis étendre les bras à la verticale." },
-  { exo: "dc", cat: "technique", h: "posture", q: "Développé couché : pourquoi croiser les jambes, hanches et genoux fléchis à 90° ?", bonne: "Pour éviter l’hyperlordose (bas du dos trop cambré)", fausses: ["Pour pouvoir pousser avec les jambes", "Pour étirer les ischio-jambiers", "Pour faire travailler les abdominaux en même temps"], exp: "La fiche : « Jambes croisées, hanches et genoux fléchis à 90° (éviter l’hyperlordose) »." },
-  { exo: "dc", cat: "technique", h: "posture", q: "Développé couché : où se trouvent les yeux au départ ?", bonne: "Sous la barre", fausses: ["Au niveau de la poitrine, barre au-dessus du ventre", "Au-dessus de la tête, barre derrière soi", "Au niveau du nombril"], exp: "« Couché sur le banc, les yeux sous la barre »." },
-  { exo: "dc", cat: "technique", h: "posture", q: "Développé couché : que faire avec les poignets ?", bonne: "Les garder bien droits, sans les casser", fausses: ["Les casser vers l’arrière pour mieux tenir la barre", "Les fléchir vers l’avant à chaque répétition", "Les tourner vers l’extérieur en fin de mouvement"], exp: "« Ne pas casser les poignets, garder les poignets bien droits »." },
-  // Traction assise
-  { exo: "ta", cat: "technique", h: "consignes", q: "Traction assise : où amène-t-on la charge ?", bonne: "Au nombril, coudes au corps", fausses: ["À la poitrine, coudes écartés à l’horizontale", "Derrière la nuque", "Au-dessus de la tête, bras tendus"], exp: "« Amener la charge au nombril, coudes au corps » et « conserver les épaules immobiles durant toute l’exécution »." },
-  { exo: "ta", cat: "technique", h: "posture", q: "Traction assise : quelle position du dos ?", bonne: "Se grandir et maintenir le dos en extension", fausses: ["Dos arrondi pour aller chercher la poignée plus loin", "Se pencher loin en arrière à chaque traction", "Dos rond et épaules relâchées"], exp: "Posture : « Assis, jambes légèrement fléchies ; se grandir et maintenir le dos en extension »." },
-  { exo: "ta", cat: "technique", h: "consignes", q: "Traction assise : que font les épaules pendant l’exercice ?", bonne: "Elles restent immobiles du début à la fin", fausses: ["Elles se haussent à chaque traction", "Elles partent vers l’avant à chaque retour", "Elles tournent pour aider le bras"], exp: "« Conserver les épaules immobiles durant toute l’exécution »." },
-  // Stepping
-  { exo: "step", cat: "technique", h: "posture", q: "Stepping une jambe : comment placer le pied sur le banc ?", bonne: "Tout le pied sur le banc", fausses: ["Seulement la pointe du pied", "Seulement le talon", "Le pied à moitié dans le vide"], exp: "« Placer tout le pied sur le banc », abdominaux et fessiers contractés, puis extension complète de la jambe." },
-  // Fentes
-  { exos: ["fm", "fa"], exo: "fm", cat: "technique", h: "consignes", q: "Fentes : où doit se trouver le genou avant pendant la flexion ?", bonne: "Au-dessus du talon", fausses: ["Loin devant la pointe du pied", "Rentré vers l’intérieur", "Tendu, sans flexion"], exp: "« Garder le genou au-dessus du talon lors de la flexion »." },
-  { exos: ["fm", "fa"], exo: "fm", cat: "technique", h: "consignes", q: "Fentes : jusqu’où descend-on ?", bonne: "Jusqu’à ce que la cuisse avant soit à l’horizontale", fausses: ["Jusqu’à poser brutalement le genou arrière au sol", "De 10 cm seulement", "Jusqu’à s’asseoir sur le talon arrière"], exp: "« Descendre à l’horizontale avec la cuisse avant », en fléchissant la jambe arrière en freinant." },
-  { exos: ["fm", "fa"], exo: "fm", cat: "technique", h: "consignes", q: "Fentes : pourquoi contracter les abdominaux et les fessiers ?", bonne: "Pour se gainer et éviter l’hyperlordose", fausses: ["Pour aller plus vite", "Pour étirer les mollets", "Pour pouvoir bloquer la respiration"], exp: "« Contracter les abdominaux et fessiers (gainage : éviter l’hyperlordose) »." },
-  // Leg curl
-  { exo: "lc", cat: "technique", h: "consignes", q: "Ischios machine (leg curl) : que faire au retour ?", bonne: "Ne pas étendre complètement les jambes : garder quelques degrés de flexion", fausses: ["Étendre complètement et verrouiller les genoux", "Lâcher la charge pour la laisser redescendre seule", "Soulever les hanches pour finir le mouvement"], exp: "« Ne pas étendre complètement les jambes au retour, garder quelques degrés de flexion »." },
-  { exo: "lc", cat: "technique", h: "consignes", q: "Leg curl : jusqu’où fléchit-on les jambes ?", bonne: "Jusqu’à toucher les fesses avec les talons", fausses: ["Jusqu’à 45° seulement", "Jusqu’à 90° seulement", "Le moins possible, pour protéger les genoux"], exp: "« Flexion des 2 jambes jusqu’à toucher les fesses avec les talons »." },
-  { exo: "lc", cat: "technique", h: "posture", q: "Leg curl : comment éviter l’hyperlordose ?", bonne: "Relâcher la tête et contracter les abdominaux", fausses: ["Relever la tête et cambrer le dos", "Soulever le bassin du banc", "Bloquer la respiration"], exp: "Posture : couché sur le ventre, mains aux poignées, chevilles sous les boudins ; « relâcher la tête et contracter les abdominaux afin d’éviter l’hyperlordose »." },
-  // Traction nuque / tirage / pull over / tondeuse
-  { exo: "tn", cat: "technique", h: "posture", q: "Traction nuque : quelle prise de barre ?", bonne: "Mains écartées, en pronation", fausses: ["Mains serrées, en supination", "Prise neutre, mains face à face", "Une main en pronation, l’autre en supination"], exp: "« Prise de barre mains écartées, en pronation »." },
-  { exo: "tn", cat: "technique", h: "consignes", q: "Traction nuque : jusqu’où descend la barre ?", bonne: "Jusqu’à toucher légèrement la nuque", fausses: ["Jusqu’au nombril", "Jusqu’aux cuisses, bras tendus", "Jusqu’au menton, devant le visage"], exp: "« Tirer la charge vers le bas ; toucher légèrement la nuque »." },
-  { exo: "tn", cat: "technique", h: "posture", q: "Traction nuque : position du tronc au départ ?", bonne: "Colonne droite, tronc légèrement incliné vers l’avant", fausses: ["Tronc penché loin en arrière", "Dos rond, tête rentrée", "Tronc couché à l’horizontale"], exp: "« Contracter abdominaux et fessiers, colonne droite et tronc légèrement incliné vers l’avant »." },
-  { exo: "tbt", cat: "technique", h: "consignes", q: "Tirage bras tendus à la poulie haute : que font les bras ?", bonne: "Ils restent tendus : on ramène la barre jusqu’aux cuisses", fausses: ["Ils se plient pour amener la barre à la poitrine", "Ils se plient pour amener la barre derrière la nuque", "Ils s’écartent sur les côtés"], exp: "« Inspirer et ramener la barre jusqu’aux cuisses en conservant les bras tendus »." },
-  { exo: "tbt", cat: "muscles", h: "muscles", q: "Tirage bras tendus : quelle portion du triceps est citée ?", bonne: "Le chef long", fausses: ["Le chef latéral", "Le chef médial", "Aucune : le triceps ne travaille pas ici"], exp: "La fiche cite « Triceps (chef long) ». C’est le seul chef du triceps qui croise l’épaule : il aide à ramener le bras vers le bas. On le retrouve aussi au pull over." },
-  { exo: "po", cat: "technique", h: "consignes", q: "Pull over : comment descend-on la barre derrière la tête ?", bonne: "En fléchissant légèrement les coudes", fausses: ["Bras verrouillés, sans aucune flexion", "En pliant les coudes au maximum", "En décollant le dos du banc"], exp: "« Descendre la barre derrière la tête en fléchissant légèrement les coudes », après avoir inspiré en gonflant la poitrine au maximum." },
-  { exo: "ton", cat: "technique", h: "posture", q: "La tondeuse : où place-t-on le genou ?", bonne: "Sur le banc, du côté du bras de soutien, sous la hanche", fausses: ["Sur le banc, du côté du bras qui travaille", "Au sol, les deux genoux fléchis", "Sur le banc, loin devant la main"], exp: "Posture : dos à l’horizontale ; bras qui ne travaille pas posé sur le banc en soutien ; genou du même côté que ce bras, sur le banc, sous la hanche." },
-  { exo: "ton", cat: "technique", h: "consignes", q: "La tondeuse : que ne faut-il PAS faire ?", bonne: "Tourner les épaules", fausses: ["Garder le coude le long du corps", "Contrôler la descente", "Garder le dos à l’horizontale"], exp: "« Tirer la charge vers le haut coude le long du corps ; ne pas tourner les épaules ; contrôler la descente »." },
-  // Redressement du tronc
-  { exo: "rt", cat: "technique", h: "consignes", q: "Redressement du tronc : jusqu’où remonte-t-on ?", bonne: "Jusqu’à l’horizontale, sans la dépasser", fausses: ["Le plus haut possible, en cambrant au maximum", "Bien au-dessus de l’horizontale, tête vers le plafond", "À mi-chemin, jamais jusqu’à l’horizontale"], exp: "« Ne pas dépasser l’horizontale lors du redressement »." },
-  { exo: "rt", cat: "technique", h: "consignes", q: "Redressement du tronc : que faire à la descente ?", bonne: "Maintenir le dos en extension, sans se laisser aller", fausses: ["Relâcher complètement et se laisser tomber", "Arrondir le dos au maximum", "Lâcher les boudins"], exp: "« Maintenir le dos en extension (ne pas se laisser aller à la descente) »." },
-  { exo: "rt", cat: "technique", h: "posture", q: "Redressement du tronc : où sont les hanches ?", bonne: "Au-delà du banc", fausses: ["Bien calées sur le banc, ventre posé", "Au sol", "Sous les boudins"], exp: "Posture : « hanches au-delà du banc ; chevilles sous les boudins ; mains en croix sur la poitrine ou derrière les oreilles, coudes écartés »." },
-  // Dips
-  { exo: "dips", cat: "technique", h: "notes", q: "Dips : quelle précaution le cours indique-t-il ?", bonne: "Être prudent avec l’articulation de l’épaule", fausses: ["Être prudent avec les genoux", "Ne jamais fléchir les bras", "Garder les pieds au sol"], exp: "« NB : prudence articulation épaule »." },
-  { exo: "dips", cat: "technique", h: "consignes", q: "Dips : jusqu’où descendre ?", bonne: "Jusqu’à amener la poitrine au niveau des barres", fausses: ["Jusqu’à poser les pieds au sol", "Quelques centimètres seulement, bras presque tendus", "Jusqu’à ce que le menton touche les barres"], exp: "« Inspirer et fléchir complètement les AB (avant-bras) pour amener la poitrine au niveau des barres », puis effectuer la répulsion." },
-  // Presse
-  { exo: "pa", cat: "technique", h: "posture", tri: true, q: "Presse assise : angle cuisse-jambe au départ ?", bonne: "80 à 90°", fausses: ["30 à 45°", "120 à 130°", "160 à 180°"], exp: "Posture : « angle cuisse-jambe de 80 à 90° ; pieds à plat, verticaux et complètement en appui sur les surfaces ; mains aux poignées »." },
-  { exo: "pa", cat: "technique", h: "consignes", q: "Presse assise : jusqu’où étend-on les jambes ?", bonne: "Sans aller jusqu’à l’extension complète du genou", fausses: ["Jusqu’à verrouiller complètement les genoux", "À mi-chemin seulement", "Jusqu’à décoller les fesses du siège"], exp: "« Ne pas aller jusqu’à l’extension complète du genou » et « ne pas déposer la charge avant la fin de la série »." },
-  { exo: "pa", cat: "technique", h: "posture", q: "Presse assise : comment placer les pieds ?", bonne: "À plat, verticaux et complètement en appui", fausses: ["Seulement la pointe des pieds sur le plateau", "Talons dans le vide", "Pieds croisés"], exp: "« Pieds à plat, verticaux et complètement en appui sur les surfaces »." },
-  { exos: ["pa", "qm"], exo: "pa", cat: "technique", h: "consignes", q: "Presse et quadriceps machine : quelle consigne ont-ils en commun ?", bonne: "Ne pas déposer la charge au cours de la série", fausses: ["Verrouiller les genoux à chaque répétition", "Bloquer la respiration pendant la série", "Lâcher les poignées à la fin de chaque répétition"], exp: "Ces deux fiches demandent de ne pas déposer la charge avant la fin de la série." },
-  // Machine à pectoraux
-  { exo: "mp", cat: "technique", h: "posture", q: "Machine à pectoraux : où sont les coudes au départ ?", bonne: "Au niveau des épaules", fausses: ["Au niveau des hanches", "Au-dessus de la tête", "Collés au corps"], exp: "Posture : « coudes au niveau des épaules ; tête et dos contre le dossier ; pieds à plat sur le socle »." },
-  { exo: "mp", cat: "technique", h: "consignes", q: "Machine à pectoraux : comment ferme-t-on les bras ?", bonne: "En poussant avec les coudes", fausses: ["En tirant avec les mains", "En décollant le dos du dossier", "En penchant la tête en avant"], exp: "« Fermer les bras en poussant les coudes ; freiner l’ouverture des bras ; garder le dos et la tête contre le dossier »." },
-  // Quadriceps / triceps machine
-  { exo: "qm", cat: "muscles", h: "muscles", q: "Quadriceps machine : quels muscles le cours cite-t-il ?", bonne: "Vaste médial, vaste latéral, vaste intermédiaire", fausses: ["Biceps fémoral, semi-tendineux, semi-membraneux", "Pectiné, gracile, grand adducteur", "Moyen fessier, petit fessier, tenseur du fascia lata"], exp: "La fiche cite les trois vastes sous le titre « Quadriceps ». Le quadriceps a 4 chefs : droit antérieur + vaste médial, latéral et intermédiaire." },
-  { exo: "qm", cat: "technique", h: "consignes", q: "Quadriceps machine : comment étendre les jambes ?", bonne: "Les deux jambes ensemble, sans blocage", fausses: ["En verrouillant les genoux en fin de mouvement", "En donnant un coup pour lancer la charge", "Une jambe après l’autre"], exp: "« Étendre les deux jambes sans blocage ; freiner la flexion des jambes (descente) ; ne pas déposer la charge au cours de la série »." },
-  { exo: "trm", cat: "technique", h: "posture", q: "Triceps machine : position des bras au départ ?", bonne: "Coudes au corps, avant-bras à l’horizontale", fausses: ["Coudes écartés, bras au-dessus de la tête", "Bras tendus vers le bas", "Coudes en avant, à hauteur des épaules"], exp: "Posture : pieds décalés, jambes légèrement fléchies, abdos et fessiers contractés, « coudes au corps, avant-bras à l’horizontale »." },
-  { exo: "trm", cat: "technique", h: "consignes", q: "Triceps machine : que faut-il garder alignés ?", bonne: "Les mains et les avant-bras", fausses: ["Les coudes et les genoux", "Les épaules et les hanches", "Les mains et le menton"], exp: "« Étendre et fléchir les deux avant-bras ; garder les coudes au corps ; mains et avant-bras alignés »." },
-  // Relevé du bassin, élévation genoux
-  { exo: "rb", cat: "technique", h: "consignes", q: "Relevé du bassin au sol : comment redescendre ?", bonne: "Redescendre le bassin sans poser les fesses", fausses: ["Se laisser retomber et poser les fesses à chaque fois", "Redescendre en tendant les jambes", "Redescendre en levant les bras"], exp: "« Maintenir la position ; redescendre le bassin sans poser les fesses »." },
-  { exo: "rb", cat: "technique", h: "consignes", q: "Relevé du bassin au sol : comment monte-t-on ?", bonne: "Inspirer et décoller les fesses en poussant à fond sur les pieds", fausses: ["Tirer avec les bras", "Lancer les jambes vers le haut", "Pousser sur la tête et la nuque"], exp: "« Inspirer et décoller les fesses du sol en poussant à fond sur les pieds ». Posture : allongé sur le dos, bras le long du corps, genoux fléchis." },
-  { exo: "eg", cat: "technique", h: "posture", q: "Élévation genoux : quelle position du bassin ?", bonne: "En rétroversion, à conserver pendant tout l’exercice", fausses: ["En antéversion (bas du dos cambré)", "Libre, sans consigne", "En rétroversion au départ puis en antéversion en haut"], exp: "Posture : dos collé au dossier, bassin en rétroversion ; consigne : « conserver la rétroversion du bassin ». Rétroversion = bassin basculé vers l’arrière, cambrure effacée." },
-  { exo: "eg", cat: "technique", h: "consignes", q: "Élévation genoux : que ne faut-il PAS faire en descendant ?", bonne: "Toucher le mur avec les talons", fausses: ["Garder les genoux fléchis", "Garder le dos collé au dossier", "Garder les pointes de pieds entre les montants"], exp: "« Ne pas toucher le mur avec les talons en descendant (pointes de pieds entre les montants verticaux) »." },
-  // Poignets, traction verticale, développé incliné, élévation latérale
-  { exo: "ep", cat: "technique", h: "notes", q: "Extension des poignets à la barre : intérêt cité dans le cours ?", bonne: "Renforcer l’articulation du poignet", fausses: ["Développer les pectoraux", "Assouplir les épaules", "Renforcer les mollets"], exp: "« NB : excellent pour renforcer l’articulation du poignet »." },
-  { exo: "ep", cat: "technique", h: "posture", q: "Extension des poignets : position de départ ?", bonne: "Avant-bras sur les cuisses ou le banc, barre en pronation, poignets en flexion passive", fausses: ["Debout, bras tendus, barre en supination", "Couché sur le dos, barre au-dessus de la poitrine", "Assis, poignets déjà en extension, prise neutre"], exp: "Posture : « assis, les AB (avant-bras) reposant sur les cuisses ou le banc ; barre tenue en pronation ; poignets en flexion passive »." },
-  { exo: "tv", cat: "technique", h: "consignes", q: "Traction verticale : jusqu’où monte la barre ?", bonne: "Sous le menton, coudes vers l’extérieur", fausses: ["Au niveau du nombril, coudes au corps", "Au-dessus de la tête, bras tendus", "Au niveau du sternum, coudes collés au corps"], exp: "« Fléchir les bras, coudes vers l’extérieur, et amener la barre sous le menton ; freiner l’extension des bras »." },
-  { exo: "tv", cat: "technique", h: "posture", q: "Traction verticale : position des mains sur la barre ?", bonne: "Rapprochées", fausses: ["Très écartées (2 × la largeur des épaules)", "Aux deux extrémités de la barre", "Une main au-dessus de l’autre"], exp: "Posture : jambes légèrement fléchies, abdos et fessiers contractés, « mains rapprochées »." },
-  { exo: "di", cat: "technique", h: "consignes", q: "Développé incliné : que font les haltères pendant le mouvement ?", bonne: "Ils pivotent d’un quart de tour", fausses: ["Ils restent parallèles sans tourner", "Ils font un tour complet", "Ils se touchent en bas du mouvement"], exp: "« Les haltères pivotent d’un quart de tour pendant la flexion puis l’extension des bras »." },
-  { exo: "di", cat: "technique", h: "consignes", q: "Développé incliné : dans quel plan garder haltères et coudes ?", bonne: "Dans le plan des épaules (plan frontal)", fausses: ["Dans le plan des hanches", "Devant le visage", "Derrière la tête"], exp: "« Garder les haltères et les coudes dans le plan des épaules (plan frontale) »." },
-  { exo: "el", cat: "technique", h: "posture", tri: true, q: "Élévation latérale : flexion des bras au départ ?", bonne: "Légèrement fléchis (environ 15°)", fausses: ["Tendus et verrouillés (0°)", "Fléchis à 45°", "Fléchis à 90°"], exp: "Posture : assis sur un banc, pieds à plat, « bras légèrement fléchis » (le schéma indique 15°), prise neutre." },
-  { exo: "el", cat: "technique", h: "consignes", q: "Élévation latérale : que font les épaules ?", bonne: "Elles restent immobiles", fausses: ["Elles se haussent vers les oreilles", "Elles tournent vers l’avant", "Elles descendent à chaque élévation"], exp: "« Élever latéralement les 2 bras ; garder les épaules immobiles »." },
-  // Squat
-  { exo: "sq", cat: "technique", h: "posture", q: "Squat : où place-t-on la barre ?", bonne: "Sur les trapèzes", fausses: ["Sur les vertèbres du cou", "Dans les mains, bras tendus devant soi", "Au niveau des lombaires"], exp: "« Se glisser sous la barre et la placer sur les trapèzes », mains un peu plus écartées que les épaules, coudes en arrière." },
-  { exo: "sq", cat: "technique", h: "posture", tri: true, q: "Squat : de combien surélever les talons avec une planche ?", bonne: "2 à 3 cm", fausses: ["8 à 10 cm", "15 cm", "Jamais : talons toujours à plat"], exp: "« Reculer et se placer talons surélevés de 2 à 3 cm par une planche (sécurité pour le dos) »." },
-  { exo: "sq", cat: "technique", h: "consignes", q: "Squat : où est le poids du corps ?", bonne: "Sur les talons", fausses: ["Sur la pointe des pieds", "Sur le bord externe des pieds", "Sur les orteils, talons décollés"], exp: "« Poids du corps sur les talons »." },
-  { exo: "sq", cat: "technique", h: "consignes", q: "Squat : comment finit-on l’extension des jambes ?", bonne: "Sans verrouiller les genoux (éviter l’hyperextension)", fausses: ["En verrouillant fort les genoux", "En sautant", "En montant sur la pointe des pieds"], exp: "« Étendre les jambes sans les verrouiller (éviter l’hyperextension) »." },
-  { exo: "sq", cat: "technique", h: "consignes", q: "Squat : position du bassin pendant la flexion ?", bonne: "Légère antéversion", fausses: ["Rétroversion, dos arrondi", "Forte antéversion, dos très cambré", "Aucune consigne sur le bassin"], exp: "« Flexion des jambes : légère antéversion du bassin ; inclinaison du tronc vers l’avant ; poids du corps sur les talons »." },
-  { exo: "sq", cat: "technique", h: "consignes", q: "Squat : que ne faut-il PAS faire en bas du mouvement ?", bonne: "S’asseoir sur le banc", fausses: ["Garder le poids sur les talons", "Incliner le tronc vers l’avant", "Garder une légère antéversion du bassin"], exp: "« Ne pas s’asseoir sur le banc »." },
-  { exo: "sq", cat: "vocab", h: "notes", q: "Quel squat aborder en premier avec des débutants ?", bonne: "Le squat nuque", fausses: ["Le squat clavicule", "Le squat complet", "Le squat partiel"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "muscles", h: "notes", q: "Quel squat sollicite le plus les fessiers (fessiers +++) ?", bonne: "Le squat complet", fausses: ["Le squat nuque", "Le squat clavicule", "Le squat partiel"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "muscles", h: "notes", q: "Le squat clavicule sollicite surtout…", bonne: "Les quadriceps (+++)", fausses: ["Les fessiers (+++)", "Les ischio-jambiers (+++)", "Les mollets (+++)"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "muscles", h: "notes", q: "Le squat partiel sollicite surtout…", bonne: "Les quadriceps (+++)", fausses: ["Les fessiers (+++)", "Les adducteurs (+++)", "Les abdominaux (+++)"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "muscles", h: "notes", q: "Pourquoi le squat complet sollicite-t-il davantage les fessiers ?", bonne: "Amplitude complète : fessiers et quadriceps sont étirés avant la contraction, en passant la parallèle au sol", fausses: ["Parce que la barre est posée sur les clavicules", "Parce qu’on ne descend que de quelques centimètres", "Parce que les talons sont décollés du sol"], exp: EXP_SQUATS },
-  { exo: "sq", cat: "vocab", h: "notes", q: "Quel est l’intérêt du squat nuque ?", bonne: "Position très facile à obtenir", fausses: ["Quadriceps +++", "Fessiers +++ grâce à l’amplitude complète", "Il ne travaille que les mollets"], exp: EXP_SQUATS },
-  { exo: "sqe", cat: "technique", h: "posture", q: "Squat jambes écartées : comment placer les pieds ?", bonne: "Jambes largement écartées, pointes de pieds tournées vers l’extérieur", fausses: ["Pieds serrés, pointes vers l’intérieur", "Pieds écartés largeur du bassin, pointes droites", "Un pied devant l’autre"], exp: "Posture : « idem que le squat ; les jambes sont largement écartées ; pointes de pieds tournées vers l’extérieur »." },
-  // Bras
-  { exo: "tub", cat: "technique", h: "consignes", q: "Triceps un bras : où garder le bras ?", bonne: "Collé à l’oreille", fausses: ["Le long du corps", "Tendu devant soi à l’horizontale", "Derrière le dos"], exp: "« Fléchir et étendre le bras ; garder le bras collé à l’oreille ». La main libre est en appui sur le banc, derrière le dos." },
-  { exo: "bm", cat: "technique", h: "consignes", q: "Biceps machine : que ne faut-il PAS faire ?", bonne: "Tirer les épaules vers l’arrière", fausses: ["Rester assis", "Contrôler le retour", "Fléchir les deux bras ensemble"], exp: "« Fléchir les deux bras en restant assis ; ne pas tirer les épaules vers l’arrière ; contrôler le retour »." },
-  // Extension des pieds
-  { exo: "xp", cat: "technique", h: "posture", q: "Extension des pieds : comment se placer sur la marche ?", bonne: "Moitié avant des pieds sur la marche, jambes tendues", fausses: ["Talons sur la marche, pointes dans le vide", "Pieds entiers sur la marche, genoux fléchis", "Pieds au sol, genoux fléchis à 90°"], exp: "« Moitié avant des pieds sur une marche ; jambes tendues afin de solliciter principalement le triceps sural »." },
-  { exo: "xp", cat: "technique", h: "consignes", q: "Extension des pieds : jusqu’où descend-on ?", bonne: "En deçà de l’horizontale (talons plus bas que la marche)", fausses: ["Jusqu’à l’horizontale seulement", "On ne descend pas : on reste sur la pointe des pieds", "Jusqu’à fléchir les genoux"], exp: "« Monter sur pointes des pieds (extension chevilles) ; descendre en fléchissant la cheville (en deçà de l’horizontale) »." },
-  { exo: "xp", cat: "muscles", h: "posture", q: "Extension des pieds : pourquoi garder les jambes tendues ?", bonne: "Pour solliciter principalement le triceps sural", fausses: ["Pour solliciter les quadriceps", "Pour soulager le dos", "Pour travailler les ischio-jambiers"], exp: "Triceps sural = gastrocnémiens (jumeaux) + soléaire : le muscle du mollet." },
-  // Arrière des épaules
-  { exo: "aep", cat: "technique", h: "posture", q: "Arrière des épaules aux poulies côte à côte : comment saisir les poignées ?", bonne: "Poignée droite à la main gauche, poignée gauche à la main droite", fausses: ["Poignée droite à la main droite, poignée gauche à la main gauche", "Les deux poignées dans la même main", "Les poignées derrière la tête"], exp: "Posture : debout face aux poulies, bras tendus en avant, câbles croisés : poignée droite à la main gauche et inversement." },
-  { exo: "aep", exos: ["aep", "aem"], cat: "technique", h: "notes", q: "Arrière des épaules : quel intérêt le cours cite-t-il ?", bonne: "Rééquilibre postural", fausses: ["Assouplir les hanches", "Renforcer les mollets", "Travailler le cardio"], exp: "« Rééquilibre postural ». Muscles : deltoïde postérieur, infra-épineux, petit rond, puis trapèze et rhomboïdes en fin de mouvement." },
-  { exo: "aem", cat: "technique", h: "consignes", q: "Arrière des épaules à la machine : que faire en fin de mouvement ?", bonne: "Resserrer les omoplates", fausses: ["Hausser les épaules", "Lâcher les poignées", "Arrondir le dos"], exp: "« Écarter les bras ; resserrer les omoplates en fin de mouvement » (c’est là que travaillent trapèze et rhomboïdes)." },
-  // Abdos
-  { exo: "aa", cat: "technique", h: "posture", tri: true, q: "Abdos alternatifs : angle de la jambe tendue ?", bonne: "30 à 45°", fausses: ["0° (posée au sol)", "60 à 70°", "90° (verticale)"], exp: "Posture : « une jambe tendue à 30-45 ; l’autre fléchie, talon à hauteur du genou de la jambe tendue ; les mains soutiennent la tête »." },
-  { exo: "aa", cat: "technique", h: "consignes", q: "Abdos alternatifs : quel mouvement ?", bonne: "Tourner uniquement le tronc, coude vers le genou opposé, sans se redresser", fausses: ["Se redresser complètement à chaque fois", "Amener le coude vers le genou du même côté", "Tirer sur la nuque avec les mains"], exp: "« Rotations du tronc : aller vers le genou opposé avec le coude tout en fléchissant la jambe ; uniquement tourner le tronc, ne pas se redresser ; ne pas tirer sur la nuque »." },
-  { exo: "aa", cat: "technique", h: "posture", q: "Abdos alternatifs : pourquoi les mains soutiennent-elles la tête ?", bonne: "Pour éviter l’hyperflexion de la nuque", fausses: ["Pour tirer sur la tête et monter plus haut", "Pour travailler les bras", "Pour bloquer la respiration"], exp: "« Les mains soutiennent la tête (éviter l’hyper flexion de la nuque) » et « ne pas tirer sur la nuque »." },
-  { exo: "rbs", cat: "technique", h: "consignes", q: "Relevé du buste au sol : comment relève-t-on le buste ?", bonne: "En arrondissant le dos, sans reposer le buste entre les répétitions", fausses: ["Dos bien droit et plat", "En tirant sur la nuque", "En se reposant au sol à chaque répétition"], exp: "« Relever le buste en arrondissant le dos ; revenir à la position initiale ; sans reposer le buste »." },
-  { exo: "rbs", cat: "muscles", h: "muscles", q: "Relevé du buste au sol : quand les obliques travaillent-ils ?", bonne: "Si on fait un mouvement latéral", fausses: ["Jamais", "Uniquement pendant l’inspiration", "Seulement si les jambes sont tendues"], exp: "La fiche note « Obliques (si mvt latéral) »." },
-  // Charges
-  { cat: "charges", q: "Quel exercice a la charge de départ la plus lourde ?", bonne: "Presse assise", fausses: ["Squat", "Traction nuque", "Développé couché"], exp: "Presse assise : filles 48 à 56 kg, garçons 64 à 72 kg. Squat : filles 20 kg, garçons 30 à 40 kg. Traction nuque : 15 à 25 / 25 à 35 kg. Développé couché : 10 à 15 / 15 à 20 kg.", exo: "pa", exos: ["pa", "sq", "tn", "dc"], h: "charge" },
-  { exo: "el", exos: ["el", "di", "tub", "step"], cat: "charges", h: "charge", q: "Quel exercice a la charge de départ la plus légère ?", bonne: "Élévation latérale", fausses: ["Développé incliné", "Triceps un bras", "Stepping une jambe"], exp: "Élévation latérale : filles 1 à 2 kg, garçons 3 à 5 kg. Développé incliné : 2 à 4 / 4 à 8 kg. Triceps un bras : 2 à 3 / 4 à 6 kg. Stepping : 2 à 4 / 4 à 10 kg." },
-  // Règles générales
-  { cat: "souffle", q: "Règle générale du cours : quand expire-t-on ?", bonne: "À la fin de la phase d’effort (quand on pousse, tire ou soulève)", fausses: ["Au début du freinage (retour)", "Jamais : on bloque la respiration", "Uniquement entre deux séries"], exp: REGLE_SOUFFLE },
-  { cat: "souffle", q: "Règle générale : la phase de freinage (retour) se fait le plus souvent en…", bonne: "2 temps", fausses: ["1 temps", "4 temps", "Le plus vite possible"], exp: REGLE_RYTHME, ordre: ["1 temps", "2 temps", "4 temps", "Le plus vite possible"] },
-  { cat: "vocab", q: "Dans les rythmes du cours, « 1 temps » correspond à environ…", bonne: "1 seconde", fausses: ["5 secondes", "10 secondes", "Une série complète"], exp: "Fiche du développé couché : « Descendre la charge en 2 temps (2 secondes) ; la remonter en 1 ou 2 temps (1 ou 2 secondes) »." },
-  // Vocabulaire
-  { cat: "vocab", q: "Que veut dire « hyperlordose » ?", bonne: "Une cambrure excessive du bas du dos", fausses: ["Un dos trop arrondi au niveau des épaules", "Une inclinaison de la colonne sur le côté", "Un blocage de la respiration pendant l’effort"], exp: "Hyperlordose = creux lombaire trop marqué. Le cours cherche à l’éviter au développé couché (jambes croisées, hanches et genoux à 90°), aux fentes (gainage) et au leg curl (contracter les abdominaux)." },
-  { cat: "vocab", q: "Une prise en pronation, c’est…", bonne: "Paumes tournées vers le bas (dos des mains vers le haut)", fausses: ["Paumes tournées vers le haut", "Paumes face à face, pouces vers le haut", "Une main vers le haut, l’autre vers le bas"], exp: EXP_PRISES },
-  { cat: "vocab", q: "Une prise neutre, c’est…", bonne: "Paumes face à face, pouces vers le haut", fausses: ["Paumes vers le bas", "Paumes vers le haut", "Mains croisées l’une sur l’autre"], exp: EXP_PRISES },
-  { cat: "vocab", q: "Le bassin en rétroversion, c’est…", bonne: "Bassin basculé vers l’arrière : la cambrure lombaire s’efface", fausses: ["Bassin basculé vers l’avant : le bas du dos se creuse", "Bassin tourné sur le côté", "Bassin décollé du support"], exp: "Rétroversion : demandée à l’élévation des genoux. Antéversion (bascule vers l’avant) : légère au squat." },
-  { exo: "xp", cat: "muscles", h: "muscles", q: "Le triceps sural regroupe…", bonne: "Les gastrocnémiens (jumeaux) et le soléaire", fausses: ["Les trois chefs du triceps du bras", "Le biceps fémoral et le semi-tendineux", "Le droit antérieur et les vastes"], exp: "C’est le muscle du mollet, travaillé à l’extension des pieds (jambes tendues). Les gastrocnémiens sont aussi cités au stepping." },
-  { exo: "qm", cat: "muscles", h: "muscles", q: "Le quadriceps est formé de…", bonne: "Droit antérieur, vaste médial, vaste latéral, vaste intermédiaire", fausses: ["Biceps fémoral, semi-tendineux, semi-membraneux, gracile", "Grand, moyen et petit fessier, tenseur du fascia lata", "Pectiné, court, long et grand adducteur"], exp: "Quatre chefs. La fiche « quadriceps machine » cite les trois vastes." },
-  { cat: "vocab", q: "Dans les fiches, que signifie « AB » (ex. « les AB reposant sur les cuisses ») ?", bonne: "Avant-bras", fausses: ["Abdominaux", "Abducteurs", "Articulation du bassin"], exp: "Extension des poignets : « les AB reposant sur les cuisses ou banc ». Dips : « fléchir complètement les AB pour amener la poitrine au niveau des barres »." },
-];
-
-// Questions rédigées construites à partir de listes (exceptions)
-QR.push({ cat: "souffle", gen: () => {
-  const bonnes = EXOS.filter(e => dansPerimetre(e) && e.resp && e.resp.type === "adeq");
-  const fausses = prendre(EXOS.filter(e => dansPerimetre(e) && e.resp && e.resp.type === "fin"), 3);
-  if (!bonnes.length || !assez(fausses, 3)) return null;
-  const bonne = hasard(bonnes);
-  return Q({ cle: "G:adeq:" + bonne.id, type: "H", cat: "souffle", exo: null,
-    texte: "Pour quel exercice la respiration est-elle « en adéquation avec les mouvements de la cage thoracique » ?",
-    options: [{ t: bonne.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
-    exp: "<p>Trois fiches donnent cette respiration : <b>redressement du tronc, traction verticale, élévation latérale</b>. Pour les autres, on expire à la fin de l’effort.</p>", fiche: { id: bonne.id, h: "respiration" } });
-} });
-QR.push({ cat: "souffle", gen: () => {
-  const bonnes = [EXO.fm, EXO.fa].filter(dansPerimetre);
-  const fausses = prendre(EXOS.filter(e => dansPerimetre(e) && e.resp && e.resp.type === "fin"), 3);
-  if (!bonnes.length || !assez(fausses, 3)) return null;
-  const bonne = hasard(bonnes);
-  return Q({ cle: "G:freinage", type: "H", cat: "souffle", exo: null,
-    texte: "Dans quel exercice expire-t-on à la descente des hanches, c’est-à-dire au freinage ?",
-    options: [{ t: bonne.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
-    exp: "<p>Les fentes (marchées et alternées) : « expiration à la descente des hanches (= freinage) ». Pour les autres exercices proposés, on expire à la fin de l’effort.</p>", fiche: { id: bonne.id, h: "respiration" } });
-} });
-QR.push({ cat: "souffle", gen: () => {
-  const fausses = prendre(EXOS.filter(e => dansPerimetre(e) && e.rythme && e.rythme.ph && e.id !== "rt"), 3);
-  if (!dansPerimetre(EXO.rt) || !assez(fausses, 3)) return null;
-  return Q({ cle: "G:2et2", type: "H", cat: "souffle", exo: null,
-    texte: "Pour quel exercice monte-t-on en 2 temps ET descend-on en 2 temps ?",
-    options: [{ t: EXO.rt.nom, ok: true }, ...fausses.map(x => ({ t: x.nom, ok: false }))],
-    exp: `<p>Redressement du tronc : « monter en 2 temps, descendre en 2 temps ».</p><ul>${fausses.map(x => `<li><b>${esc(x.nom)}</b> : ${esc(x.rythme.txt)}</li>`).join("")}</ul>`, fiche: { id: "rt", h: "rythme" } });
-} });
-
-function genererH(h, i) {
-  if (h.gen) return h.gen();
-  const q = Q({ cle: "H" + i, type: "H", cat: h.cat, exo: h.exo || null, texte: h.q, tri: !!h.tri, fixe: !!h.ordre,
-    options: [{ t: h.bonne, ok: true }, ...h.fausses.map(t => ({ t, ok: false }))],
-    exp: h.exp.startsWith("<") ? h.exp : `<p>${h.exp}</p>`,
-    fiche: h.exo ? { id: h.exo, h: h.h } : null });
-  if (q && h.ordre) q.options.sort((a, b) => h.ordre.indexOf(a.t) - h.ordre.indexOf(b.t));
-  return q;
-}
-
-/* =============================================================
-   Tirage d’une série
-   ============================================================= */
-// f.exo : une seule fiche (ou "memo" pour « À retenir ») ; f.exos : les fiches cochées ; sinon f.zones
-function construireCandidats(f) {
-  // tests muscles : une question par exercice, chacun une seule fois
-  // (« muscles » : MX, cocher les muscles ; « nom » : MN, écrire l’exercice à partir de ses muscles)
-  if (f.donner) {
-    const type = f.donner === "nom" ? "MN" : "MX";
-    return EXOS.filter(e => f.exos ? f.exos.has(e.id) : f.zones.has(e.zone))
-      .map(e => ({ k: type + ":" + e.id, type, exo: e.id, cat: "muscles", poids: 1 }));
-  }
-  const c = [];
-  for (const e of EXOS) {
-    if (f.exo ? e.id !== f.exo : f.exos ? !f.exos.has(e.id) : !f.zones.has(e.zone)) continue;
-    for (const [type, info] of Object.entries(TYPES)) {
-      if (!f.cats.has(info.cat) || !info.ok(e)) continue;
-      c.push({ k: type + ":" + e.id, type, exo: e.id, cat: info.cat, poids: info.poids * (e.poids || 1) });
-    }
-  }
-  QR.forEach((h, i) => {
-    if (!f.cats.has(h.cat)) return;
-    const lies = h.exos || (h.exo ? [h.exo] : []);
-    // une question sans fiche (règle générale, vocabulaire) appartient à « À retenir »
-    if (f.exo) { if (f.exo === "memo" ? lies.length : !lies.includes(f.exo)) return; }
-    else if (f.exos) { if (lies.length ? !lies.every(id => f.exos.has(id)) : !f.exos.has("memo")) return; }
-    else if (lies.length && !lies.some(id => f.zones.has(EXO[id].zone))) return;
-    c.push({ k: "H" + i, type: "H", idx: i, exo: h.exo || null, cat: h.cat, poids: 1.5 });
+/* ---------- question pool ---------- */
+function fill(t,row){return t.replace(/\{(\w+)\}/g,(m,k)=>row[k]??'')}
+function buildPool(c){
+  const P=[];
+  c.questions.forEach((q,i)=>{
+    if(q.vf)P.push({id:'h'+i,chap:q.chap,kind:'vf',q:q.q,v:q.v,e:q.e||''});
+    else P.push({id:'h'+i,chap:q.chap,kind:'qcm',q:q.q,good:q.r[0],bad:q.r.slice(1),e:q.e||''});
   });
-  return c;
-}
-
-function tirerPondere(pool) {
-  let total = pool.reduce((s, c) => s + c.poids, 0), r = Math.random() * total;
-  for (const c of pool) { r -= c.poids; if (r <= 0) return c; }
-  return pool[pool.length - 1];
-}
-
-const genererCandidat = c => c.type === "H" ? genererH(QR[c.idx], c.idx) : GEN[c.type](EXO[c.exo]);
-
-function tirerQuestion(s) {
-  const nbExos = new Set(s.candidats.map(c => c.exo).filter(Boolean)).size || 1;
-  const longueur = s.total === Infinity ? 40 : s.total;
-  const maxParExo = s.filtre.exo ? Infinity : Math.max(2, Math.ceil(longueur / nbExos) + 1);
-  // une seule fiche dans la série : forcément plusieurs questions de suite sur le même exercice
-  const seul = s.filtre.exo || nbExos <= 1;
-  for (let essai = 0; essai < 300; essai++) {
-    const pool = s.candidats.filter(c => !s.utilises.has(c.k) &&
-      (seul || !c.exo || (c.exo !== s.dernierExo && (s.parExo[c.exo] || 0) < maxParExo)));
-    if (!pool.length) {
-      if (!s.utilises.size) return null;
-      s.utilises.clear(); s.parExo = {};
-      // série « mes fiches » : jamais deux fois la même question, elle s’arrête quand il n’y en a plus de nouvelle
-      if (!s.sansRepet) { const derniere = s.q && s.q.cle; s.cles.clear(); if (derniere) s.cles.add(derniere); }
-      continue;
-    }
-    const c = tirerPondere(pool);
-    s.utilises.add(c.k);
-    const q = genererCandidat(c);
-    if (!q || s.cles.has(q.cle)) continue;
-    s.cles.add(q.cle);
-    if (c.exo) s.parExo[c.exo] = (s.parExo[c.exo] || 0) + 1;
-    s.dernierExo = c.exo;
-    return q;
-  }
-  return null;
-}
-
-// Même question, propositions remélangées (pour « refaire mes erreurs »)
-function rebattre(q) {
-  const copie = { ...q, options: q.options.map(o => ({ ...o })) };
-  if (q.assoc) copie.assoc = { exos: melange(q.assoc.exos), lignes: melange(q.assoc.lignes) };
-  if (!q.tri && !q.fixe && !q.alpha) copie.options = melange(copie.options);
-  return copie;
-}
-
-/* =============================================================
-   Affichage
-   ============================================================= */
-const $ = id => document.getElementById(id);
-// S.connues : fiches que l’on dit connaître (ids d’EXOS) ; rien n’est enregistré
-const S = { nb: 20, cats: new Set(Object.keys(CATS)), zones: new Set(Object.keys(ZONES)), mode: "toutes", connues: new Set(),
-  serie: null, derniersOpts: {} };
-const nomFiche = id => id === "memo" ? "À retenir" : EXO[id].nom;
-const VUES = ["accueil", "quiz", "fin", "fiches"];
-
-function afficherVue(v) {
-  VUES.forEach(n => { $("vue-" + n).hidden = n !== v; });
-  document.querySelectorAll(".onglets button").forEach(b => b.classList.toggle("actif", b.dataset.onglet === (v === "fiches" ? "fiches" : "accueil")));
-  window.scrollTo({ top: 0 });
-}
-
-function ficheHTML(e, h) {
-  const sec = (cle, titre, contenu) => contenu ? `<div class="f-sec${h === cle ? " surligne" : ""}"><h4>${titre}</h4>${contenu}</div>` : "";
-  const liste = a => a && a.length ? `<ul>${a.map(l => `<li>${esc(propre(l))}</li>`).join("")}</ul>` : "";
-  return `<div class="fiche-corps">` +
-    sec("muscles", "Muscles sollicités", `<div class="muscles">${e.muscles.map(m => `<span>${esc(m)}</span>`).join("")}</div>`) +
-    sec("notes", "À noter", liste(e.notes)) +
-    // pas à l’examen : replié, ouvert seulement si la question porte dessus
-    `<details class="f-reste"${["posture", "consignes", "respiration", "rythme", "charge"].includes(h) ? " open" : ""}><summary>Le reste de la fiche (pas à l’examen)</summary>` +
-    sec("posture", "Posture de départ", liste(e.posture)) +
-    sec("consignes", "Consignes", liste(e.consignes)) +
-    sec("respiration", "Respiration", e.resp ? `<p>${esc(e.resp.txt)}</p>` : "") +
-    sec("rythme", "Rythme", e.rythme ? `<p>${esc(e.rythme.txt)}</p>` : "") +
-    sec("charge", "Charge de départ", e.charge ? `<p>Filles : <b>${esc(e.charge.f)}</b> · Garçons : <b>${esc(e.charge.g)}</b></p>` : "") +
-    `</details>` +
-    `<p class="f-page">Cours, page ${e.page}</p></div>`;
-}
-
-function demarrer(opts = {}) {
-  S.derniersOpts = opts.liste ? S.derniersOpts : opts;
-  const miennes = !opts.exo && !opts.liste && S.mode === "miennes";
-  const filtre = { cats: opts.exo ? new Set(Object.keys(CATS)) : opts.donner ? new Set(["muscles"]) : new Set(S.cats), zones: new Set(S.zones), exo: opts.exo || null,
-    exos: miennes ? new Set(S.connues) : null, donner: opts.donner || null };
-  PERIMETRE = miennes ? new Set([...S.connues].filter(id => EXO[id])) : null;
-  const candidats = opts.liste ? [] : construireCandidats(filtre);
-  // le test « donner les muscles » passe une fois sur chaque exercice, quel que soit le nombre de questions choisi
-  const total = opts.liste ? opts.liste.length : opts.exo ? 10 : opts.donner ? candidats.length : (S.nb || Infinity);
-  const s = { filtre, total, liste: opts.liste || null, index: 0, score: 0, reponses: [],
-    candidats, utilises: new Set(), cles: new Set(), parExo: {}, dernierExo: null,
-    q: null, repondu: false, selection: new Set(), enCours: true, sansRepet: miennes || !!opts.donner, epuise: false };
-  if (!s.liste && !s.candidats.length) {
-    afficherVue("accueil");
-    $("avert-choix").textContent = miennes
-      ? "Aucune question sur tes fiches : coche d’autres fiches."
-      : "Aucune question pour ce choix : ajoute une partie du corps.";
-    $("avert-choix").hidden = false;
-    return;
-  }
-  S.serie = s;
-  afficherVue("quiz");
-  prochaine();
-}
-
-function prochaine() {
-  const s = S.serie;
-  if (s.total !== Infinity && s.index >= s.total) return terminer();
-  const q = s.liste ? rebattre(s.liste[s.index]) : tirerQuestion(s);
-  if (!q) { s.epuise = s.sansRepet; return terminer(); }
-  s.q = q; s.repondu = false; s.selection = new Set();
-  rendreQuestion();
-}
-
-function rendreQuestion() {
-  const s = S.serie, q = s.q;
-  const num = s.index + 1;
-  $("compteur").textContent = s.total === Infinity ? `Question ${num}` : `Question ${num} / ${s.total}`;
-  $("score-live").textContent = `${s.score} ✓`;
-  $("prog").style.width = s.total === Infinity ? "100%" : `${(s.index / s.total) * 100}%`;
-  $("q-cat").textContent = CATS[q.cat];
-  const exo = q.exo ? EXO[q.exo] : null;
-  // le nom de l’exercice n’est pas affiché quand c’est lui la réponse
-  const cache = ["M2", "M3", "I1", "CH2", "AS", "MN"].includes(q.type);
-  $("q-exo").textContent = exo && !cache ? exo.nom : "";
-  $("q-exo").hidden = !exo || cache;
-  $("q-texte").textContent = q.texte;
-  const ul = $("q-lignes");
-  if (q.lignes) {
-    ul.innerHTML = q.lignes.map(l => `<li><small>${esc(l.etiquette)}</small>${esc(l.t)}</li>`).join("");
-    ul.hidden = false;
-  } else { ul.hidden = true; ul.innerHTML = ""; }
-  $("q-muscles").hidden = !q.muscles;
-  $("q-muscles").innerHTML = q.muscles ? q.muscles.map(m => `<span>${esc(m)}</span>`).join("") : "";
-  $("q-multi").hidden = !q.multi && !q.assoc;
-  $("q-multi").textContent = q.assoc ? "Pour chaque liste, choisis l’exercice, puis valide."
-    : q.banque ? "Coche tous les muscles de la fiche, puis valide." : "Plusieurs réponses : coche toutes les bonnes puis valide.";
-  const box = $("q-options");
-  box.innerHTML = "";
-  box.classList.toggle("banque", !!q.banque);
-  if (q.assoc) {
-    s.assocChoix = q.assoc.lignes.map(() => null);
-    box.innerHTML = `<div class="assoc">${q.assoc.lignes.map((id, l) =>
-      `<div class="as-ligne" data-l="${l}"><div class="as-muscles"><small>Muscles ${l + 1}</small>${esc(EXO[id].muscles.join(" · "))}</div><div class="as-choix">` +
-      q.assoc.exos.map((x, k) => `<button type="button" class="puce as-btn" data-l="${l}" data-k="${k}" aria-pressed="false">${esc(EXO[x].nom)}</button>`).join("") +
-      `</div></div>`).join("")}</div>`;
-  }
-  q.options.forEach((op, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "opt";
-    b.dataset.i = i;
-    b.setAttribute("aria-pressed", "false");
-    b.innerHTML = `<span class="lettre">${q.type === "VF" ? op.t.charAt(0) : String.fromCharCode(65 + i)}</span><span>${esc(op.t)}</span><span class="signe"></span>`;
-    b.addEventListener("click", () => choisir(i));
-    box.appendChild(b);
-  });
-  $("btn-valider").hidden = !q.multi && !q.assoc;
-  $("btn-valider").disabled = true;
-  $("q-retour").hidden = true;
-  $("q-retour").innerHTML = "";
-  $("btn-suivant").hidden = true;
-  $("btn-terminer").hidden = true;
-  if (window.scrollY > 120) $("vue-quiz").scrollIntoView({ block: "start" });
-}
-
-function choisir(i) {
-  const s = S.serie;
-  if (!s || s.repondu) return;
-  if (i < 0 || i >= s.q.options.length) return;
-  if (s.q.multi) {
-    if (s.selection.has(i)) s.selection.delete(i); else s.selection.add(i);
-    document.querySelectorAll("#q-options .opt").forEach(b => b.setAttribute("aria-pressed", s.selection.has(+b.dataset.i) ? "true" : "false"));
-    $("btn-valider").disabled = s.selection.size === 0;
-    return;
-  }
-  valider(new Set([i]));
-}
-
-// Association : un exercice ne va qu’à une liste, le choisir ailleurs le retire de l’autre liste
-function choisirAssoc(l, k) {
-  const s = S.serie;
-  if (!s || s.repondu || !s.q.assoc) return;
-  s.assocChoix = s.assocChoix.map((v, i) => i === l ? (v === k ? null : k) : (v === k ? null : v));
-  document.querySelectorAll("#q-options .as-btn").forEach(b => b.setAttribute("aria-pressed", s.assocChoix[+b.dataset.l] === +b.dataset.k));
-  $("btn-valider").disabled = s.assocChoix.some(v => v === null);
-}
-
-function valider(choisis) {
-  const s = S.serie, q = s.q;
-  const ok = q.assoc ? q.assoc.lignes.every((id, l) => q.assoc.exos[s.assocChoix[l]] === id)
-    : q.options.every((op, i) => op.ok === choisis.has(i));
-  s.repondu = true;
-  if (ok) s.score++;
-  s.reponses.push({ q, ok, choix: q.assoc ? s.assocChoix.slice() : [...choisis] });
-  s.index++;
-
-  document.querySelectorAll("#q-options .as-ligne").forEach(div => {
-    const l = +div.dataset.l, bon = q.assoc.lignes[l], juste = q.assoc.exos[s.assocChoix[l]] === bon;
-    div.classList.add(juste ? "juste" : "faux");
-    div.querySelectorAll(".as-btn").forEach(b => {
-      const k = +b.dataset.k;
-      b.disabled = true;
-      if (q.assoc.exos[k] === bon) b.classList.add("juste");
-      else if (s.assocChoix[l] === k) b.classList.add("faux");
+  (c.tables||[]).forEach(t=>{
+    t.lignes.forEach(row=>{
+      t.champs.forEach(ch=>{
+        const val=row[ch.k];if(!val)return;
+        const others=[...new Set(t.lignes.filter(r=>r[ch.k]&&r[ch.k]!==val).map(r=>r[ch.k]))];
+        if(others.length<3)return;
+        P.push({id:`t:${t.id}:${row[t.cle]}:${ch.k}:f`,chap:t.chap,kind:'qcm',q:fill(ch.q,row),good:val,bad:null,pool:others,e:row.n||'',tag:t.titre});
+        const names=t.lignes.filter(r=>r[ch.k]!==val).map(r=>r[t.cle]);
+        P.push({id:`t:${t.id}:${row[t.cle]}:${ch.k}:r`,chap:t.chap,kind:'qcm',q:fill(ch.rq,row),good:row[t.cle],bad:null,pool:names,e:'',tag:t.titre});
+        P.push({id:`t:${t.id}:${row[t.cle]}:${ch.k}:v`,chap:t.chap,kind:'vfg',row,ch,others,tag:t.titre,cle:t.cle});
+      });
     });
   });
-  document.querySelectorAll("#q-options .opt").forEach(b => {
-    const i = +b.dataset.i, op = q.options[i], pris = choisis.has(i);
-    b.disabled = true;
-    b.setAttribute("aria-pressed", "false");
-    const signe = b.querySelector(".signe");
-    if (op.ok && pris) { b.classList.add("juste"); signe.textContent = "✓"; }
-    else if (op.ok) { b.classList.add("juste"); if (q.multi) { b.classList.add("manque"); signe.textContent = "oublié"; } else signe.textContent = "✓ bonne réponse"; }
-    else if (pris) { b.classList.add("faux"); signe.textContent = "✗"; }
-    else b.classList.add("terne");
+  (c.schemas||[]).filter(s=>s.mode==='numeros').forEach(s=>{
+    const labels=[...new Set(s.legende.map(l=>l[1]))];
+    s.legende.forEach(([n,lab])=>{
+      P.push({id:`s:${s.id}:${n}`,chap:s.chap,kind:'qcm',q:`Que désigne le n° ${n} ?`,good:lab,bad:null,pool:labels.filter(x=>x!==lab),img:s,e:'',tag:s.titre,schema:true});
+    });
   });
-
-  const bonnes = q.options.filter(o => o.ok).map(o => o.t);
-  let html = `<div class="verdict ${ok ? "ok" : "ko"}">${ok ? "✓ Bonne réponse" : "✗ Raté"}</div>`;
-  if (q.banque) {
-    const nb = q.options.filter(o => o.ok).length, trouves = q.options.filter((o, i) => o.ok && choisis.has(i)).length;
-    const trop = q.options.filter((o, i) => !o.ok && choisis.has(i)).length;
-    html += `<p class="bonne-rep">Muscles trouvés : <b>${trouves} / ${nb}</b>${trop ? ` · en trop : <b>${trop}</b>` : ""}</p>`;
-  } else if (!ok && !q.assoc) html += `<p class="bonne-rep">${bonnes.length > 1 ? "Les bonnes réponses" : "La bonne réponse"} : <b>${esc(bonnes.join(" · "))}</b></p>`;
-  if (!ok && q.assoc) html += `<p class="bonne-rep">Les bonnes associations sont en vert.</p>`;
-  html += `<div class="exp">${q.exp}${sourcesHTML(q, choisis)}</div>`;
-  if (q.fiche && EXO[q.fiche.id]) html += `<details class="fiche-mini"><summary>Voir la fiche « ${esc(EXO[q.fiche.id].nom)} »</summary>${ficheHTML(EXO[q.fiche.id], q.fiche.h)}</details>`;
-  $("q-retour").innerHTML = html;
-  $("q-retour").hidden = false;
-  $("btn-valider").hidden = true;
-  const fini = s.total !== Infinity && s.index >= s.total;
-  $("btn-suivant").textContent = fini ? "Voir le bilan" : "Question suivante →";
-  $("btn-suivant").hidden = false;
-  $("btn-terminer").hidden = s.total !== Infinity;
-  $("score-live").textContent = `${s.score} ✓`;
-  if (s.total !== Infinity) $("prog").style.width = `${(s.index / s.total) * 100}%`;
-  requestAnimationFrame(() => {
-    const r = $("q-retour").getBoundingClientRect();
-    if (r.top > window.innerHeight - 140) window.scrollBy({ top: r.top - window.innerHeight * 0.45, behavior: "smooth" });
-  });
+  return P;
 }
-
-// D’où viennent les mauvaises propositions (postures et consignes)
-function sourcesHTML(q, choisis) {
-  if (!q.sources) return "";
-  const items = q.options.filter(o => !o.ok && o.src && EXO[o.src]);
-  if (!items.length) return "";
-  return `<p class="src" style="margin-top:8px">Les autres propositions viennent de :</p><ul class="src">${items.map(o => `<li>${esc(o.t)} → <b>${esc(EXO[o.src].nom)}</b></li>`).join("")}</ul>`;
+function weight(id){
+  const r=S.q[id];if(!r)return 3;
+  if(r.l===0)return 6;
+  return Math.max(.4,2/(1+r.ok));
 }
-
-function terminer() {
-  const s = S.serie;
-  s.enCours = false;
-  const n = s.reponses.length;
-  if (!n) {
-    afficherVue("accueil");
-    if (s.epuise) {
-      $("avert-choix").textContent = "Pas de question possible avec ces fiches : coche d’autres fiches.";
-      $("avert-choix").hidden = false;
-    }
-    return;
+function sample(items,n){
+  const a=items.map(x=>({x,k:Math.pow(Math.random(),1/weight(x.id))}));
+  a.sort((p,q)=>q.k-p.k);return a.slice(0,n).map(o=>o.x);
+}
+function materialize(it){
+  if(it.kind==='vfg'){
+    const truth=Math.random()<.5;
+    const val=truth?it.row[it.ch.k]:pick(it.others,1)[0];
+    const nm=it.row.D||it.row[it.cle];
+    return {id:it.id,chap:it.chap,kind:'vf',q:`${nm} — ${it.ch.l.toLowerCase()} : ${val}`,v:truth,e:truth?'':`${it.ch.l} : ${it.row[it.ch.k]}`,tag:it.tag};
   }
-  const pct = Math.round((s.score / n) * 100);
-  afficherVue("fin");
-  const c = 2 * Math.PI * 52;
-  const val = $("anneau-val");
-  val.style.strokeDasharray = c;
-  val.style.strokeDashoffset = c;
-  requestAnimationFrame(() => requestAnimationFrame(() => { val.style.strokeDashoffset = c * (1 - s.score / n); }));
-  $("anneau-txt").textContent = pct + "%";
-  $("fin-titre").textContent = pct >= 90 ? "Excellent, c’est maîtrisé !" : pct >= 70 ? "Bien joué !" : pct >= 50 ? "Ça vient !" : "Courage, on s’accroche";
-  $("fin-texte").textContent = `${s.score} bonne${s.score > 1 ? "s" : ""} réponse${s.score > 1 ? "s" : ""} sur ${n}. ` +
-    (pct >= 90 ? "Lance une autre série pour vérifier que ça tient." : pct >= 70 ? "Refais tes erreurs, puis une nouvelle série." : "Relis les erreurs ci-dessous, puis refais-les.");
-  const parCat = {};
-  s.reponses.forEach(r => { const k = r.q.cat; parCat[k] = parCat[k] || { ok: 0, n: 0 }; parCat[k].n++; if (r.ok) parCat[k].ok++; });
-  $("fin-themes").innerHTML = Object.keys(CATS).filter(k => parCat[k]).length < 2 ? "" : Object.keys(CATS).filter(k => parCat[k]).map(k =>
-    `<div class="pt-ligne"><span>${CATS[k]}</span><b>${parCat[k].ok} / ${parCat[k].n}</b><div class="pt-barre"><div style="width:${(parCat[k].ok / parCat[k].n) * 100}%"></div></div></div>`).join("");
-  $("fin-epuise").hidden = !s.epuise;
-  $("fin-epuise").textContent = `Tes fiches cochées ne donnent que ${n} question${n > 1 ? "s" : ""} différente${n > 1 ? "s" : ""}. ` +
-    "Coche d’autres fiches pour une série plus longue, ou entraîne-toi sur une seule fiche dans l’onglet Fiches.";
-  const erreurs = s.reponses.filter(r => !r.ok);
-  const exoId = S.derniersOpts.exo || null;
-  // fiches où il y a eu des erreurs (pas utile quand la série portait sur une seule fiche)
-  const parFiche = {};
-  if (!exoId) erreurs.forEach(r => { const id = r.q.exo || (r.q.fiche && r.q.fiche.id) || "memo"; parFiche[id] = (parFiche[id] || 0) + 1; });
-  const aRevoir = Object.entries(parFiche).sort((a, b) => b[1] - a[1]);
-  $("fin-arevoir").hidden = !aRevoir.length;
-  $("fin-arevoir").innerHTML = "Fiches à revoir : " + aRevoir.map(([id, nb]) =>
-    `<button type="button" class="lien-fiche" data-ouvrir="${id}">${esc(nomFiche(id))}</button> (${nb})`).join(", ");
-  $("fin-fiche").hidden = !exoId;
-  if (exoId) {
-    $("fin-fiche-txt").textContent = `Tu connais la fiche « ${nomFiche(exoId)} » ?`;
-    $("btn-fin-connue").dataset.connue = exoId;
-    $("btn-fin-connue").dataset.libelle = "Je connais cette fiche";
+  if(it.kind==='qcm'){
+    const bad=it.bad||pick(it.pool,3);
+    const opts=shuffle([it.good,...bad.slice(0,3)]);
+    return Object.assign({},it,{opts,ans:opts.indexOf(it.good)});
   }
-  $("btn-rejouer").textContent = exoId ? "Encore 10 questions sur cette fiche" : "Nouvelle série";
-  $("btn-reglages").textContent = exoId ? "Retour aux fiches" : "Changer les réglages";
-  majConnues();
-  $("btn-erreurs").hidden = !erreurs.length;
-  $("btn-erreurs").textContent = `Refaire mes erreurs (${erreurs.length})`;
-  $("carte-erreurs").hidden = !erreurs.length;
-  $("fin-erreurs").innerHTML = erreurs.map(r => {
-    if (r.q.assoc) {
-      const a = r.q.assoc;
-      return `<div class="erreur"><p class="e-q">${esc(r.q.texte)}</p><ul class="as-erreur">${a.lignes.map((id, l) => {
-        const donne = a.exos[r.choix[l]], bon = donne === id;
-        return `<li>${esc(EXO[id].muscles.join(" · "))} → <b class="${bon ? "ok" : "ko"}">${esc(EXO[donne].nom)}</b>${bon ? "" : ` (bonne réponse : <b class="ok">${esc(EXO[id].nom)}</b>)`}</li>`;
-      }).join("")}</ul><div class="exp">${r.q.exp}</div></div>`;
-    }
-    const donne = r.choix.map(i => r.q.options[i].t);
-    const bonnes = r.q.options.filter(o => o.ok).map(o => o.t);
-    return `<div class="erreur"><p class="e-q">${esc(r.q.texte)}${r.q.muscles ? " " + esc(r.q.muscles.join(", ")) : ""}</p>` +
-      (r.q.lignes ? `<ul class="lignes" style="margin:0 0 8px">${r.q.lignes.map(l => `<li><small>${esc(l.etiquette)}</small>${esc(l.t)}</li>`).join("")}</ul>` : "") +
-      `<p class="e-rep">Ta réponse : <b class="ko">${esc(donne.join(" · ") || "aucune")}</b></p>` +
-      `<p class="e-rep">Bonne réponse : <b class="ok">${esc(bonnes.join(" · "))}</b></p>` +
-      `<div class="exp">${r.q.exp}</div></div>`;
-  }).join("");
-  S.erreurs = erreurs.map(r => r.q);
+  return Object.assign({},it);
+}
+function record(id,ok){
+  const r=S.q[id]||{ok:0,ko:0,l:null};
+  ok?r.ok++:r.ko++;r.l=ok?1:0;S.q[id]=r;save();
+}
+function chapMastery(chap){
+  const ids=POOL.filter(p=>p.chap===chap).map(p=>p.id);
+  if(!ids.length)return 0;
+  let m=0;ids.forEach(id=>{const r=S.q[id];if(r&&r.l===1)m+=Math.min(1,r.ok/2)});
+  return Math.round(100*m/ids.length);
 }
 
-/* Fiches */
-function rendreFiches() {
-  const txt = norm($("fiche-cherche").value);
-  const zone = S.ficheZone || "tout";
-  const box = $("liste-fiches");
-  let html = "";
-  for (const [z, titre] of Object.entries(ZONES)) {
-    if (zone !== "tout" && zone !== z) continue;
-    const exos = EXOS.filter(e => e.zone === z && (!txt || norm(e.nom + " " + e.muscles.join(" ")).includes(txt)));
-    if (!exos.length) continue;
-    html += `<h3 class="groupe-titre">${titre}</h3>` + exos.map(e => {
-      const on = S.connues.has(e.id);
-      return `<details class="fiche" data-id="${e.id}"><summary><span class="f-nom">${esc(e.nom)}<span class="f-ok" data-badge="${e.id}"${on ? "" : " hidden"}>✓ connue</span></span><span class="f-resume">${esc(e.muscles.join(" · "))}</span></summary>${ficheHTML(e)}` +
-        `<div class="f-actions"><button type="button" class="btn-second" data-entrainer="${e.id}">S’entraîner sur cet exercice (10 questions)</button>` +
-        `<button type="button" class="btn-connue" data-connue="${e.id}" data-libelle="Je connais cette fiche" aria-pressed="${on}">${on ? "✓ " : ""}Je connais cette fiche</button></div></details>`;
-    }).join("");
+/* ---------- routing ---------- */
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  closeQuiz();closeViewer();
+  if(!h){CID='';home();return}
+  const it=LISTE.slice().sort((a,b)=>b.id.length-a.id.length).find(x=>h===x.id||h.startsWith(x.id+'-'));
+  if(!it){CID='';home();return}
+  const view=h.slice(it.id.length+1);
+  openCourse(it.id,view);
+}
+async function openCourse(id,view){
+  C=await loadCourse(id);if(!C){home();return}
+  if(CID!==id){POOL=buildPool(C);CID=id}
+  $('#ttl').textContent=C.court||C.titre;
+  $('#back').hidden=false;$('#nav').hidden=false;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  ({fiches:viewFiches,jouer:viewJouer,schemas:viewSchemas}[view]||viewCourse)();
+  window.scrollTo(0,0);
+}
+const go=v=>{location.hash=CID+(v?'-'+v:'')};
+
+/* ---------- home ---------- */
+function goalBlock(){
+  const t=S.days[today()]||0,p=Math.min(100,Math.round(100*t/GOAL));
+  return `<div class="goal"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h2>${t>=GOAL?'Objectif atteint !':'Objectif du jour'}</h2><small>${t} / ${GOAL} XP aujourd’hui · ${S.xp} XP au total</small></div></div>`;
+}
+function home(){
+  $('#ttl').textContent='Mes révisions';$('#back').hidden=true;$('#nav').hidden=true;
+  $('#app').innerHTML=`<section class="hero"><div class="wrap" style="padding:0">
+   <p>Un peu chaque jour, c’est ce qui marche.</p>${goalBlock()}</div></section>
+   <h2 class="sec">Mes cours</h2>
+   ${LISTE.map(c=>`<button class="course" data-c="${esc(c.id)}"><span class="dot ${COLORS[c.couleur]||'c-lav'}">${esc((c.court||c.titre).slice(0,2))}</span><span style="flex:1"><h3>${esc(c.titre)}</h3><small>${esc(c.matiere||'')}</small></span><span aria-hidden="true" style="font-size:22px;color:var(--soft)">›</span></button>`).join('')||'<p>Aucun cours trouvé.</p>'}
+   <div class="add"><b>Ajouter un cours</b><br>Envoie tes PDF à Claude en lui demandant de les ajouter à ce site : le nouveau cours apparaîtra ici, avec ses fiches et ses jeux.</div>`;
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.c});
+}
+
+/* ---------- course home ---------- */
+function viewCourse(){
+  const nS=(C.schemas||[]).length;
+  $('#app').innerHTML=`<section class="hero"><div class="wrap" style="padding:0"><h2 style="font-size:30px">${esc(C.titre)}</h2><p>${esc(C.matiere||'')}</p>${goalBlock()}</div></section>
+  <div class="grid">
+   <button class="tile c-mint" data-go="quiz"><i>⚡</i><b>Quiz rapide</b><small>10 questions mélangées</small></button>
+   <button class="tile c-peach" data-go="schema"><i>🦴</i><b>Schéma au hasard</b><small>${nS} schémas et coupes</small></button>
+   <button class="tile c-butter" data-go="vf"><i>⏱️</i><b>Vrai ou faux</b><small>60 secondes chrono</small></button>
+   <button class="tile c-sky" data-go="pairs"><i>🧩</i><b>Associations</b><small>Relie les paires</small></button>
+  </div>
+  <h2 class="sec">Ma maîtrise par chapitre</h2>
+  <div class="card prog">${C.chapitres.map(ch=>{const m=chapMastery(ch.id);return `<div>${esc(ch.titre)}<small>${m} %</small><div class="bar"><i style="width:${m}%"></i></div></div>`}).join('')}</div>
+  <p class="note">Une question compte comme maîtrisée quand tu l’as réussie deux fois de suite. Les questions ratées reviennent plus souvent.</p>`;
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>quick(b.dataset.go));
+}
+function quick(k){
+  if(k==='quiz')startQuiz({chaps:null,n:10});
+  else if(k==='vf')startVF(null);
+  else if(k==='pairs')startPairs(null);
+  else if(k==='schema'){const s=pick(C.schemas.filter(s=>s.mode!=='observer'),1)[0];openViewer(s)}
+}
+
+/* ---------- fiches ---------- */
+let fChap=null,fHide=false,fQ='';
+function chipsHTML(sel,all=true){
+  return `<div class="chips" role="group" aria-label="Chapitres">${all?`<button data-ch="" aria-pressed="${!sel}">Tout</button>`:''}${C.chapitres.map(c=>`<button data-ch="${c.id}" aria-pressed="${sel===c.id}">${esc(c.court||c.titre)}</button>`).join('')}</div>`;
+}
+function bloc(b){
+  if(b.t==='p')return `<p>${esc(b.x)}</p>`;
+  if(b.t==='key')return `<div class="key">${esc(b.x)}</div>`;
+  if(b.t==='ul')return `<ul>${b.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  if(b.t==='tab'){const st=b.h.length>2?' class="stack"':'';return `<table${st}><thead><tr>${b.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.r.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(b.h[i])}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+  return '';
+}
+function tableCards(t){
+  const secs=t.sections||[null];
+  return secs.map(s=>{
+    const rows=t.lignes.filter(r=>!s||r.s===s);
+    return `<details class="f"${fQ?' open':''}><summary>${esc(t.titre)}${s?' : '+esc(s):''}<em>${rows.length}</em></summary><div class="fb">${rows.map(r=>`<div class="mc" data-txt="${esc(Object.values(r).join(' ').toLowerCase())}"><h3>${esc(r[t.cle].charAt(0).toUpperCase()+r[t.cle].slice(1))}</h3>${r.groupe?`<span class="tag">${esc(r.groupe)}</span>`:''}<dl>${t.champs.filter(c=>c.k!=='groupe'&&r[c.k]).map(c=>`<dt>${esc(c.l)}</dt><dd>${esc(r[c.k])}</dd>`).join('')}${r.n?`<dt>Note</dt><dd>${esc(r.n)}</dd>`:''}</dl></div>`).join('')}</div></details>`;
+  }).join('');
+}
+function viewFiches(){
+  const fs=C.fiches.filter(f=>!fChap||f.chap===fChap);
+  const ts=(C.tables||[]).filter(t=>!fChap||t.chap===fChap);
+  $('#app').innerHTML=`${chipsHTML(fChap)}
+  <input class="search" id="fq" type="search" placeholder="Chercher (ex. ligne âpre, LCA…)" value="${esc(fQ)}">
+  <label class="toggle"><input type="checkbox" id="fh" ${fHide?'checked':''}> Cacher les réponses des cartes (tape pour révéler)</label>
+  <div id="fl" class="${fHide?'hideans':''}">
+  ${fs.map(f=>`<details class="f" data-txt="${esc((f.titre+' '+JSON.stringify(f.blocs)).toLowerCase())}"><summary>${esc(f.titre)}</summary><div class="fb">${f.blocs.map(bloc).join('')}</div></details>`).join('')}
+  ${ts.map(tableCards).join('')}
+  </div>`;
+  document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{fChap=b.dataset.ch||null;viewFiches()});
+  $('#fh').onchange=e=>{fHide=e.target.checked;$('#fl').classList.toggle('hideans',fHide)};
+  $('#fl').onclick=e=>{const d=e.target.closest('dd');if(d&&fHide)d.classList.toggle('vu')};
+  const filt=()=>{const q=fQ.trim().toLowerCase();
+    document.querySelectorAll('#fl > details').forEach(d=>{
+      if(d.querySelector('.mc')){let any=false;d.querySelectorAll('.mc').forEach(m=>{const ok=!q||m.dataset.txt.includes(q);m.hidden=!ok;any=any||ok});d.hidden=!any;if(q&&any)d.open=true}
+      else{const ok=!q||d.dataset.txt.includes(q);d.hidden=!ok;if(q&&ok)d.open=true}
+    })};
+  $('#fq').oninput=e=>{fQ=e.target.value;filt()};filt();
+}
+
+/* ---------- jouer ---------- */
+let jChaps=new Set(),jN=10;
+function viewJouer(){
+  const errs=POOL.filter(p=>S.q[p.id]&&S.q[p.id].l===0).length;
+  $('#app').innerHTML=`<h2 class="sec" style="margin-top:4px">Sur quels chapitres ?</h2>
+  <div class="chips" id="jc"><button data-ch="" aria-pressed="${!jChaps.size}">Tout</button>${C.chapitres.map(c=>`<button data-ch="${c.id}" aria-pressed="${jChaps.has(c.id)}">${esc(c.court||c.titre)}</button>`).join('')}</div>
+  <div class="seg" id="jn" role="group" aria-label="Nombre de questions">${[10,20,40].map(n=>`<button data-n="${n}" aria-pressed="${jN===n}">${n} questions</button>`).join('')}</div>
+  <h2 class="sec">Choisis un jeu</h2>
+  <div class="modes">
+   <button class="mode c-mint" data-m="quiz"><i>⚡</i><span><b>Quiz mélangé</b><small>QCM, vrai/faux et coupes numérotées</small></span></button>
+   <button class="mode c-lav" data-m="qcm"><i>📝</i><span><b>QCM seulement</b><small>4 propositions, une seule bonne</small></span></button>
+   <button class="mode c-butter" data-m="vf"><i>⏱️</i><span><b>Vrai ou faux éclair</b><small>Un max en 60 s · record : ${S.best['vf:'+CID]||0}</small></span></button>
+   <button class="mode c-sky" data-m="pairs"><i>🧩</i><span><b>Associations</b><small>Abréviations, insertions, ligaments…</small></span></button>
+   <button class="mode c-peach" data-m="coupes"><i>🦴</i><span><b>Défi coupes</b><small>« Que désigne le n° … ? » sur les coupes</small></span></button>
+   <button class="mode c-lav" data-m="err" ${errs?'':'disabled style="opacity:.5"'}><i>🔁</i><span><b>Revoir mes erreurs</b><small>${errs} question${errs>1?'s':''} à retravailler</small></span></button>
+  </div>`;
+  document.querySelectorAll('#jc button').forEach(b=>b.onclick=()=>{const c=b.dataset.ch;if(!c)jChaps.clear();else jChaps.has(c)?jChaps.delete(c):jChaps.add(c);viewJouer()});
+  document.querySelectorAll('#jn button').forEach(b=>b.onclick=()=>{jN=+b.dataset.n;viewJouer()});
+  const ch=jChaps.size?[...jChaps]:null;
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+    if(m==='quiz')startQuiz({chaps:ch,n:jN});
+    if(m==='qcm')startQuiz({chaps:ch,n:jN,only:'qcm'});
+    if(m==='vf')startVF(ch);
+    if(m==='pairs')startPairs(ch);
+    if(m==='coupes')startQuiz({chaps:null,n:jN,schema:true});
+    if(m==='err')startQuiz({chaps:null,n:jN,errors:true});
+  });
+}
+
+/* ---------- quiz engine ---------- */
+const Q=$('#quiz');
+function closeQuiz(){Q.hidden=true;Q.innerHTML='';document.body.style.overflow='';clearInterval(vfTimer)}
+function openQuiz(){Q.hidden=false;document.body.style.overflow='hidden';Q.scrollTop=0}
+function confetti(){
+  const d=document.createElement('div');d.className='conf';
+  const cols=['#b9a6ff','#9fe3c6','#ff9f87','#ffe68a','#bfe0ff'];
+  d.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2400);
+}
+function startQuiz(o){
+  let items=POOL.filter(p=>(!o.chaps||o.chaps.includes(p.chap)));
+  if(o.only==='qcm')items=items.filter(p=>p.kind==='qcm');
+  if(o.schema)items=items.filter(p=>p.schema);
+  if(o.errors)items=POOL.filter(p=>S.q[p.id]&&S.q[p.id].l===0);
+  if(o.ids)items=POOL.filter(p=>o.ids.includes(p.id));
+  if(!items.length){alertBox('Pas encore de questions ici.');return}
+  const list=sample(items,Math.min(o.n,items.length)).map(materialize);
+  let i=0,good=0,combo=0,xp=0,answered=false;
+  openQuiz();
+  const draw=()=>{
+    const it=list[i];answered=false;
+    Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Quitter">✕</button><div class="bar"><i style="width:${100*i/list.length}%"></i></div><b>${i+1}/${list.length}</b></div></div>
+    <div class="wrap"><div class="combo">${combo>=3?'Série de '+combo+' 🔥':''}</div>
+    <div class="qtype">${it.kind==='vf'?'Vrai ou faux':'QCM'}${it.tag?' · '+esc(it.tag):''}</div>
+    ${it.img?`<button class="qimg" id="zoom"><img src="${esc(it.img.img)}" alt="${esc(it.img.titre)}" width="${it.img.w}" height="${it.img.h}"><span>🔍 Touche l’image pour l’agrandir</span></button>`:''}
+    <p class="qq">${esc(it.q)}</p>
+    ${it.kind==='vf'?`<div class="vfb"><button class="opt" data-a="1">Vrai</button><button class="opt" data-a="0">Faux</button></div>`:`<div class="opts">${it.opts.map((x,k)=>`<button class="opt" data-a="${k}">${esc(x)}</button>`).join('')}</div>`}
+    <div id="ex"></div></div>
+    <div class="nextb"><div class="wrap"><button class="big" id="nx" hidden>${i+1<list.length?'Suivant':'Voir mon score'}</button></div></div>`;
+    $('#qx').onclick=()=>{closeQuiz()};
+    if(it.img)$('#zoom').onclick=()=>openViewer(it.img,{plain:true});
+    Q.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+      if(answered)return;answered=true;
+      const a=+b.dataset.a;
+      const ok=it.kind==='vf'?(a===1)===it.v:a===it.ans;
+      Q.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);
+      if(it.kind==='vf'){b.classList.add(ok?'ok':'ko');if(!ok)Q.querySelector(`[data-a="${it.v?1:0}"]`).classList.add('ok')}
+      else{b.classList.add(ok?'ok':'ko');Q.querySelector(`[data-a="${it.ans}"]`).classList.add('ok')}
+      record(it.id,ok);
+      if(ok){good++;combo++;const g=10+Math.min(10,Math.max(0,combo-1)*2);xp+=g;addXP(g)}else combo=0;
+      const e=it.e?`<div class="expl">${ok?'':'<b>À retenir : </b>'}${esc(it.e)}</div>`:(!ok&&it.kind==='vf'?'':'');
+      $('#ex').innerHTML=(ok?'<div class="expl" style="background:var(--mint2)"><b>Bien joué !</b></div>':'')+e;
+      $('#nx').hidden=false;$('#nx').focus({preventScroll:true});
+      $('#nx').scrollIntoView({block:'nearest',behavior:'smooth'});
+    });
+    $('#nx').onclick=()=>{i++;if(i<list.length){draw();Q.scrollTop=0}else end()};
+  };
+  const end=()=>{
+    const p=Math.round(100*good/list.length);
+    if(p>=80)confetti();
+    const msg=p===100?'Sans faute !':p>=80?'Très solide.':p>=50?'Bonne base, les erreurs vont revenir pour que tu les fixes.':'C’est en se trompant qu’on retient : on recommence ?';
+    Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Fermer">✕</button><div class="bar"><i style="width:100%"></i></div><b></b></div></div>
+    <div class="wrap end"><div class="score">${good}/${list.length}</div><h2 style="font-size:26px;margin-top:8px">${msg}</h2><p>+${xp} XP · niveau ${levelOf(S.xp)}</p></div>
+    <div class="wrap" style="display:grid;gap:10px"><button class="big" id="again">Rejouer</button><button class="big alt" id="close">Terminer</button></div>`;
+    $('#qx').onclick=$('#close').onclick=()=>{closeQuiz();refresh()};
+    $('#again').onclick=()=>startQuiz(o);
+  };
+  draw();
+}
+function refresh(){if(CID)route()}
+function alertBox(t){
+  openQuiz();
+  Q.innerHTML=`<div class="wrap end"><h2 style="font-size:24px">${esc(t)}</h2></div><div class="wrap"><button class="big" id="ok">OK</button></div>`;
+  $('#ok').onclick=closeQuiz;
+}
+
+/* ---------- vrai/faux éclair ---------- */
+let vfTimer=null;
+function startVF(chaps){
+  const items=POOL.filter(p=>(p.kind==='vf'||p.kind==='vfg')&&(!chaps||chaps.includes(p.chap)));
+  if(!items.length){alertBox('Pas de vrai/faux pour ce choix.');return}
+  let left=60,score=0,errs=0,cur=null,bag=shuffle(items);
+  openQuiz();
+  Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Quitter">✕</button><div class="bar"><i id="tb" style="width:100%"></i></div><b id="sc">0</b></div></div>
+  <div class="wrap"><div class="timer" id="tm">60</div><div class="qtype" id="tg"></div><p class="qq" id="qt" style="min-height:120px"></p>
+  <div class="vfb"><button class="opt" data-a="1">Vrai</button><button class="opt" data-a="0">Faux</button></div><div id="ex"></div></div>`;
+  const next=()=>{if(!bag.length)bag=shuffle(items);cur=materialize(bag.pop());$('#qt').textContent=cur.q;$('#tg').textContent=cur.tag||''};
+  $('#qx').onclick=closeQuiz;
+  Q.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const ok=(+b.dataset.a===1)===cur.v;record(cur.id,ok);
+    if(ok){score++;addXP(5)}else errs++;
+    $('#sc').textContent=score;
+    const card=Q.querySelector('.qq');card.classList.remove('flash-ok','flash-ko');void card.offsetWidth;card.classList.add(ok?'flash-ok':'flash-ko');
+    $('#ex').innerHTML=ok?'':`<div class="expl"><b>Question précédente : c’était ${cur.v?'vrai':'faux'}.</b><br>« ${esc(cur.q)} »${cur.e?'<br>'+esc(cur.e):''}</div>`;
+    next();
+  });
+  next();
+  clearInterval(vfTimer);
+  vfTimer=setInterval(()=>{left--;const t=$('#tm');if(!t){clearInterval(vfTimer);return}t.textContent=left;$('#tb').style.width=(100*left/60)+'%';
+    if(left<=0){clearInterval(vfTimer);
+      const k='vf:'+CID,rec=score>(S.best[k]||0);if(rec){S.best[k]=score;save()}
+      if(rec&&score>0)confetti();
+      Q.innerHTML=`<div class="wrap end" style="padding-top:calc(40px + env(safe-area-inset-top))"><div class="score">${score}</div><h2 style="font-size:26px;margin-top:8px">${rec&&score?'Nouveau record !':'bonnes réponses'}</h2><p>${errs} erreur${errs>1?'s':''} · record : ${S.best[k]||0}</p></div><div class="wrap" style="display:grid;gap:10px"><button class="big" id="again">Rejouer</button><button class="big alt" id="close">Terminer</button></div>`;
+      $('#again').onclick=()=>startVF(chaps);$('#close').onclick=()=>{closeQuiz();refresh()};
+    }},1000);
+}
+
+/* ---------- associations ---------- */
+function pairSets(chaps){
+  const sets=(C.associations||[]).filter(a=>!chaps||chaps.includes(a.chap)).map(a=>({titre:a.titre,paires:a.paires}));
+  (C.tables||[]).filter(t=>!chaps||chaps.includes(t.chap)).forEach(t=>{
+    t.champs.forEach(ch=>{
+      const rows=t.lignes.filter(r=>r[ch.k]);
+      const vals=new Set(rows.map(r=>r[ch.k]));
+      if(vals.size<6)return;
+      sets.push({titre:`${t.titre} ↔ ${ch.l.toLowerCase()}`,paires:rows.map(r=>[r[t.cle].charAt(0).toUpperCase()+r[t.cle].slice(1),r[ch.k]])});
+    });
+  });
+  return sets;
+}
+function startPairs(chaps){
+  const sets=pairSets(chaps);
+  if(!sets.length){alertBox('Pas d’associations pour ce choix.');return}
+  const set=pick(sets,1)[0];
+  const used=new Set();const pr=[];
+  for(const p of shuffle(set.paires)){if(used.has(p[1]))continue;used.add(p[1]);pr.push(p);if(pr.length===5)break}
+  const L=shuffle(pr.map((p,i)=>({t:p[0],i}))),R=shuffle(pr.map((p,i)=>({t:p[1],i})));
+  let sel=null,done=0,errs=0;
+  openQuiz();
+  Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Quitter">✕</button><div class="bar"><i id="pb" style="width:0"></i></div><b id="pe">0 ✗</b></div></div>
+  <div class="wrap"><div class="qtype">Associations</div><p class="qq">${esc(set.titre)}</p><p class="note" style="margin-top:-8px">Touche un élément à gauche, puis sa paire à droite.</p>
+  <div class="pairs"><div class="col">${L.map(x=>`<button class="opt" data-s="L" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div><div class="col">${R.map(x=>`<button class="opt" data-s="R" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div></div>
+  <div class="nextb"><div class="wrap"><button class="big" id="nx" hidden>Nouvelle série</button></div></div>`;
+  $('#qx').onclick=closeQuiz;
+  $('#nx').onclick=()=>startPairs(chaps);
+  Q.querySelectorAll('.pairs .opt').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('done'))return;
+    if(b.dataset.s==='L'){Q.querySelectorAll('[data-s=L]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;return}
+    if(!sel){b.classList.add('flash-ko');setTimeout(()=>b.classList.remove('flash-ko'),400);return}
+    if(sel.dataset.i===b.dataset.i){sel.classList.remove('sel');sel.classList.add('done');b.classList.add('done');sel.disabled=b.disabled=true;sel=null;done++;addXP(4);
+      $('#pb').style.width=(100*done/pr.length)+'%';
+      if(done===pr.length){if(!errs)confetti();$('#nx').hidden=false;$('#nx').textContent=errs?`Fini avec ${errs} erreur${errs>1?'s':''} · nouvelle série`:'Parfait ! Nouvelle série'}}
+    else{errs++;$('#pe').textContent=errs+' ✗';b.classList.remove('flash-ko');void b.offsetWidth;b.classList.add('flash-ko')}
+  });
+}
+
+/* ---------- schémas ---------- */
+let sChap=null;
+function sStat(s){
+  if(s.mode==='masques'){const m=S.m[s.id];return m?Math.round(100*m.best):0}
+  if(s.mode==='numeros'){const ids=s.legende.map(l=>`s:${s.id}:${l[0]}`);let k=0;ids.forEach(id=>{if(S.q[id]&&S.q[id].l===1)k++});return Math.round(100*k/ids.length)}
+  return 0;
+}
+function viewSchemas(){
+  const list=(C.schemas||[]).filter(s=>!sChap||s.chap===sChap);
+  $('#app').innerHTML=`${chipsHTML(sChap)}
+  <p class="note" style="margin:0 0 12px">🙈 Légendes cachées : touche les cases pour révéler. 🔢 Coupes numérotées : teste-toi en QCM.</p>
+  <div class="slist">${list.map(s=>`<button class="sc" data-s="${s.id}"><img src="${esc(s.img)}" alt="" loading="lazy"><span style="flex:1"><b>${esc(s.titre)}</b><small>${s.mode==='masques'?'🙈 '+s.boites.length+' légendes':s.mode==='numeros'?'🔢 '+s.legende.length+' numéros':'👀 à observer'} · page ${s.page}</small>${s.mode!=='observer'?`<div class="bar"><i style="width:${sStat(s)}%"></i></div>`:''}</span></button>`).join('')}</div>`;
+  document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{sChap=b.dataset.ch||null;viewSchemas()});
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>openViewer(C.schemas.find(s=>s.id===b.dataset.s)));
+}
+
+const V=$('#viewer');
+let vs=null;
+function closeViewer(){V.hidden=true;V.innerHTML='';if(Q.hidden)document.body.style.overflow='';vs=null}
+function openViewer(s,opt={}){
+  const plain=opt.plain||s.mode!=='masques';
+  vs={s,scale:1,rev:new Set(),drill:null};
+  V.hidden=false;document.body.style.overflow='hidden';
+  V.innerHTML=`<div class="vtop"><button id="vx" aria-label="Fermer">✕</button><h2>${esc(s.titre)}</h2><button id="zm" aria-label="Dézoomer">−</button><button id="zp" aria-label="Zoomer">+</button></div>
+  <div class="stage" id="stage"><div class="canvas" id="cv"><img src="${esc(s.img)}" alt="${esc(s.titre)}" width="${s.w}" height="${s.h}" draggable="false">
+  ${!plain?s.boites.map((b,k)=>`<button class="mk" data-k="${k}" aria-label="Légende ${k+1}" style="left:${(b[0]*100-.35).toFixed(2)}%;top:${(b[1]*100-.5).toFixed(2)}%;width:${(b[2]*100+.7).toFixed(2)}%;height:${(b[3]*100+1).toFixed(2)}%"></button>`).join(''):''}</div></div>
+  ${s.mode==='numeros'&&!opt.plain?`<div class="legbox" id="lb" hidden><ol class="leg">${s.legende.map(l=>`<li><b>${esc(l[0])}</b> ${esc(l[1])}</li>`).join('')}</ol>${s.note?`<p class="note">${esc(s.note)}</p>`:''}</div>`:''}
+  <div class="vbar" id="vb"></div>`;
+  const cv=$('#cv'),st=$('#stage');
+  const fit=()=>{const W=st.clientWidth,H=st.clientHeight;const base=Math.min(W,H*s.w/s.h);cv.style.width=Math.round(base*vs.scale)+'px'};
+  vs.fit=fit;fit();
+  const ro=new ResizeObserver(fit);ro.observe(st);vs.ro=ro;
+  const zoom=(f,cx,cy)=>{const old=vs.scale;vs.scale=Math.min(5,Math.max(1,vs.scale*f));const r=vs.scale/old;
+    const x=(st.scrollLeft+(cx??st.clientWidth/2)),y=(st.scrollTop+(cy??st.clientHeight/2));fit();
+    st.scrollLeft=x*r-(cx??st.clientWidth/2);st.scrollTop=y*r-(cy??st.clientHeight/2)};
+  $('#zp').onclick=()=>zoom(1.5);$('#zm').onclick=()=>zoom(1/1.5);
+  let pd=0;
+  st.addEventListener('touchstart',e=>{if(e.touches.length===2){pd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}},{passive:true});
+  st.addEventListener('touchmove',e=>{if(e.touches.length===2&&pd){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const rc=st.getBoundingClientRect();const cx=(e.touches[0].clientX+e.touches[1].clientX)/2-rc.left,cy=(e.touches[0].clientY+e.touches[1].clientY)/2-rc.top;zoom(d/pd,cx,cy);pd=d}},{passive:false});
+  st.addEventListener('touchend',()=>{pd=0});
+  $('#vx').onclick=()=>{ro.disconnect();closeViewer();if(CID&&location.hash.endsWith('-schemas'))viewSchemas()};
+  if(s.mode==='masques'&&!opt.plain){
+    cv.addEventListener('click',e=>{const m=e.target.closest('.mk');if(!m)return;const k=+m.dataset.k;
+      if(vs.drill!==null){if(k===vs.drill)revealDrill();return}
+      m.classList.toggle('vu');m.classList.contains('vu')?vs.rev.add(k):vs.rev.delete(k);barMasks()});
+    barMasks();
+  }else if(s.mode==='numeros'&&!opt.plain){
+    $('#vb').innerHTML=`<span class="grow">${s.legende.length} numéros</span><button id="lg">Légende</button><button class="go" id="tq">Me tester</button>`;
+    $('#lg').onclick=()=>{const lb=$('#lb');lb.hidden=!lb.hidden;$('#lg').textContent=lb.hidden?'Légende':'Cacher';fit()};
+    $('#tq').onclick=()=>{vs.ro.disconnect();closeViewer();startQuiz({n:s.legende.length,ids:s.legende.map(l=>`s:${s.id}:${l[0]}`)})};
+  }else{
+    $('#vb').innerHTML=`<span class="grow">${esc(s.note||'Pince ou utilise + et − pour zoomer.')}</span>`;
   }
-  box.innerHTML = html || `<p class="petit">Aucun exercice ne correspond à « ${esc($("fiche-cherche").value)} ».</p>`;
+}
+function barMasks(){
+  const s=vs.s,n=s.boites.length;
+  $('#vb').innerHTML=`<span class="grow">${vs.rev.size}/${n} révélées</span><button id="hide">Tout cacher</button><button id="show">Tout voir</button><button class="go" id="dr">Entraînement</button>`;
+  $('#hide').onclick=()=>{vs.rev.clear();V.querySelectorAll('.mk').forEach(m=>m.classList.remove('vu'));barMasks()};
+  $('#show').onclick=()=>{V.querySelectorAll('.mk').forEach((m,k)=>{m.classList.add('vu');vs.rev.add(k)});barMasks()};
+  $('#dr').onclick=startDrill;
+}
+function startDrill(){
+  const n=vs.s.boites.length;
+  vs.order=shuffle([...Array(n).keys()]);vs.known=0;vs.done=0;
+  V.querySelectorAll('.mk').forEach(m=>m.classList.remove('vu','cur'));vs.rev.clear();
+  nextDrill();
+}
+function nextDrill(){
+  V.querySelectorAll('.mk.cur').forEach(m=>m.classList.remove('cur'));
+  if(!vs.order.length){endDrill();return}
+  vs.drill=vs.order.pop();
+  const m=V.querySelector(`.mk[data-k="${vs.drill}"]`);m.classList.add('cur');
+  const st=$('#stage'),r=m.getBoundingClientRect(),sr=st.getBoundingClientRect();
+  if(r.top<sr.top||r.bottom>sr.bottom||r.left<sr.left||r.right>sr.right)m.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});
+  const n=vs.s.boites.length;
+  $('#vb').innerHTML=`<span class="grow">${vs.done+1}/${n} · Quel nom se cache sous la case orange ?</span><button id="stop">Arrêter</button><button class="go" id="rv">Révéler</button>`;
+  $('#rv').onclick=revealDrill;$('#stop').onclick=()=>{vs.drill=null;V.querySelectorAll('.mk.cur').forEach(m=>m.classList.remove('cur'));barMasks()};
+}
+function revealDrill(){
+  const m=V.querySelector(`.mk[data-k="${vs.drill}"]`);m.classList.add('vu');
+  $('#vb').innerHTML=`<span class="grow">Tu le savais ?</span><button class="no" id="no">À revoir</button><button class="yes" id="yes">Je savais</button>`;
+  $('#yes').onclick=()=>{vs.known++;vs.done++;addXP(3);nextDrill()};
+  $('#no').onclick=()=>{vs.done++;addXP(1);nextDrill()};
+}
+function endDrill(){
+  vs.drill=null;
+  const n=vs.s.boites.length,r=vs.known/n,id=vs.s.id;
+  const m=S.m[id]||{best:0,runs:0};m.runs++;m.best=Math.max(m.best,r);m.lastr=r;S.m[id]=m;save();
+  if(r>=.8)confetti();
+  $('#vb').innerHTML=`<span class="grow">${vs.known}/${n} sues (meilleur : ${Math.round(m.best*100)} %)</span><button id="show2">Tout voir</button><button class="go" id="again">Recommencer</button>`;
+  $('#again').onclick=startDrill;$('#show2').onclick=()=>{V.querySelectorAll('.mk').forEach((x,k)=>{x.classList.add('vu');vs.rev.add(k)});barMasks()};
 }
 
-function rendreMemo() {
-  $("memo-contenu").innerHTML =
-    `<h4>Groupes de muscles</h4><ul><li><b>Quadriceps</b> : droit antérieur, vaste médial, vaste latéral, vaste intermédiaire.</li><li><b>Triceps sural</b> (mollet) : gastrocnémiens (jumeaux) et soléaire.</li><li><b>Obliques</b> : au relevé du buste, seulement si le mouvement est latéral.</li><li><b>Trapèze et rhomboïdes</b> : à l’arrière des épaules, en fin de mouvement (omoplates rapprochées).</li></ul>` +
-    `<h4>Les squats</h4>${EXP_SQUATS}`;
+/* ---------- init ---------- */
+$('#back').onclick=()=>{const h=location.hash.slice(1);if(CID&&h!==CID)location.hash=CID;else location.hash=''};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+window.addEventListener('hashchange',route);
+loadList().then(route);
 }
-
-/* =============================================================
-   Mise en route
-   ============================================================= */
-function initPuces(boxId, dico, ensemble) {
-  const box = $(boxId);
-  box.innerHTML = Object.entries(dico).map(([k, v]) => `<button type="button" class="puce" data-k="${k}" aria-pressed="${ensemble.has(k)}">${v}</button>`).join("");
-  box.addEventListener("click", ev => {
-    const b = ev.target.closest(".puce");
-    if (!b) return;
-    const k = b.dataset.k;
-    if (ensemble.has(k)) ensemble.delete(k); else ensemble.add(k);
-    b.setAttribute("aria-pressed", ensemble.has(k));
-    majChoix();
-  });
-}
-function majChoix() {
-  const miennes = S.mode === "miennes";
-  document.querySelectorAll("#choix-mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === S.mode));
-  $("choix-fiches").hidden = !miennes;
-  $("titre-zones").hidden = miennes;
-  $("choix-zones").hidden = miennes;
-  // avec une seule fiche, il n’y a pas d’autres muscles pour faire les mauvaises propositions
-  const nbFiches = EXOS.filter(e => S.connues.has(e.id)).length;
-  const msg = miennes && nbFiches < 2 ? (nbFiches
-      ? "Coche au moins une deuxième fiche : avec une seule, il n’y a pas d’autres muscles pour les mauvaises propositions. Pour une seule fiche, utilise « S’entraîner sur cet exercice » dans l’onglet Fiches."
-      : "Coche au moins deux fiches que tu as étudiées.")
-    : !miennes && !S.zones.size ? "Choisis au moins une partie du corps." : "";
-  $("btn-go").disabled = !!msg;
-  $("btn-muscles").disabled = $("btn-nom").disabled = miennes ? nbFiches < 2 : !S.zones.size;
-  $("avert-choix").textContent = msg;
-  $("avert-choix").hidden = !msg;
-}
-
-// Met à jour partout l’état « je connais cette fiche »
-function majConnues() {
-  const n = S.connues.size, nbExos = EXOS.filter(e => S.connues.has(e.id)).length;
-  document.querySelectorAll(".nb-connues").forEach(x => { x.textContent = n; });
-  document.querySelectorAll("[data-connue]").forEach(b => {
-    const on = S.connues.has(b.dataset.connue);
-    b.setAttribute("aria-pressed", on);
-    if (b.classList.contains("btn-connue")) b.textContent = (on ? "✓ " : "") + b.dataset.libelle;
-  });
-  document.querySelectorAll("[data-badge]").forEach(x => { x.hidden = !S.connues.has(x.dataset.badge); });
-  $("mf-nb").textContent = nbExos;
-  $("mf-prog").style.width = (nbExos / EXOS.length) * 100 + "%";
-  $("btn-test-fiches").disabled = $("btn-test-muscles").disabled = $("btn-test-nom").disabled = nbExos < 2;
-  $("btn-test-fiches").textContent = nbExos >= 2 ? `Tester mes fiches (${nbExos})` : nbExos ? "Coche une deuxième fiche" : "Coche d’abord deux fiches";
-  $("mf-nbq").textContent = (S.nb ? `Série de ${S.nb} questions` : "Série sans fin") + " (à régler dans S’entraîner)";
-  $("btn-fin-test").hidden = nbExos < 2;
-  $("btn-fin-test").textContent = `Tester mes fiches (${nbExos})`;
-  majChoix();
-}
-
-function basculerConnue(id) {
-  const avant = S.connues.size;
-  if (S.connues.has(id)) S.connues.delete(id); else S.connues.add(id);
-  // première fiche cochée : la série de l’accueil passe sur « mes fiches »
-  if (!avant && S.connues.size) S.mode = "miennes";
-  majConnues();
-}
-
-function testerMesFiches(opts = {}) {
-  if (!S.connues.size) return;
-  S.mode = "miennes";
-  majChoix();
-  demarrer(opts);
-}
-
-// Ouvre une fiche dans l’onglet Fiches et la fait défiler à l’écran
-function ouvrirFiche(id) {
-  if (id !== "memo" && !EXO[id]) return;
-  $("fiche-cherche").value = "";
-  S.ficheZone = "tout";
-  $("fiche-zones").querySelectorAll(".puce").forEach(x => x.setAttribute("aria-pressed", x.dataset.z === "tout"));
-  rendreFiches();
-  afficherVue("fiches");
-  const el = id === "memo" ? $("memo-details") : document.querySelector(`details.fiche[data-id="${id}"]`);
-  el.open = true;
-  (id === "memo" ? $("carte-memo") : el).scrollIntoView({ block: "start" });
-}
-
-function initPucesFiches() {
-  $("puces-fiches").innerHTML = Object.entries(ZONES).map(([z, titre]) =>
-    `<h4>${titre}</h4><div class="puces">${EXOS.filter(e => e.zone === z).map(e =>
-      `<button type="button" class="puce p-fiche" data-connue="${e.id}" aria-pressed="false">${esc(e.nom)}</button>`).join("")}</div>`).join("");
-}
-
-function compterVariantes() {
-  // estimation honnête : on génère beaucoup de questions et on compte les clés différentes
-  const f = { cats: new Set(Object.keys(CATS)), zones: new Set(Object.keys(ZONES)), exo: null };
-  const cles = new Set();
-  const cands = construireCandidats(f).filter(c => c.type !== "H");
-  for (let r = 0; r < 25; r++) cands.forEach(c => { const q = genererCandidat(c); if (q) cles.add(q.cle); });
-  return cles.size;
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  $("nb-exos").textContent = EXOS.length;
-  $("nb-redigees").textContent = QR.filter(h => CATS[h.cat]).length;
-  $("nb-variantes").textContent = compterVariantes();
-  initPuces("choix-zones", ZONES, S.zones);
-  initPucesFiches();
-  $("mf-total").textContent = EXOS.length;
-  $("choix-nb").addEventListener("click", ev => {
-    const b = ev.target.closest("button");
-    if (!b) return;
-    S.nb = +b.dataset.nb;
-    document.querySelectorAll("#choix-nb button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-    majConnues();
-  });
-  $("choix-mode").addEventListener("click", ev => {
-    const b = ev.target.closest("button");
-    if (!b) return;
-    S.mode = b.dataset.mode;
-    majChoix();
-  });
-  $("fiches-effacer").addEventListener("click", () => { S.connues.clear(); majConnues(); });
-  // boutons « je connais » (accueil, onglet Fiches, bilan) et liens vers une fiche
-  document.addEventListener("click", ev => {
-    const c = ev.target.closest("[data-connue]");
-    if (c && c.dataset.connue) { basculerConnue(c.dataset.connue); return; }
-    const o = ev.target.closest("[data-ouvrir]");
-    if (o) ouvrirFiche(o.dataset.ouvrir);
-  });
-  $("btn-test-fiches").addEventListener("click", () => testerMesFiches());
-  $("btn-test-muscles").addEventListener("click", () => testerMesFiches({ donner: "muscles" }));
-  $("btn-test-nom").addEventListener("click", () => testerMesFiches({ donner: "nom" }));
-  $("btn-muscles").addEventListener("click", () => demarrer({ donner: "muscles" }));
-  $("btn-nom").addEventListener("click", () => demarrer({ donner: "nom" }));
-  $("q-options").addEventListener("click", ev => {
-    const b = ev.target.closest(".as-btn");
-    if (b) choisirAssoc(+b.dataset.l, +b.dataset.k);
-  });
-  $("btn-fin-test").addEventListener("click", () => testerMesFiches());
-  $("btn-go").addEventListener("click", () => demarrer({}));
-  $("btn-valider").addEventListener("click", () => {
-    const s = S.serie;
-    if (!s || s.repondu) return;
-    if (s.q.assoc) { if (!s.assocChoix.some(v => v === null)) valider(); }
-    else if (s.selection.size) valider(new Set(s.selection));
-  });
-  $("btn-suivant").addEventListener("click", prochaine);
-  $("btn-terminer").addEventListener("click", terminer);
-  $("btn-quitter").addEventListener("click", () => {
-    const s = S.serie;
-    // on s’arrête et on montre le bilan des questions déjà faites (pas de confirm : bloqué dans certains cadres)
-    if (s && s.reponses.length) terminer(); else { if (s) s.enCours = false; afficherVue("accueil"); }
-  });
-  $("btn-erreurs").addEventListener("click", () => { if (S.erreurs && S.erreurs.length) demarrer({ liste: melange(S.erreurs) }); });
-  $("btn-rejouer").addEventListener("click", () => demarrer(S.derniersOpts || {}));
-  $("btn-reglages").addEventListener("click", () => {
-    if (S.derniersOpts.exo) ouvrirFiche(S.derniersOpts.exo); else afficherVue("accueil");
-  });
-  document.querySelectorAll(".onglets button").forEach(b => b.addEventListener("click", () => {
-    if (b.dataset.onglet === "fiches") { rendreFiches(); afficherVue("fiches"); }
-    else afficherVue(S.serie && S.serie.enCours ? "quiz" : "accueil");
-  }));
-  rendreMemo();
-  S.ficheZone = "tout";
-  const zf = $("fiche-zones");
-  zf.innerHTML = [["tout", "Tout"], ...Object.entries(ZONES)].map(([k, v]) => `<button type="button" class="puce" data-z="${k}" aria-pressed="${k === "tout"}">${v}</button>`).join("");
-  zf.addEventListener("click", ev => {
-    const b = ev.target.closest(".puce");
-    if (!b) return;
-    S.ficheZone = b.dataset.z;
-    zf.querySelectorAll(".puce").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-    rendreFiches();
-  });
-  $("fiche-cherche").addEventListener("input", rendreFiches);
-  $("vue-fiches").addEventListener("click", ev => {
-    const b = ev.target.closest("[data-entrainer]");
-    if (b) demarrer({ exo: b.dataset.entrainer });
-  });
-  majConnues();
-  document.addEventListener("keydown", ev => {
-    if ($("vue-quiz").hidden || !S.serie || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    if (ev.target.matches("input, textarea")) return;
-    const s = S.serie;
-    if (/^[1-9]$/.test(ev.key) && !s.repondu) { choisir(+ev.key - 1); ev.preventDefault(); }
-    else if (ev.key === "Enter") {
-      if (s.repondu) { prochaine(); ev.preventDefault(); }
-      else if (s.q && s.q.multi && s.selection.size) { valider(new Set(s.selection)); ev.preventDefault(); }
-      else if (s.q && s.q.assoc && !s.assocChoix.some(v => v === null)) { valider(); ev.preventDefault(); }
-    }
-  });
-});
 </script>
 </body>
 </html>
