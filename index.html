@@ -29,7 +29,16 @@ button{cursor:pointer}
 .top{background:linear-gradient(180deg,#16070a,#000);color:var(--ink);padding-top:env(safe-area-inset-top);position:relative}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,#0000,var(--rouge) 18%,var(--sang) 82%,#0000)}
 .top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
-.top h1{font-size:24px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font-size:24px;flex:1}
+.top h1 button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:5px;max-width:100%;cursor:pointer;border-radius:12px;padding:4px 5px;margin-left:-5px;position:relative}
+.top h1 button:focus-visible{outline:3px solid var(--deep)}
+.top h1 button:active{background:var(--lav2)}
+#ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1 i{font-style:normal;font-size:13px;color:var(--deep);flex:none}
+@media (max-width:420px){.top .wrap{gap:8px}.top h1{font-size:20px}.pill{gap:6px}.pill span,.pill .xpb{padding:4px 8px}}
+.sdot{position:absolute;right:0;top:2px;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 2px #000}
+.sdot.wait{background:var(--butter)}
+.sdot.off{background:var(--peach)}
 .top .back{border:0;background:var(--lav2);color:var(--ink);border-radius:12px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
 .pill{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14px;flex:none}
 .pill span,.pill .xpb{background:var(--lav2);border-radius:999px;padding:4px 10px;white-space:nowrap;border:1px solid var(--line);font:inherit;color:inherit;min-height:32px}
@@ -37,7 +46,7 @@ button{cursor:pointer}
 </style>
 <header class="top"><div class="wrap">
  <button class="back" id="back" aria-label="Retour" hidden>‹</button>
- <h1 id="ttl">Mes révisions</h1>
+ <h1 class="tt"><button id="menu" aria-haspopup="dialog" aria-label="Changer de cours ou ouvrir mon compte"><span id="ttl">Mes révisions</span><b id="sdot" class="sdot" hidden></b><i aria-hidden="true">▾</i></button></h1>
  <div class="pill"><span id="streak" title="Jours d’affilée">🔥 0</span><button id="lvl" class="xpb" title="XP à dépenser dans ton cabinet">✨ 0</button></div>
 </div></header>
 
@@ -378,6 +387,30 @@ td:first-child{font-weight:700}
 #actpill{position:fixed;top:calc(68px + env(safe-area-inset-top));right:10px;z-index:60;background:var(--card);color:var(--ink);border:1.5px solid var(--rouge);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;box-shadow:0 4px 12px #0002;pointer-events:none}
 </style>
 <div class="viewer" id="viewer" hidden></div>
+<style>
+.sheet{position:fixed;inset:0;z-index:75;display:flex;align-items:flex-end;justify-content:center}
+.sheet .sh-bg{position:absolute;inset:0;background:#000b}
+.sheet .sh{position:relative;width:100%;max-width:680px;max-height:86vh;overflow:auto;background:linear-gradient(180deg,#1a0a0e,#0b0506);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--gloss),0 -20px 40px #000a}
+.sheet .sh::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#ffffff2e;margin:0 auto 12px}
+.sheet h2{font-size:22px;margin:4px 0 12px}
+.mrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--surf);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--gloss);min-height:60px}
+.mrow .dot{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font:800 18px var(--t);color:#fff;box-shadow:var(--gloss)}
+.mrow b{display:block;font:800 18px/1.15 var(--t)}
+.mrow small{color:var(--soft);font-weight:700}
+.mrow.on{border-color:var(--rouge);background:linear-gradient(135deg,#3a0a12,#150709)}
+.mrow .ok{margin-left:auto;color:var(--deep);font-weight:800;flex:none}
+.fld{display:block;font-weight:800;margin:12px 0 0}
+.fld input{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#0d0507;font-size:16px;font-weight:700}
+.fld input:focus{border-color:var(--rouge);outline:none}
+.cerr{color:var(--peach);font-weight:800;min-height:1.5em;margin:10px 0}
+.cnote{color:var(--soft);font-size:14px;margin:12px 0 0}
+.cst{display:flex;gap:10px;align-items:center;font-weight:700;margin:6px 0 14px}
+.vchoice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surf);border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--gloss)}
+.vchoice b{display:block;font:800 19px var(--t)}
+.vchoice small{color:var(--soft);font-weight:700}
+.vchoice.best{border-color:var(--rouge)}
+</style>
+<div class="sheet" id="sheet" hidden></div>
 
 <script>
 {
@@ -385,7 +418,13 @@ const KEY='revisions.v1';
 const GOAL=150;
 let S={xp:0,days:{},streak:0,last:'',q:{},m:{},best:{},spent:0,pet:null};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* compte en ligne : A = {u identifiant, t jeton, v version du compte sur laquelle repose ce téléphone,
+   d modifications pas encore envoyées, bx XP à la dernière synchronisation, at heure de la dernière sauvegarde} */
+const AKEY='revisions.compte';
+let A=null;try{A=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
+const saveA=()=>{try{A?localStorage.setItem(AKEY,JSON.stringify(A)):localStorage.removeItem(AKEY)}catch(e){}};
+let frozen=false,saveGen=0,syncT=0,lastPush=0,lastPull=0,pushing=false,choosing=false;
+const save=()=>{if(frozen)return;S.ts=Date.now();saveGen++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(A){if(!A.d){A.d=1;saveA()}planPush()}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -529,6 +568,7 @@ function route(){
   if(!h){CID='';home();return}
   if(h==='cabinet'){viewCab();return}
   if(h==='animal'){viewPet();return}
+  if(h==='compte'){viewCompte();return}
   const it=LISTE.slice().sort((a,b)=>b.id.length-a.id.length).find(x=>h===x.id||h.startsWith(x.id+'-'));
   if(!it){CID='';home();return}
   const view=h.slice(it.id.length+1);
@@ -537,6 +577,7 @@ function route(){
 async function openCourse(id,view){
   C=await loadCourse(id);if(!C){home();return}
   if(CID!==id){POOL=buildPool(C);CID=id}
+  S.cours=id;
   $('#ttl').textContent=C.court||C.titre;
   $('#back').hidden=false;$('#nav').hidden=false;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
@@ -2093,12 +2134,241 @@ async function playArc(g){
   mgRun(g,{lv:Math.min(5,p.sco.niv),done:(res,note)=>{const j=Math.round(8+17*res.score);p.joie=clamp(p.joie+j);p.love=(p.love||0)+2;plog(`🎮 ${MG[g].n} avec lui : ${n1(note)}/20`);return `+${j} 💖 pour ${esc(p.name)}`},quit:()=>{if(location.hash==='#animal')viewPet()}});
 }
 
+/* ---------- compte et sauvegarde en ligne (Supabase) ----------
+   Le site n’appelle que les fonctions rev_* (voir supabase.sql). La progression part compressée (gzip),
+   au plus toutes les 2 minutes, et tout de suite quand on quitte la page. */
+const SB={url:'https://inshdgnzkxyxwikeavul.supabase.co',key:'sb_publishable_FaD9aSyIdNxNY6aXe07N1w_ZeQ1W694'};
+async function rpc(fn,args){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(`${SB.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:ctl.signal});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok){const e=new Error((j&&j.message)||('HTTP '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
+    return j||{};
+  }finally{clearTimeout(tm)}
+}
+async function pack(o){
+  const t=JSON.stringify(o);
+  if(!window.CompressionStream)return 'j:'+t;
+  const b=new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+  return 'g:'+btoa(s);
+}
+async function unpack(t){
+  if(!t)return null;
+  if(t.startsWith('j:'))return JSON.parse(t.slice(2));
+  if(!t.startsWith('g:'))return null;
+  const s=atob(t.slice(2)),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+  return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+function hhmm(ms){const d=new Date(ms),t=new Date();const h=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return d.toDateString()===t.toDateString()?'à '+h:'le '+d.toLocaleDateString('fr-BE',{day:'numeric',month:'long'})+' à '+h}
+function syncText(){
+  if(!A)return '';
+  if(!navigator.onLine&&A.d)return 'Pas de réseau : la sauvegarde partira dès que le téléphone sera connecté.';
+  if(A.e)return 'La dernière sauvegarde n’a pas pu partir. Nouvel essai dans une minute.';
+  if(A.d)return A.at?'Dernière sauvegarde '+hhmm(A.at)+', la suite part bientôt.':'Première sauvegarde en cours.';
+  return A.at?'Tout est sauvegardé ('+hhmm(A.at)+').':'Tout est sauvegardé.';
+}
+function setDot(){
+  const d=$('#sdot');if(!d)return;
+  d.hidden=!A;if(!A)return;
+  d.className='sdot'+((A.e||(!navigator.onLine&&A.d))?' off':A.d?' wait':'');
+  d.title=syncText();
+  const c=$('#cst');if(c)c.textContent=syncText();
+}
+function planPush(delay){
+  if(!A||syncT||choosing)return;
+  const wait=delay??Math.max(10000,lastPush+120000-Date.now());
+  syncT=setTimeout(()=>{syncT=0;push()},wait);
+  setDot();
+}
+/* empreinte de la progression sans ce qui bouge tout seul avec l’horloge (heures, argent arrondi) :
+   si rien d’autre n’a changé depuis le dernier envoi, rien ne part */
+function fpOf(o=S){
+  const t=JSON.stringify(o,function(k,v){
+    if(this===o&&k==='ts')return undefined;
+    if((this===o.g||this===o.pet)&&k==='t')return undefined;
+    if(this===o.g&&(k==='m'||k==='tot'||k==='all'))return +(+v||0).toPrecision(2);
+    if(this===o.pet&&typeof v==='number'&&['faim','joie','prop','sante','en'].includes(k))return Math.round(v/5);
+    return v});
+  let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}
+  return (h>>>0).toString(36)+'.'+t.length;
+}
+async function push(force){
+  if(!A||pushing||choosing)return;
+  if(!A.d&&!force){setDot();return}
+  if(!navigator.onLine){setDot();return}
+  const fp=fpOf();
+  if(!force&&fp===A.fh){A.d=0;saveA();setDot();return}
+  pushing=true;lastPush=Date.now();
+  const gen=saveGen;
+  try{
+    const data=await pack({v:1,S,n:jN});
+    const r=await rpc('rev_sauver',{p_jeton:A.t,p_donnees:data,p_version:A.v});
+    if(!A)return;
+    if(r.erreur==='session'){lostSession();return}
+    if(r.conflit){pushing=false;await pull(true);return}
+    if(r.ok){A.v=r.version;A.at=r.maj_le;A.bx=S.xp||0;A.e=0;A.fh=fp;if(saveGen===gen)A.d=0;saveA();if(A.d)planPush()}
+    else{A.e=1;saveA();planPush(60000)}
+  }catch(e){if(A){A.e=1;saveA();planPush(60000)}}
+  finally{pushing=false;setDot()}
+}
+function busyNow(){return mgBusy||!Q.hidden||!V.hidden}
+async function pull(conflict){
+  if(!A||choosing)return;
+  lastPull=Date.now();
+  try{
+    const r=await rpc('rev_charger',{p_jeton:A.t,p_version:conflict?-1:A.v});
+    if(!A)return;
+    if(r.erreur==='session'){lostSession();return}
+    if(r.donnees===null||r.donnees===undefined){if(A.d)planPush();setDot();return}
+    const srv=await unpack(r.donnees);
+    if(!srv||!srv.S){A.v=r.version;A.d=1;saveA();push(true);return}
+    const local=A.d&&(S.xp||0)>(A.bx||0);
+    if(!local){if(busyNow()&&!conflict){setDot();return}adopt(srv,r,'Progression mise à jour depuis ton compte');return}
+    chooseVersion(srv,r,'Ta progression a changé sur un autre appareil, et celle de ce téléphone aussi. Laquelle garder ?');
+  }catch(e){setDot()}
+}
+function adopt(srv,r,msg){
+  frozen=true;clearTimeout(syncT);syncT=0;
+  try{localStorage.setItem(KEY,JSON.stringify(srv.S));if(srv.n!=null)localStorage.setItem('revisions.n',srv.n)}catch(e){}
+  A.v=r.version;A.d=0;A.e=0;A.at=r.maj_le;A.bx=srv.S.xp||0;A.fh=fpOf(srv.S);saveA();
+  try{sessionStorage.setItem('revisions.msg',msg)}catch(e){}
+  location.reload();
+}
+function lostSession(){
+  try{localStorage.setItem('revisions.dernier',A.u)}catch(e){}
+  A=null;saveA();clearTimeout(syncT);syncT=0;setDot();
+  toast('Reconnecte-toi pour continuer à sauvegarder ta progression');
+  if(location.hash==='#compte')viewCompte();
+}
+function resume(o){return `niveau ${levelOf(o.xp||0)} · ${o.xp||0} XP · ${Object.keys(o.q||{}).length} questions vues`}
+function chooseVersion(srv,r,title){
+  choosing=true;clearTimeout(syncT);syncT=0;
+  const opts=[{k:'compte',b:'Garder celle du compte',d:`${resume(srv.S)} · sauvegardée ${hhmm(r.maj_le)}`,xp:srv.S.xp||0},
+              {k:'ici',b:'Garder celle de ce téléphone',d:resume(S),xp:S.xp||0}].sort((a,b)=>b.xp-a.xp);
+  openSheet(`<h2 id="sh-t">${esc(title)}</h2>
+   ${opts.map((o,i)=>`<button class="vchoice${i===0?' best':''}" data-k="${o.k}"><b>${o.b}</b><small>${o.d}</small></button>`).join('')}
+   <p class="cnote">L’autre progression sera remplacée.</p>`,
+   b=>{const k=b.closest('[data-k]');if(!k)return;choosing=false;closeSheet();
+     if(k.dataset.k==='compte')adopt(srv,r,'Progression du compte récupérée');
+     else{A.v=r.version;A.d=1;A.bx=0;A.fh='';saveA();push(true).then(()=>toast('Progression de ce téléphone enregistrée sur ton compte'))}},true);
+}
+
+/* fenêtre du bas (menu des cours, choix de progression) */
+function openSheet(html,onClick,locked){
+  const sh=$('#sheet');
+  sh.innerHTML=`<div class="sh-bg"></div><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sh-t">${html}</div>`;
+  sh.hidden=false;document.body.style.overflow='hidden';
+  sh.onclick=e=>{if(e.target.classList.contains('sh-bg')){if(!locked)closeSheet();return}onClick(e.target)};
+  const f=sh.querySelector('button');if(f)f.focus({preventScroll:true});
+}
+function closeSheet(){const sh=$('#sheet');sh.hidden=true;sh.innerHTML='';if(Q.hidden&&V.hidden)document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden&&!choosing)closeSheet()});
+
+function openMenu(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  const cur=LISTE.slice().sort((a,b)=>b.id.length-a.id.length).find(x=>h===x.id||h.startsWith(x.id+'-'));
+  const sub=cur?h.slice(cur.id.length+1):'';
+  openSheet(`<h2 id="sh-t">Mes cours</h2>
+   ${LISTE.map(c=>`<button class="mrow${cur&&cur.id===c.id?' on':''}" data-go="${esc(c.id)}"><span class="dot ${COLORS[c.couleur]||'c-lav'}">${esc((c.court||c.titre).slice(0,2))}</span><span><b>${esc(c.titre)}</b><small>${esc(c.matiere||'')}</small></span>${cur&&cur.id===c.id?'<span class="ok">✓</span>':''}</button>`).join('')}
+   <button class="mrow" data-go=""><span class="dot c-mint">🏠</span><span><b>Accueil</b><small>Objectif du jour, cabinet et animal</small></span></button>
+   <h2 style="margin-top:18px">Mon compte</h2>
+   <button class="mrow" data-go="compte"><span class="dot c-mint">👤</span><span><b>${A?esc(A.u):'Se connecter'}</b><small>${A?esc(syncText()):'Retrouve ta progression sur tous tes appareils'}</small></span></button>`,
+   b=>{const g=b.closest('[data-go]');if(!g)return;closeSheet();const id=g.dataset.go;
+     if(id===''||id==='compte'){location.hash=id;return}
+     const keep=['fiches','jouer','schemas'].includes(sub)?'-'+sub:'';
+     location.hash=id+keep});
+}
+
+let cMode='in';
+function viewCompte(){
+  $('#ttl').textContent='Mon compte';$('#back').hidden=false;$('#nav').hidden=true;
+  window.scrollTo(0,0);
+  if(A){
+    $('#app').innerHTML=`<h2 class="sec">Connectée</h2>
+     <div class="card"><h3 style="font-size:24px">👤 ${esc(A.u)}</h3>
+      <p class="cst" id="cst">${esc(syncText())}</p>
+      <button class="big" id="csync">Sauvegarder maintenant</button>
+      <p class="cnote">Ta progression part toute seule : XP, réponses, schémas, cabinet et animal. Sur un autre téléphone ou un ordinateur, connecte-toi avec le même identifiant pour la retrouver.</p></div>
+     <details class="f"><summary>Changer de mot de passe</summary><div style="padding:0 16px 16px">
+      <form id="fmdp" autocomplete="on"><input type="text" autocomplete="username" value="${esc(A.u)}" hidden>
+       <label class="fld">Mot de passe actuel<input id="m0" type="password" autocomplete="current-password" maxlength="72" required></label>
+       <label class="fld">Nouveau mot de passe<input id="m1" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label>
+       <label class="fld">Nouveau mot de passe, encore une fois<input id="m2" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label>
+       <p class="cerr" id="merr" role="alert"></p><button class="big" type="submit">Changer le mot de passe</button></form></div></details>
+     <button class="big alt" id="cout" style="margin-top:14px">Se déconnecter</button>
+     <p class="cnote">Après la déconnexion, la progression reste aussi sur ce téléphone.</p>`;
+    $('#csync').onclick=async()=>{const b=$('#csync');b.disabled=true;b.textContent='Sauvegarde…';if(!A.d){A.d=1;saveA()}clearTimeout(syncT);syncT=0;await push(true);if(!A)return;b.disabled=false;b.textContent='Sauvegarder maintenant';toast(A.e?'Pas de réseau : nouvel essai dans une minute':'Progression sauvegardée')};
+    $('#cout').onclick=async()=>{const b=$('#cout');b.disabled=true;if(A.d){clearTimeout(syncT);syncT=0;await push(true)}
+      const t=A&&A.t;try{localStorage.setItem('revisions.dernier',A.u)}catch(e){}A=null;saveA();setDot();
+      try{await rpc('rev_deconnexion',{p_jeton:t})}catch(e){}toast('Déconnectée');viewCompte()};
+    $('#fmdp').onsubmit=async e=>{e.preventDefault();const err=$('#merr'),m0=$('#m0').value,m1=$('#m1').value,m2=$('#m2').value;
+      if(m1.length<6){err.textContent='Le nouveau mot de passe doit faire au moins 6 caractères.';return}
+      if(m1!==m2){err.textContent='Les deux nouveaux mots de passe ne sont pas pareils.';return}
+      err.textContent='Un instant…';
+      try{const r=await rpc('rev_changer_mdp',{p_jeton:A.t,p_ancien:m0,p_nouveau:m1});
+        if(r.erreur==='session'){lostSession();return}
+        if(r.erreur){err.textContent=cErr(r);return}
+        toast('Mot de passe changé');viewCompte()}catch(x){err.textContent='Pas de réseau. Réessaie quand le téléphone est connecté.'}};
+    setDot();return;
+  }
+  let last='';try{last=localStorage.getItem('revisions.dernier')||''}catch(e){}
+  const inMode=cMode==='in';
+  $('#app').innerHTML=`<h2 class="sec">Mon compte</h2>
+   <div class="card">
+    <p style="margin:0">Avec un compte, ta progression est enregistrée en ligne. Sur un autre téléphone ou un ordinateur, tu te connectes avec le même identifiant et tu reprends là où tu en étais.</p>
+    <div class="seg" role="group" aria-label="Choisir" style="grid-template-columns:1fr 1fr;margin-top:14px"><button data-m="in" aria-pressed="${inMode}">Se connecter</button><button data-m="new" aria-pressed="${!inMode}">Créer un compte</button></div>
+    <form id="fcpt" autocomplete="on">
+     <label class="fld">Identifiant<input id="cid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" value="${esc(last)}" required></label>
+     <label class="fld">Mot de passe<input id="cmdp" type="password" autocomplete="${inMode?'current-password':'new-password'}" maxlength="72" required></label>
+     ${inMode?'':'<label class="fld">Mot de passe, encore une fois<input id="cmdp2" type="password" autocomplete="new-password" maxlength="72" required></label>'}
+     <p class="cerr" id="cerr" role="alert"></p>
+     <button class="big" type="submit" id="cgo">${inMode?'Se connecter':'Créer mon compte'}</button>
+    </form>
+    <p class="cnote">${inMode?'Ta progression actuelle n’est pas perdue : si le compte en a déjà une, tu choisis laquelle garder.':'Identifiant : 3 à 30 caractères, lettres sans accent, chiffres, point, tiret ou tiret bas. Mot de passe : 6 caractères au moins. Il n’y a pas d’adresse e-mail, donc note bien ton mot de passe.'}</p>
+   </div>`;
+  document.querySelectorAll('.seg [data-m]').forEach(b=>b.onclick=()=>{cMode=b.dataset.m;viewCompte()});
+  $('#fcpt').onsubmit=async e=>{e.preventDefault();
+    const err=$('#cerr'),go=$('#cgo'),id=$('#cid').value.trim().toLowerCase(),m=$('#cmdp').value;
+    if(!/^[a-z0-9._-]{3,30}$/.test(id)){err.textContent='L’identifiant doit faire 3 à 30 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas.';return}
+    if(m.length<6){err.textContent='Le mot de passe doit faire au moins 6 caractères.';return}
+    if(!inMode&&m!==$('#cmdp2').value){err.textContent='Les deux mots de passe ne sont pas pareils.';return}
+    err.textContent='';go.disabled=true;go.textContent='Un instant…';
+    try{
+      const r=await rpc(inMode?'rev_connexion':'rev_creer_compte',{p_identifiant:id,p_mdp:m});
+      if(r.erreur){err.textContent=cErr(r);go.disabled=false;go.textContent=inMode?'Se connecter':'Créer mon compte';return}
+      await loggedIn(r,!inMode);
+    }catch(x){err.textContent=(x.status===404||x.code==='PGRST202')?'Les comptes ne sont pas encore installés dans Supabase : il faut d’abord lancer installer-mes-revisions.sql.':'Connexion impossible. Vérifie le réseau et réessaie.';go.disabled=false;go.textContent=inMode?'Se connecter':'Créer mon compte'}
+  };
+}
+function cErr(r){return {identifiants:'Identifiant ou mot de passe incorrect.',bloque:`Trop d’essais ratés : réessaie dans ${r.minutes||15} minutes.`,pris:'Cet identifiant est déjà pris. Choisis-en un autre ou connecte-toi.',identifiant:'L’identifiant doit faire 3 à 30 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas.',mdp:'Le mot de passe doit faire de 6 à 72 caractères.',trop:'Trop de comptes créés en peu de temps. Réessaie dans une heure.',ancien:'Le mot de passe actuel n’est pas le bon.'}[r.erreur]||'Une erreur est survenue. Réessaie.'}
+async function loggedIn(r,neuf){
+  A={u:r.identifiant,t:r.jeton,v:r.version||0,d:0,e:0,at:r.maj_le||0,bx:S.xp||0};saveA();
+  try{localStorage.setItem('revisions.dernier',r.identifiant)}catch(e){}
+  let srv=null;try{srv=await unpack(r.donnees)}catch(e){}
+  const localHas=(S.xp||0)>0||Object.keys(S.q||{}).length>0;
+  if(!srv||!srv.S){A.d=1;saveA();await push(true);toast(neuf?'Compte créé : ta progression y est enregistrée':'Connectée : ta progression est enregistrée sur ton compte');viewCompte();return}
+  if(!localHas||(srv.S.ts&&srv.S.ts===S.ts)){adopt(srv,r,'Connectée : progression du compte récupérée');return}
+  chooseVersion(srv,r,'Ce téléphone et ton compte ont chacun une progression. Laquelle garder ?');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!A)return;
+  if(document.hidden){if(A.d){clearTimeout(syncT);syncT=0;push()}}
+  else if(Date.now()-lastPull>30000)pull();
+});
+window.addEventListener('online',()=>{if(A&&A.d){clearTimeout(syncT);syncT=0;push()}setDot()});
+window.addEventListener('offline',setDot);
+
 /* ---------- init ---------- */
 $('#back').onclick=()=>{const h=location.hash.slice(1);if(CID&&h!==CID)location.hash=CID;else location.hash=''};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='cabinet'||v==='animal')location.hash=v;else go(v)});
 $('#lvl').onclick=()=>{location.hash='cabinet'};
-window.addEventListener('hashchange',route);
-loadList().then(route);
+$('#menu').onclick=()=>{if(!LISTE.length)return;openMenu()};
+window.addEventListener('hashchange',()=>{closeSheet();route()});
+loadList().then(()=>{route();setDot();
+  try{const m=sessionStorage.getItem('revisions.msg');if(m){sessionStorage.removeItem('revisions.msg');toast(m)}}catch(e){}
+  if(A){pull();planPush()}});
 }
 </script>
 </body>

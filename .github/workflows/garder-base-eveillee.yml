@@ -1,0 +1,37 @@
+# Garde la base Supabase de Mes révisions éveillée.
+# Supabase met en pause un projet gratuit après une semaine sans activité :
+# chaque matin, cette tâche appelle rev_reveil() (une petite écriture, voir supabase.sql)
+# avec la clé PUBLIQUE du site, la même que dans index.html (rien de secret ici).
+# Elle se réactive aussi elle-même : sans cela, GitHub coupe les tâches planifiées
+# d'un dépôt public après 60 jours sans activité.
+name: Garder la base éveillée
+
+on:
+  schedule:
+    - cron: "41 4 * * *" # chaque jour à 4 h 41 UTC (5 h 41 en Belgique en hiver, 6 h 41 en été)
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions du dépôt
+  push:
+    paths: [".github/workflows/garder-base-eveillee.yml"] # un essai à chaque modification de ce fichier
+
+permissions:
+  actions: write # pour se réactiver elle-même (dernière étape)
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://inshdgnzkxyxwikeavul.supabase.co
+      SUPABASE_KEY: sb_publishable_FaD9aSyIdNxNY6aXe07N1w_ZeQ1W694
+    steps:
+      - name: Réveiller la base
+        run: |
+          reponse=$(curl --silent --show-error --fail-with-body --retry 4 --retry-delay 15 --retry-connrefused --max-time 30 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/rev_reveil" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}')
+          echo "Base réveillée : $reponse"
+
+      - name: Rester active malgré 60 jours sans commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/garder-base-eveillee.yml/enable"
