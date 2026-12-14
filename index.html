@@ -405,10 +405,6 @@ td:first-child{font-weight:700}
 .cerr{color:var(--peach);font-weight:800;min-height:1.5em;margin:10px 0}
 .cnote{color:var(--soft);font-size:14px;margin:12px 0 0}
 .cst{display:flex;gap:10px;align-items:center;font-weight:700;margin:6px 0 14px}
-.vchoice{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surf);border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--gloss)}
-.vchoice b{display:block;font:800 19px var(--t)}
-.vchoice small{color:var(--soft);font-weight:700}
-.vchoice.best{border-color:var(--rouge)}
 </style>
 <div class="sheet" id="sheet" hidden></div>
 
@@ -423,7 +419,7 @@ try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catc
 const AKEY='revisions.compte';
 let A=null;try{A=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
 const saveA=()=>{try{A?localStorage.setItem(AKEY,JSON.stringify(A)):localStorage.removeItem(AKEY)}catch(e){}};
-let frozen=false,saveGen=0,syncT=0,lastPush=0,lastPull=0,pushing=false,choosing=false;
+let frozen=false,saveGen=0,syncT=0,lastPush=0,lastPull=0,pushing=false;
 const save=()=>{if(frozen)return;S.ts=Date.now();saveGen++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(A){if(!A.d){A.d=1;saveA()}planPush()}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
@@ -2177,7 +2173,7 @@ function setDot(){
   const c=$('#cst');if(c)c.textContent=syncText();
 }
 function planPush(delay){
-  if(!A||syncT||choosing)return;
+  if(!A||syncT)return;
   const wait=delay??Math.max(10000,lastPush+120000-Date.now());
   syncT=setTimeout(()=>{syncT=0;push()},wait);
   setDot();
@@ -2195,27 +2191,36 @@ function fpOf(o=S){
   return (h>>>0).toString(36)+'.'+t.length;
 }
 async function push(force){
-  if(!A||pushing||choosing)return;
+  if(!A||pushing)return;
   if(!A.d&&!force){setDot();return}
   if(!navigator.onLine){setDot();return}
   const fp=fpOf();
   if(!force&&fp===A.fh){A.d=0;saveA();setDot();return}
   pushing=true;lastPush=Date.now();
   const gen=saveGen;
+  /* empreinte de l’envoi en cours, gardée même si la page est mise en pause ou fermée avant la réponse :
+     au prochain chargement, pull() reconnaît alors ce que ce téléphone a lui-même envoyé */
+  A.pf=fp;saveA();
   try{
     const data=await pack({v:1,S,n:jN});
     const r=await rpc('rev_sauver',{p_jeton:A.t,p_donnees:data,p_version:A.v});
     if(!A)return;
     if(r.erreur==='session'){lostSession();return}
     if(r.conflit){pushing=false;await pull(true);return}
-    if(r.ok){A.v=r.version;A.at=r.maj_le;A.bx=S.xp||0;A.e=0;A.fh=fp;if(saveGen===gen)A.d=0;saveA();if(A.d)planPush()}
+    if(r.ok){A.v=r.version;A.at=r.maj_le;A.e=0;A.fh=fp;A.pf='';if(saveGen===gen)A.d=0;saveA();if(A.d)planPush()}
     else{A.e=1;saveA();planPush(60000)}
   }catch(e){if(A){A.e=1;saveA();planPush(60000)}}
   finally{pushing=false;setDot()}
 }
 function busyNow(){return mgBusy||!Q.hidden||!V.hidden}
+/* Le compte a changé depuis la dernière synchro de cet appareil : on décide tout seul, sans rien demander.
+   1. Si c’est ce que cet appareil a lui-même envoyé (réponse perdue quand la page passe en arrière-plan)
+      ou le même contenu, on note la version et on continue.
+   2. Sinon on garde la progression la plus avancée (le plus d’XP gagnés au total) :
+      celle du compte remplace celle de l’appareil (rechargement), ou l’appareil renvoie la sienne.
+      À XP égaux, l’appareil garde la sienne s’il a du nouveau, sinon il reprend celle du compte. */
 async function pull(conflict){
-  if(!A||choosing)return;
+  if(!A)return;
   lastPull=Date.now();
   try{
     const r=await rpc('rev_charger',{p_jeton:A.t,p_version:conflict?-1:A.v});
@@ -2224,15 +2229,22 @@ async function pull(conflict){
     if(r.donnees===null||r.donnees===undefined){if(A.d)planPush();setDot();return}
     const srv=await unpack(r.donnees);
     if(!srv||!srv.S){A.v=r.version;A.d=1;saveA();push(true);return}
-    const local=A.d&&(S.xp||0)>(A.bx||0);
-    if(!local){if(busyNow()&&!conflict){setDot();return}adopt(srv,r,'Progression mise à jour depuis ton compte');return}
-    chooseVersion(srv,r,'Ta progression a changé sur un autre appareil, et celle de ce téléphone aussi. Laquelle garder ?');
+    const sfp=fpOf(srv.S),lfp=fpOf();
+    if(sfp===A.pf||sfp===A.fh||sfp===lfp){
+      A.v=r.version;A.at=r.maj_le;A.fh=sfp;A.pf='';A.e=0;
+      if(lfp!==sfp){A.d=1;saveA();planPush(conflict?0:undefined)}else{A.d=0;saveA()}
+      setDot();return}
+    const sx=srv.S.xp||0,lx=S.xp||0;
+    if(sx>lx||(sx===lx&&lfp===A.fh)){
+      if(busyNow()){setDot();planPush(60000);return}
+      adopt(srv,r,'Progression mise à jour depuis ton compte');return}
+    A.v=r.version;A.d=1;A.fh='';A.pf='';saveA();push(true);
   }catch(e){setDot()}
 }
 function adopt(srv,r,msg){
   frozen=true;clearTimeout(syncT);syncT=0;
   try{localStorage.setItem(KEY,JSON.stringify(srv.S));if(srv.n!=null)localStorage.setItem('revisions.n',srv.n)}catch(e){}
-  A.v=r.version;A.d=0;A.e=0;A.at=r.maj_le;A.bx=srv.S.xp||0;A.fh=fpOf(srv.S);saveA();
+  A.v=r.version;A.d=0;A.e=0;A.at=r.maj_le;A.fh=fpOf(srv.S);A.pf='';saveA();
   try{sessionStorage.setItem('revisions.msg',msg)}catch(e){}
   location.reload();
 }
@@ -2242,20 +2254,7 @@ function lostSession(){
   toast('Reconnecte-toi pour continuer à sauvegarder ta progression');
   if(location.hash==='#compte')viewCompte();
 }
-function resume(o){return `niveau ${levelOf(o.xp||0)} · ${o.xp||0} XP · ${Object.keys(o.q||{}).length} questions vues`}
-function chooseVersion(srv,r,title){
-  choosing=true;clearTimeout(syncT);syncT=0;
-  const opts=[{k:'compte',b:'Garder celle du compte',d:`${resume(srv.S)} · sauvegardée ${hhmm(r.maj_le)}`,xp:srv.S.xp||0},
-              {k:'ici',b:'Garder celle de ce téléphone',d:resume(S),xp:S.xp||0}].sort((a,b)=>b.xp-a.xp);
-  openSheet(`<h2 id="sh-t">${esc(title)}</h2>
-   ${opts.map((o,i)=>`<button class="vchoice${i===0?' best':''}" data-k="${o.k}"><b>${o.b}</b><small>${o.d}</small></button>`).join('')}
-   <p class="cnote">L’autre progression sera remplacée.</p>`,
-   b=>{const k=b.closest('[data-k]');if(!k)return;choosing=false;closeSheet();
-     if(k.dataset.k==='compte')adopt(srv,r,'Progression du compte récupérée');
-     else{A.v=r.version;A.d=1;A.bx=0;A.fh='';saveA();push(true).then(()=>toast('Progression de ce téléphone enregistrée sur ton compte'))}},true);
-}
-
-/* fenêtre du bas (menu des cours, choix de progression) */
+/* fenêtre du bas (menu des cours) */
 function openSheet(html,onClick,locked){
   const sh=$('#sheet');
   sh.innerHTML=`<div class="sh-bg"></div><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sh-t">${html}</div>`;
@@ -2264,7 +2263,7 @@ function openSheet(html,onClick,locked){
   const f=sh.querySelector('button');if(f)f.focus({preventScroll:true});
 }
 function closeSheet(){const sh=$('#sheet');sh.hidden=true;sh.innerHTML='';if(Q.hidden&&V.hidden)document.body.style.overflow=''}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden&&!choosing)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 
 function openMenu(){
   const h=decodeURIComponent(location.hash.slice(1));
@@ -2344,13 +2343,14 @@ function viewCompte(){
 }
 function cErr(r){return {identifiants:'Identifiant ou mot de passe incorrect.',bloque:`Trop d’essais ratés : réessaie dans ${r.minutes||15} minutes.`,pris:'Cet identifiant est déjà pris. Choisis-en un autre ou connecte-toi.',identifiant:'L’identifiant doit faire 3 à 30 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas.',mdp:'Le mot de passe doit faire de 6 à 72 caractères.',trop:'Trop de comptes créés en peu de temps. Réessaie dans une heure.',ancien:'Le mot de passe actuel n’est pas le bon.'}[r.erreur]||'Une erreur est survenue. Réessaie.'}
 async function loggedIn(r,neuf){
-  A={u:r.identifiant,t:r.jeton,v:r.version||0,d:0,e:0,at:r.maj_le||0,bx:S.xp||0};saveA();
+  A={u:r.identifiant,t:r.jeton,v:r.version||0,d:0,e:0,at:r.maj_le||0};saveA();
   try{localStorage.setItem('revisions.dernier',r.identifiant)}catch(e){}
   let srv=null;try{srv=await unpack(r.donnees)}catch(e){}
   const localHas=(S.xp||0)>0||Object.keys(S.q||{}).length>0;
   if(!srv||!srv.S){A.d=1;saveA();await push(true);toast(neuf?'Compte créé : ta progression y est enregistrée':'Connectée : ta progression est enregistrée sur ton compte');viewCompte();return}
-  if(!localHas||(srv.S.ts&&srv.S.ts===S.ts)){adopt(srv,r,'Connectée : progression du compte récupérée');return}
-  chooseVersion(srv,r,'Ce téléphone et ton compte ont chacun une progression. Laquelle garder ?');
+  /* les deux ont une progression : on garde la plus avancée, sans rien demander */
+  if(localHas&&(S.xp||0)>(srv.S.xp||0)){A.d=1;saveA();await push(true);toast('Connectée : ce téléphone était plus avancé, sa progression est gardée sur ton compte');viewCompte();return}
+  adopt(srv,r,'Connectée : progression du compte récupérée');
 }
 document.addEventListener('visibilitychange',()=>{
   if(!A)return;
