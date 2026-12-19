@@ -120,6 +120,40 @@ details.f summary em{font-style:normal;font:700 12px Nunito;background:var(--lav
 .fb li{margin:3px 0}
 .key{background:linear-gradient(90deg,#3a0a12,#170709);border-left:4px solid var(--rouge);color:var(--ink);border-radius:6px 14px 14px 6px;padding:10px 12px;font-weight:700;margin:10px 0}
 table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+/* question « complète la case » */
+.tv{border-collapse:separate;border-spacing:0;margin:2px 0 14px;border:1px solid #4d1b24;border-radius:16px;overflow:hidden;background:var(--card);table-layout:fixed}
+.tv th,.tv td{padding:10px 12px;border-bottom:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.tv thead th{background:var(--lav2);color:var(--soft);font:800 13px/1.3 Nunito,sans-serif;border-bottom:1px solid #4d1b24}
+.tv th+th,.tv td+td{border-left:1px solid #4d1b24}
+.tv tr>:first-child{width:38%}
+.tv td:first-child{font-weight:800}
+.tv .tvq{background:#ff9f1c;color:#1d0d00;font:900 22px/1 var(--t);text-align:center;vertical-align:middle;box-shadow:inset 0 0 0 3px #e85d04}
+.tv .tvq.ok{background:var(--mint2);color:#8ff5c6;font:800 15px/1.35 Nunito,sans-serif;text-align:left;box-shadow:inset 0 0 0 2px var(--mint)}
+/* fiches à cocher */
+.fi{position:relative}
+.fi>details.f>summary{padding-left:60px;position:relative}
+.fck{position:absolute;left:11px;top:9px;z-index:2;width:36px;height:36px;border-radius:12px;border:2px solid #5a2630;background:var(--card);display:grid;place-items:center;padding:0;color:transparent;font:900 20px/1 var(--t)}
+.fck::after{content:"✓"}
+.fck[aria-pressed="true"]{background:var(--grad);border-color:var(--rouge);color:#fff;box-shadow:var(--gloss)}
+.fck:disabled{opacity:.3}
+.fm{position:absolute;left:60px;right:16px;bottom:7px;height:3px;border-radius:3px;background:#ffffff14;overflow:hidden}
+.fm i{display:block;height:100%;background:var(--mint)}
+.ftr{margin-top:16px;display:grid;gap:6px}
+.ftr .big{font-size:18px;min-height:52px;padding:12px}
+.ftr small{color:var(--soft);font-weight:700;font-size:13px;text-align:center}
+.fbar{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:19;pointer-events:none}
+.fbi{pointer-events:auto;display:grid;gap:4px;background:linear-gradient(180deg,#2c0d14,#140508);border:1px solid #5a2630;border-radius:20px;padding:4px 8px 8px 14px;box-shadow:0 14px 30px -8px #000,var(--gloss)}
+.fbh{display:flex;align-items:center;gap:8px}
+.fbh>span{flex:1;font-weight:800;font-size:15px;line-height:1.25}
+.fbh>span small{color:var(--soft);font-weight:700;font-size:13px}
+.fbb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fbi button{border:0;border-radius:14px;font:800 17px var(--t);min-height:46px;padding:0 10px}
+.fbi .go{background:var(--grad);color:#fff;box-shadow:var(--gloss)}
+.fbi .more{background:var(--lav2);color:var(--ink);box-shadow:inset 0 0 0 1px #4d1b24}
+.fbi .clr{background:none;color:var(--soft);font-size:20px;min-width:44px;min-height:40px;padding:0}
+#fl.withbar{padding-bottom:124px}
+.jfsel{font-weight:700;font-size:14px;color:var(--soft);margin:-2px 0 6px}
+.jfsel a{color:var(--deep);font-weight:800}
 th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--soft)}
 td:first-child{font-weight:700}
@@ -468,20 +502,22 @@ function fillV(t,row){let x=fill(t,row);if(/^\{D\}/.test(t)&&/^Les /.test(row.D|
 const STOP=new Set(['les','des','une','par','sur','avec','pour','dans','aux','est','son','ses']);
 const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).join(' ');
 function sim(a,b){const A=norm(a),B=norm(b);if(!A||!B)return a===b;return A===B||A.includes(B)||B.includes(A)}
+/* fiche d’une ligne de table : sa carte dans la page Fiches (une par section pour les muscles) */
+const tUnit=(t,r)=>'t:'+t.id+(t.sections&&r.s?':'+r.s:'');
 function buildPool(c){
   const P=[];
   c.questions.forEach((q,i)=>{
-    if(q.vf)P.push({id:'h'+i,g:'h'+i,chap:q.chap,kind:'vf',q:q.q,v:q.v,e:q.e||''});
-    else P.push({id:'h'+i,g:'h'+i,chap:q.chap,kind:'qcm',q:q.q,good:q.r[0],bad:q.r.slice(1),e:q.e||''});
+    if(q.vf)P.push({id:'h'+i,g:'h'+i,chap:q.chap,kind:'vf',q:q.q,v:q.v,e:q.e||'',fu:q.f||[]});
+    else P.push({id:'h'+i,g:'h'+i,chap:q.chap,kind:'qcm',q:q.q,good:q.r[0],bad:q.r.slice(1),e:q.e||'',fu:q.f||[]});
   });
   (c.tables||[]).forEach(t=>{
     t.lignes.forEach(row=>{
-      const nm=row[t.cle];
+      const nm=row[t.cle],fu=[tUnit(t,row)].concat(row.f||[]);
       t.champs.forEach(ch=>{
         const val=row[ch.k];if(!val)return;
         const g=`t:${t.id}:${nm}:${ch.k}`;
         const others=[...new Set(t.lignes.filter(r=>r[ch.k]&&!sim(r[ch.k],val)).map(r=>r[ch.k]))];
-        const base={chap:t.chap,g,row,tbl:t,tag:t.titre+' · '+ch.l};
+        const base={chap:t.chap,g,row,tbl:t,tag:t.titre+' · '+ch.l,fu};
         if(others.length>=3)P.push(Object.assign({id:g+':f',kind:'qcm',q:fill(ch.q,row),good:val,bad:null,pool:others,e:row.n||''},base));
         const twins=t.lignes.filter(r=>r!==row&&r[ch.k]&&sim(r[ch.k],val));
         const names=t.lignes.filter(r=>r[ch.k]&&!sim(r[ch.k],val)).map(r=>cap(r[t.cle]));
@@ -495,16 +531,27 @@ function buildPool(c){
     s.place.forEach((p,k)=>{
       const pool=labels.filter(x=>x!==p.t&&!sim(x,p.t));if(pool.length<3)return;
       const g=`m:${s.id}:${p.t}`;
-      P.push({id:`m:${s.id}:${k}`,g,chap:s.chap,kind:'qcm',q:'Quelle légende se cache sous la case orange ?',good:p.t,bad:null,pool,img:s,mk:k,e:'',tag:`« ${s.titre} » · page ${s.page}`,schema:true});
+      P.push({id:`m:${s.id}:${k}`,g,chap:s.chap,kind:'qcm',q:'Quelle légende se cache sous la case orange ?',good:p.t,bad:null,pool,img:s,mk:k,e:'',tag:`« ${s.titre} » · page ${s.page}`,schema:true,fu:s.f||[]});
     });
   });
   (c.schemas||[]).filter(s=>s.mode==='numeros').forEach(s=>{
     const labels=[...new Set(s.legende.map(l=>l[1]))];
     s.legende.forEach(([n,lab])=>{
-      P.push({id:`s:${s.id}:${n}`,g:`s:${s.id}:${n}`,chap:s.chap,kind:'qcm',q:`Sur ce schéma (« ${s.titre} »), que désigne le numéro ${n} ?`,good:lab,bad:null,pool:labels.filter(x=>x!==lab&&!sim(x,lab)),img:s,e:'',tag:'Schéma · page '+s.page,schema:true});
+      P.push({id:`s:${s.id}:${n}`,g:`s:${s.id}:${n}`,chap:s.chap,kind:'qcm',q:`Sur ce schéma (« ${s.titre} »), que désigne le numéro ${n} ?`,good:lab,bad:null,pool:labels.filter(x=>x!==lab&&!sim(x,lab)),img:s,e:'',tag:'Schéma · page '+s.page,schema:true,fu:s.f||[]});
     });
   });
+  /* « complète la case » : tableaux des fiches (a = case cachée : c la case, r le titre de la ligne, h l’en-tête de colonne) */
+  const FT={};c.fiches.forEach(f=>{if(f.id)FT[f.id]=f.titre});
+  (c.cases||[]).forEach(k=>{
+    const good=k.a==='c'?k.x:k.a==='r'?k.l:k.h[1];
+    P.push({id:k.id,g:k.g,chap:k.chap,kind:'qcm',q:'Que faut-il écrire dans la case orange ?',good,bad:null,pool:k.pool,tv:k,e:'',tag:(FT[k.f[0]]||'Fiche')+' · tableau',fu:k.f});
+  });
   return P;
+}
+/* mini-tableau d’une question « complète la case » ; la case orange devient verte avec la réponse une fois répondu */
+function tvHTML(k,ans){
+  const cell=(t,hid,th)=>{const tg=th?'th':'td';return hid?`<${tg} class="tvq${ans!=null?' ok':''}">${ans!=null?esc(ans):'?'}</${tg}>`:`<${tg}>${esc(t)}</${tg}>`};
+  return `<table class="tv"><thead><tr>${cell(k.h[0],false,true)}${cell(k.h[1],k.a==='h',true)}</tr></thead><tbody><tr>${cell(k.l,k.a==='r')}${cell(k.x,k.a==='c')}</tr></tbody></table>`;
 }
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 /* fenêtre recadrée autour de la légende k d’un schéma, toutes les légendes masquées, la légende k en orange */
@@ -637,11 +684,29 @@ function bloc(b){
   if(b.t==='tab'){const st=b.h.length>2?' class="stack"':'';return `<table${st}><thead><tr>${b.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.r.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(b.h[i])}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
   return '';
 }
+/* fiches à cocher : une « fiche » = une fiche rédigée (son id) ou une carte de table (t:muscles:Cuisse, t:arteres…).
+   Chaque question du tirage porte ses fiches dans fu. La sélection est gardée par cours dans S.fsel (sauvegardée avec le compte). */
+let UST=null;
+function unitStats(){
+  if(UST&&UST.p===POOL)return UST;
+  const n={},ids={};
+  POOL.forEach(p=>(p.fu||[]).forEach(u=>{n[u]=(n[u]||0)+1;(ids[u]=ids[u]||[]).push(p.id)}));
+  return UST={p:POOL,n,ids};
+}
+function unitMastery(u){const L=unitStats().ids[u]||[];if(!L.length)return 0;let m=0;L.forEach(id=>{const r=S.q[id];if(r&&r.l===1)m+=Math.min(1,r.ok/2)});return Math.round(100*m/L.length)}
+const inUnits=(p,F)=>!!p.fu&&p.fu.some(u=>F.has(u));
+function selUnits(){const n=unitStats().n;return ((S.fsel||{})[CID]||[]).filter(u=>n[u])}
+function setSel(a){S.fsel=S.fsel||{};S.fsel[CID]=a;save()}
+function unitTitles(){const T={};C.fiches.forEach(f=>{if(f.id)T[f.id]=f.titre});(C.tables||[]).forEach(t=>{T['t:'+t.id]=t.titre;(t.sections||[]).forEach(x=>T['t:'+t.id+':'+x]=t.titre+' : '+x)});return T}
+function ficheWrap(u,titre,head,body,txt,open){
+  const n=unitStats().n[u]||0,m=n?unitMastery(u):0,on=selUnits().includes(u);
+  return `<div class="fi"><button class="fck" data-ck="${esc(u)}" aria-pressed="${on}" aria-label="Cocher la fiche ${esc(titre)}"${n?'':' disabled'}></button><details class="f"${open?' open':''}${txt?` data-txt="${esc(txt)}"`:''}><summary>${head}${n?`<span class="fm"><i style="width:${m}%"></i></span>`:''}</summary><div class="fb">${body}${n?`<div class="ftr"><button class="big" data-tr="${esc(u)}">S’entraîner sur cette fiche</button><small>${n} question${n>1?'s':''} · maîtrise ${m} %</small></div>`:'<p class="note ftr">Pas encore d’exercice pour cette fiche.</p>'}</div></details></div>`;
+}
 function tableCards(t){
   const secs=t.sections||[null];
   return secs.map(s=>{
-    const rows=t.lignes.filter(r=>!s||r.s===s);
-    return `<details class="f"${fQ?' open':''}><summary>${esc(t.titre)}${s?' : '+esc(s):''}<em>${rows.length}</em></summary><div class="fb">${rows.map(r=>`<div class="mc" data-txt="${esc(Object.values(r).join(' ').toLowerCase())}"><h3>${esc(r[t.cle].charAt(0).toUpperCase()+r[t.cle].slice(1))}</h3>${r.groupe?`<span class="tag">${esc(r.groupe)}</span>`:''}<dl>${t.champs.filter(c=>c.k!=='groupe'&&r[c.k]).map(c=>`<dt>${esc(c.l)}</dt><dd>${esc(r[c.k])}</dd>`).join('')}${r.n?`<dt>Note</dt><dd>${esc(r.n)}</dd>`:''}</dl></div>`).join('')}</div></details>`;
+    const rows=t.lignes.filter(r=>!s||r.s===s),ti=t.titre+(s?' : '+s:'');
+    return ficheWrap('t:'+t.id+(s?':'+s:''),ti,`${esc(ti)}<em>${rows.length}</em>`,rows.map(r=>`<div class="mc" data-txt="${esc(Object.entries(r).filter(([k])=>k!=='f').map(([,v])=>v).join(' ').toLowerCase())}"><h3>${esc(r[t.cle].charAt(0).toUpperCase()+r[t.cle].slice(1))}</h3>${r.groupe?`<span class="tag">${esc(r.groupe)}</span>`:''}<dl>${t.champs.filter(c=>c.k!=='groupe'&&r[c.k]).map(c=>`<dt>${esc(c.l)}</dt><dd>${esc(r[c.k])}</dd>`).join('')}${r.n?`<dt>Note</dt><dd>${esc(r.n)}</dd>`:''}</dl></div>`).join(''),'',!!fQ);
   }).join('');
 }
 function viewFiches(){
@@ -650,30 +715,47 @@ function viewFiches(){
   $('#app').innerHTML=`${chipsHTML(fChap)}
   <input class="search" id="fq" type="search" placeholder="Chercher (ex. ligne âpre, LCA…)" value="${esc(fQ)}">
   <label class="toggle"><input type="checkbox" id="fh" ${fHide?'checked':''}> Cacher les réponses des cartes (tape pour révéler)</label>
+  <p class="note" style="margin:-4px 0 12px">Coche les fiches que tu veux travailler : les exercices ne porteront que sur elles.</p>
   <div id="fl" class="${fHide?'hideans':''}">
-  ${fs.map(f=>`<details class="f" data-txt="${esc((f.titre+' '+JSON.stringify(f.blocs)).toLowerCase())}"><summary>${esc(f.titre)}</summary><div class="fb">${f.blocs.map(bloc).join('')}</div></details>`).join('')}
+  ${fs.map(f=>ficheWrap(f.id||'',f.titre,esc(f.titre),f.blocs.map(bloc).join(''),(f.titre+' '+JSON.stringify(f.blocs)).toLowerCase(),false)).join('')}
   ${ts.map(tableCards).join('')}
-  </div>`;
+  </div>
+  <div class="fbar" id="fbar" hidden><div class="wrap"><div class="fbi"><div class="fbh"><span id="fbt"></span><button class="clr" id="fclr" aria-label="Tout décocher">✕</button></div><div class="fbb"><button class="go" id="fgo">S’entraîner</button><button class="more" id="fmore">Autres jeux</button></div></div></div></div>`;
   document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{fChap=b.dataset.ch||null;viewFiches()});
   $('#fh').onchange=e=>{fHide=e.target.checked;$('#fl').classList.toggle('hideans',fHide)};
-  $('#fl').onclick=e=>{const d=e.target.closest('dd');if(d&&fHide)d.classList.toggle('vu')};
+  const bar=()=>{const us=selUnits(),k=us.length;$('#fbar').hidden=!k;$('#fl').classList.toggle('withbar',k>0);
+    if(k){const n=POOL.filter(p=>inUnits(p,new Set(us))).length;$('#fbt').innerHTML=`${k} fiche${k>1?'s':''} cochée${k>1?'s':''} <small>· ${n} question${n>1?'s':''}</small>`}};
+  bar();
+  $('#fl').onclick=e=>{
+    const ck=e.target.closest('.fck');
+    if(ck){const u=ck.dataset.ck,a=selUnits(),nx=a.includes(u)?a.filter(x=>x!==u):a.concat(u);setSel(nx);ck.setAttribute('aria-pressed',nx.includes(u));bar();return}
+    const tr=e.target.closest('[data-tr]');
+    if(tr){startQuiz({fiches:[tr.dataset.tr],n:jN});return}
+    const d=e.target.closest('dd');if(d&&fHide)d.classList.toggle('vu');
+  };
+  $('#fgo').onclick=()=>startQuiz({fiches:selUnits(),n:jN});
+  $('#fmore').onclick=()=>{jF=true;location.hash=CID+'-jouer'};
+  $('#fclr').onclick=()=>{setSel([]);document.querySelectorAll('.fck').forEach(b=>b.setAttribute('aria-pressed','false'));bar()};
   const filt=()=>{const q=fQ.trim().toLowerCase();
-    document.querySelectorAll('#fl > details').forEach(d=>{
-      if(d.querySelector('.mc')){let any=false;d.querySelectorAll('.mc').forEach(m=>{const ok=!q||m.dataset.txt.includes(q);m.hidden=!ok;any=any||ok});d.hidden=!any;if(q&&any)d.open=true}
-      else{const ok=!q||d.dataset.txt.includes(q);d.hidden=!ok;if(q&&ok)d.open=true}
+    document.querySelectorAll('#fl > .fi').forEach(w=>{const d=w.querySelector('details');
+      if(d.querySelector('.mc')){let any=false;d.querySelectorAll('.mc').forEach(m=>{const ok=!q||m.dataset.txt.includes(q);m.hidden=!ok;any=any||ok});w.hidden=!any;if(q&&any)d.open=true}
+      else{const ok=!q||d.dataset.txt.includes(q);w.hidden=!ok;if(q&&ok)d.open=true}
     })};
   $('#fq').oninput=e=>{fQ=e.target.value;filt()};filt();
 }
 
 /* ---------- jouer ---------- */
-let jChaps=new Set(),jN=10;
+let jChaps=new Set(),jN=10,jF=false;
 try{const v=localStorage.getItem('revisions.n');if(v!==null)jN=+v}catch(e){}
 function viewJouer(){
-  const selP=POOL.filter(p=>!jChaps.size||jChaps.has(p.chap));
+  const sel=selUnits();if(jF&&!sel.length)jF=false;
+  const FS=new Set(sel),selP=jF?POOL.filter(p=>inUnits(p,FS)):POOL.filter(p=>!jChaps.size||jChaps.has(p.chap));
   const avail=selP.length,fresh=selP.filter(p=>!S.q[p.id]).length;
-  const errs=POOL.filter(p=>S.q[p.id]&&S.q[p.id].l===0).length;
-  $('#app').innerHTML=`<h2 class="sec" style="margin-top:4px">Sur quels chapitres ?</h2>
-  <div class="chips" id="jc"><button data-ch="" aria-pressed="${!jChaps.size}">Tout</button>${C.chapitres.map(c=>`<button data-ch="${c.id}" aria-pressed="${jChaps.has(c.id)}">${esc(c.court||c.titre)}</button>`).join('')}</div>
+  const errs=(jF?selP:POOL).filter(p=>S.q[p.id]&&S.q[p.id].l===0).length;
+  const T=jF?unitTitles():{};
+  $('#app').innerHTML=`<h2 class="sec" style="margin-top:4px">Sur quoi ?</h2>
+  <div class="chips" id="jc"><button data-ch="" aria-pressed="${!jF&&!jChaps.size}">Tout</button><button data-ch="@f" aria-pressed="${jF}">Fiches cochées (${sel.length})</button>${C.chapitres.map(c=>`<button data-ch="${c.id}" aria-pressed="${!jF&&jChaps.has(c.id)}">${esc(c.court||c.titre)}</button>`).join('')}</div>
+  ${jF?`<p class="jfsel">${sel.map(u=>esc(T[u]||u)).join(', ')}. <a href="#${CID}-fiches">Changer</a></p>`:''}
   <h2 class="sec">Combien de questions ?</h2>
   <div class="stepper"><button id="jm" aria-label="Moins">−</button><output id="jv">${jN?jN:'Toutes'}</output><button id="jp" aria-label="Plus">+</button></div>
   <div class="seg" id="jn" role="group" aria-label="Nombre de questions">${[10,20,30,50,100,0].map(n=>`<button data-n="${n}" aria-pressed="${jN===n}">${n||'Toutes'}</button>`).join('')}</div>
@@ -685,22 +767,24 @@ function viewJouer(){
    <button class="mode c-butter" data-m="vf"><i>⏱️</i><span><b>Vrai ou faux éclair</b><small>Un max en 60 s · record : ${S.best['vf:'+CID]||0}</small></span></button>
    <button class="mode c-sky" data-m="pairs"><i>🧩</i><span><b>Associations</b><small>Abréviations, insertions, ligaments…</small></span></button>
    <button class="mode c-mint" data-m="place"><i>🎯</i><span><b>Placer sur les schémas</b><small>Mets les noms au bon endroit (os, coupes)</small></span></button>
-   <button class="mode c-peach" data-m="coupes"><i>🦴</i><span><b>Défi schémas</b><small>Cases cachées et numéros sur tous les schémas</small></span></button>
+   <button class="mode c-peach" data-m="coupes"><i>🦴</i><span><b>Défi schémas</b><small>Cases cachées et numéros sur ${jF?'les schémas de tes fiches':'tous les schémas'}</small></span></button>
    <button class="mode c-lav" data-m="err" ${errs?'':'disabled style="opacity:.5"'}><i>🔁</i><span><b>Revoir mes erreurs</b><small>${errs} question${errs>1?'s':''} à retravailler</small></span></button>
   </div>`;
-  document.querySelectorAll('#jc button').forEach(b=>b.onclick=()=>{const c=b.dataset.ch;if(!c)jChaps.clear();else jChaps.has(c)?jChaps.delete(c):jChaps.add(c);viewJouer()});
+  document.querySelectorAll('#jc button').forEach(b=>b.onclick=()=>{const c=b.dataset.ch;
+    if(c==='@f'){if(!sel.length){toast('Coche d’abord des fiches dans l’onglet Fiches');location.hash=CID+'-fiches';return}jF=!jF;viewJouer();return}
+    jF=false;if(!c)jChaps.clear();else jChaps.has(c)?jChaps.delete(c):jChaps.add(c);viewJouer()});
   document.querySelectorAll('#jn button').forEach(b=>b.onclick=()=>{jN=+b.dataset.n;try{localStorage.setItem('revisions.n',jN)}catch(e){};viewJouer()});
   const setN=v=>{jN=Math.max(5,Math.min(500,v));try{localStorage.setItem('revisions.n',jN)}catch(e){};viewJouer()};
   $('#jm').onclick=()=>setN((jN||avail)-5);$('#jp').onclick=()=>setN((jN||0)+5);
-  const ch=jChaps.size?[...jChaps]:null;
+  const fi=jF?sel:null,ch=!fi&&jChaps.size?[...jChaps]:null;
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
-    if(m==='quiz')startQuiz({chaps:ch,n:jN});
-    if(m==='qcm')startQuiz({chaps:ch,n:jN,only:'qcm'});
-    if(m==='vf')startVF(ch);
-    if(m==='pairs')startPairs(ch);
-    if(m==='place')randomPlace(null);
-    if(m==='coupes')startQuiz({chaps:null,n:jN,schema:true});
-    if(m==='err')startQuiz({chaps:null,n:jN,errors:true});
+    if(m==='quiz')startQuiz({chaps:ch,fiches:fi,n:jN});
+    if(m==='qcm')startQuiz({chaps:ch,fiches:fi,n:jN,only:'qcm'});
+    if(m==='vf')startVF(ch,null,fi);
+    if(m==='pairs')startPairs(ch,fi);
+    if(m==='place')randomPlace(null,fi);
+    if(m==='coupes')startQuiz({chaps:null,fiches:fi,n:jN,schema:true});
+    if(m==='err')startQuiz({chaps:null,fiches:fi,n:jN,errors:true});
   });
 }
 
@@ -716,13 +800,13 @@ function confetti(){
 }
 function startQuiz(o){
   sessOpen=0;
-  let items=POOL.filter(p=>(!o.chaps||o.chaps.includes(p.chap)));
+  let items=o.errors?POOL.filter(p=>S.q[p.id]&&S.q[p.id].l===0):POOL.filter(p=>(!o.chaps||o.chaps.includes(p.chap)));
+  if(o.fiches){const F=new Set(o.fiches);items=items.filter(p=>inUnits(p,F))}
   if(o.only==='qcm')items=items.filter(p=>p.kind==='qcm');
   if(o.schema)items=items.filter(p=>p.schema);
   if(o.mask)items=items.filter(p=>p.mk!=null);
-  if(o.errors)items=POOL.filter(p=>S.q[p.id]&&S.q[p.id].l===0);
   if(o.ids)items=POOL.filter(p=>o.ids.includes(p.id));
-  if(!items.length){alertBox('Pas encore de questions ici.');return}
+  if(!items.length){alertBox(o.fiches?'Pas de question de ce type sur ces fiches.':'Pas encore de questions ici.');return}
   const want=o.n?Math.min(o.n,items.length):items.length,mk=items.filter(p=>p.mk!=null),rest=items.filter(p=>p.mk==null);
   let picked;
   if(o.n&&!o.mask&&!o.ids&&!o.errors&&mk.length&&rest.length)picked=mixSample(o.schema?[[mk,.5],[rest,.5]]:[[mk,.25],[rest,.75]],want);
@@ -736,6 +820,7 @@ function startQuiz(o){
     <div class="wrap"><div class="combo">${combo>=3?'Série de '+combo+' 🔥':''}</div>
     <div class="qtype">${o.exam?'Examen · ':''}${it.kind==='vf'?'Vrai ou faux':'QCM'}${it.tag?' · '+esc(it.tag):''}</div>
     ${it.img?(it.mk!=null?`<button class="qimg" id="zoom">${maskShot(it.img,it.mk)}<span>🔍 Touche l’image pour voir tout le schéma</span></button>`:`<button class="qimg" id="zoom"><img src="${esc(it.img.img)}" alt="${esc(it.img.titre)}" width="${it.img.w}" height="${it.img.h}"><span>🔍 Touche l’image pour l’agrandir</span></button>`):''}
+    ${it.tv?`<div id="tvw">${tvHTML(it.tv)}</div>`:''}
     <p class="qq">${esc(it.q)}</p>
     ${it.kind==='vf'?`<p class="note" style="margin:-6px 0 12px">Cette affirmation est-elle juste ?</p><div class="vfb"><button class="opt" data-a="1">Vrai</button><button class="opt" data-a="0">Faux</button></div>`:`<div class="opts">${it.opts.map((x,k)=>`<button class="opt" data-a="${k}">${esc(x)}</button>`).join('')}</div>`}
     ${o.exam?'':`<div class="jokers" id="jk">${(it.kind==='qcm'?['fifty','skip']:['skip']).map(k=>`<button class="jk" data-j="${k}">${JK[k]} <b>×${inv(k)}</b></button>`).join('')}</div>`}
@@ -765,6 +850,7 @@ function startQuiz(o){
       if(it.kind==='vf'){b.classList.add(ok?'ok':'ko');if(!ok)Q.querySelector(`[data-a="${it.v?1:0}"]`).classList.add('ok')}
       else{b.classList.add(ok?'ok':'ko');Q.querySelector(`[data-a="${it.ans}"]`).classList.add('ok')}
       if(!it.recorded)record(it.id,ok,it.kind==='vf');
+      if(it.tv)$('#tvw').innerHTML=tvHTML(it.tv,it.good);
       if(ok){good++;combo++;const g=it.half?5:10+Math.min(10,Math.max(0,combo-1)*2);xp+=g;addXP(g)}else combo=0;
       const e=it.e?`<div class="expl">${ok?'':'<b>À retenir : </b>'}${esc(it.e)}</div>`:'';
       const rep=!ok&&it.kind==='qcm'?`<div class="expl"><b>Bonne réponse : </b>${esc(it.good)}</div>`:'';
@@ -826,10 +912,11 @@ function alertBox(t){
 
 /* ---------- vrai/faux éclair ---------- */
 let vfTimer=null;
-function startVF(chaps,task){
+function startVF(chaps,task,fiches){
   sessOpen=0;
-  const items=POOL.filter(p=>(p.kind==='vf'||p.kind==='vfg')&&(!chaps||chaps.includes(p.chap)));
-  if(!items.length){alertBox('Pas de vrai/faux pour ce choix.');return}
+  const F=fiches?new Set(fiches):null;
+  const items=POOL.filter(p=>(p.kind==='vf'||p.kind==='vfg')&&(!chaps||chaps.includes(p.chap))&&(!F||inUnits(p,F)));
+  if(!items.length){alertBox(F?'Pas de vrai/faux sur les fiches cochées.':'Pas de vrai/faux pour ce choix.');return}
   let left=60,score=0,errs=0,cur=null,bag=shuffle(items);
   openQuiz();
   Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Quitter">✕</button><div class="bar"><i id="tb" style="width:100%"></i></div><b id="sc">0</b></div></div>
@@ -854,27 +941,29 @@ function startVF(chaps,task){
       const k='vf:'+CID,rec=score>(S.best[k]||0);if(rec){S.best[k]=score;save()}
       if(rec&&score>0)confetti();
       Q.innerHTML=`<div class="wrap end" style="padding-top:calc(40px + env(safe-area-inset-top))"><div class="score">${score}</div><h2 style="font-size:26px;margin-top:8px">${rec&&score?'Nouveau record !':'bonnes réponses'}</h2><p>${errs} erreur${errs>1?'s':''} · record : ${S.best[k]||0}</p><p>🏥 Cabinet : ${sessOpen<0?'−':'+'}${fmtSec(sessOpen)} d’ouverture</p></div><div class="wrap" style="display:grid;gap:10px"><button class="big" id="again">Rejouer</button><button class="big alt" id="close">Terminer</button></div>`;
-      $('#again').onclick=()=>startVF(chaps);$('#close').onclick=()=>{closeQuiz();refresh()};
+      $('#again').onclick=()=>startVF(chaps,null,fiches);$('#close').onclick=()=>{closeQuiz();refresh()};
     }},1000);
 }
 
 /* ---------- associations ---------- */
-function pairSets(chaps){
-  const sets=(C.associations||[]).filter(a=>!chaps||chaps.includes(a.chap)).map(a=>({titre:a.titre,paires:a.paires}));
+function pairSets(chaps,fiches){
+  const F=fiches?new Set(fiches):null,inF=us=>!F||us.some(u=>F.has(u));
+  const sets=(C.associations||[]).filter(a=>(!chaps||chaps.includes(a.chap))&&inF(a.f||[])).map(a=>({titre:a.titre,paires:a.paires}));
   (C.tables||[]).filter(t=>!chaps||chaps.includes(t.chap)).forEach(t=>{
+    const lig=F?t.lignes.filter(r=>inF([tUnit(t,r)].concat(r.f||[]))):t.lignes;
     t.champs.forEach(ch=>{
-      const rows=t.lignes.filter(r=>r[ch.k]);
+      const rows=lig.filter(r=>r[ch.k]);
       const vals=new Set(rows.map(r=>r[ch.k]));
-      if(vals.size<6)return;
+      if(vals.size<(F?4:6))return;
       sets.push({titre:`${t.titre} ↔ ${ch.l.toLowerCase()}`,paires:rows.map(r=>[r[t.cle].charAt(0).toUpperCase()+r[t.cle].slice(1),r[ch.k]])});
     });
   });
   return sets;
 }
-function startPairs(chaps){
+function startPairs(chaps,fiches){
   sessOpen=0;
-  const sets=pairSets(chaps);
-  if(!sets.length){alertBox('Pas d’associations pour ce choix.');return}
+  const sets=pairSets(chaps,fiches);
+  if(!sets.length){alertBox(fiches?'Pas d’associations sur les fiches cochées.':'Pas d’associations pour ce choix.');return}
   const set=pick(sets,1)[0];
   const used=new Set();const pr=[];
   for(const p of shuffle(set.paires)){if(used.has(p[1]))continue;used.add(p[1]);pr.push(p);if(pr.length===5)break}
@@ -886,7 +975,7 @@ function startPairs(chaps){
   <div class="pairs"><div class="col">${L.map(x=>`<button class="opt" data-s="L" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div><div class="col">${R.map(x=>`<button class="opt" data-s="R" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div></div>
   <div class="nextb"><div class="wrap"><button class="big" id="nx" hidden>Nouvelle série</button></div></div>`;
   $('#qx').onclick=closeQuiz;
-  $('#nx').onclick=()=>startPairs(chaps);
+  $('#nx').onclick=()=>startPairs(chaps,fiches);
   Q.querySelectorAll('.pairs .opt').forEach(b=>b.onclick=()=>{
     if(b.classList.contains('done'))return;
     if(b.dataset.s==='L'){Q.querySelectorAll('[data-s=L]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;return}
@@ -963,9 +1052,10 @@ function openViewer(s,opt={}){
   if(opt.place&&s.place)startPlace();
 }
 /* ---------- placer les étiquettes ---------- */
-function randomPlace(chap){
-  const L=C.schemas.filter(s=>s.place&&(!chap||s.chap===chap));
-  if(!L.length){alertBox('Pas de schéma à placer pour ce chapitre.');return}
+function randomPlace(chap,fiches){
+  const F=fiches?new Set(fiches):null;
+  const L=C.schemas.filter(s=>s.place&&(!chap||s.chap===chap)&&(!F||(s.f||[]).some(u=>F.has(u))));
+  if(!L.length){alertBox(F?'Pas de schéma à placer pour les fiches cochées.':'Pas de schéma à placer pour ce chapitre.');return}
   const a=L.map(s=>({s,b:(S.m[s.id+':p']||{runs:0}).runs,k:Math.random()})).sort((p,q)=>(p.b-q.b)||(p.k-q.k));
   openViewer(a[0].s,{place:true});
 }
@@ -2084,7 +2174,7 @@ function mgRush(ctx){
   };
   const draw=()=>{
     const it=list[i];left=T*10;lock=false;mgProg(i,n);
-    $('#mgz').innerHTML=`<div class="cust"><span class="ce">${cust[i%cust.length]}</span><div class="pat"><i id="pat"></i></div></div><p class="qq">${esc(it.q)}</p><div class="opts">${it.opts.map((x,k)=>`<button class="opt" data-a="${k}">${esc(x)}</button>`).join('')}</div><div id="mgf" class="mgf"></div>`;
+    $('#mgz').innerHTML=`<div class="cust"><span class="ce">${cust[i%cust.length]}</span><div class="pat"><i id="pat"></i></div></div>${it.tv?tvHTML(it.tv):''}<p class="qq">${esc(it.q)}</p><div class="opts">${it.opts.map((x,k)=>`<button class="opt" data-a="${k}">${esc(x)}</button>`).join('')}</div><div id="mgf" class="mgf"></div>`;
     $('#mgz').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.a,b));
     clearInterval(tm);tm=setInterval(()=>{left--;const pb=$('#pat');if(!pb){clearInterval(tm);return}pb.style.width=Math.max(0,100*left/(T*10))+'%';pb.style.background=left<T*3?'#ff8f3f':left<T*6?'#e8b84a':'#2fd38a';if(left<=0)answer(-1,null)},100);
   };
