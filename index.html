@@ -505,10 +505,11 @@ function sim(a,b){const A=norm(a),B=norm(b);if(!A||!B)return a===b;return A===B|
 /* fiche d’une ligne de table : sa carte dans la page Fiches (une par section pour les muscles) */
 const tUnit=(t,r)=>'t:'+t.id+(t.sections&&r.s?':'+r.s:'');
 function buildPool(c){
-  const P=[];
+  const P=[],FT={};c.fiches.forEach(f=>{if(f.id)FT[f.id]=f.titre});
   c.questions.forEach((q,i)=>{
-    if(q.vf)P.push({id:'h'+i,g:'h'+i,chap:q.chap,kind:'vf',q:q.q,v:q.v,e:q.e||'',fu:q.f||[]});
-    else P.push({id:'h'+i,g:'h'+i,chap:q.chap,kind:'qcm',q:q.q,good:q.r[0],bad:q.r.slice(1),e:q.e||'',fu:q.f||[]});
+    const tag=q.f&&FT[q.f[0]]||'';
+    if(q.vf)P.push({id:'h'+i,g:'h'+i,chap:q.chap,kind:'vf',q:q.q,v:q.v,e:q.e||'',fu:q.f||[],tag});
+    else P.push({id:'h'+i,g:'h'+i,chap:q.chap,kind:'qcm',q:q.q,good:q.r[0],bad:q.r.slice(1),e:q.e||'',fu:q.f||[],tag});
   });
   (c.tables||[]).forEach(t=>{
     t.lignes.forEach(row=>{
@@ -541,7 +542,6 @@ function buildPool(c){
     });
   });
   /* « complète la case » : tableaux des fiches (a = case cachée : c la case, r le titre de la ligne, h l’en-tête de colonne) */
-  const FT={};c.fiches.forEach(f=>{if(f.id)FT[f.id]=f.titre});
   (c.cases||[]).forEach(k=>{
     const good=k.a==='c'?k.x:k.a==='r'?k.l:k.h[1];
     P.push({id:k.id,g:k.g,chap:k.chap,kind:'qcm',q:'Que faut-il écrire dans la case orange ?',good,bad:null,pool:k.pool,tv:k,e:'',tag:(FT[k.f[0]]||'Fiche')+' · tableau',fu:k.f});
@@ -811,6 +811,8 @@ function startQuiz(o){
   let picked;
   if(o.n&&!o.mask&&!o.ids&&!o.errors&&mk.length&&rest.length)picked=mixSample(o.schema?[[mk,.5],[rest,.5]]:[[mk,.25],[rest,.75]],want);
   else picked=sample(items,want);
+  /* fiche avec peu de notions : on complète avec l’autre forme des mêmes notions (ex. la case dans l’autre sens), en fin de série */
+  if(o.fiches&&picked.length<want){const ids=new Set(picked.map(x=>x.id));picked=picked.concat(shuffle(items.filter(x=>!ids.has(x.id)).map(x=>({x,s:(S.q[x.id]||{}).t||0,k:Math.random()})).sort((a,b)=>(a.s-b.s)||(a.k-b.k)).slice(0,want-picked.length).map(a=>a.x)))}
   const list=picked.map(materialize);
   let i=0,good=0,combo=0,xp=0,answered=false;
   openQuiz();
