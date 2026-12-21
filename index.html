@@ -685,12 +685,13 @@ function bloc(b){
   return '';
 }
 /* fiches à cocher : une « fiche » = une fiche rédigée (son id) ou une carte de table (t:muscles:Cuisse, t:arteres…).
+   Les questions des fiches n’ont pas de schéma (demande de la propriétaire) : seuls « Défi schémas » et « Placer » gardent les schémas des fiches.
    Chaque question du tirage porte ses fiches dans fu. La sélection est gardée par cours dans S.fsel (sauvegardée avec le compte). */
 let UST=null;
 function unitStats(){
   if(UST&&UST.p===POOL)return UST;
   const n={},ids={};
-  POOL.forEach(p=>(p.fu||[]).forEach(u=>{n[u]=(n[u]||0)+1;(ids[u]=ids[u]||[]).push(p.id)}));
+  POOL.forEach(p=>{if(!p.img)(p.fu||[]).forEach(u=>{n[u]=(n[u]||0)+1;(ids[u]=ids[u]||[]).push(p.id)})});
   return UST={p:POOL,n,ids};
 }
 function unitMastery(u){const L=unitStats().ids[u]||[];if(!L.length)return 0;let m=0;L.forEach(id=>{const r=S.q[id];if(r&&r.l===1)m+=Math.min(1,r.ok/2)});return Math.round(100*m/L.length)}
@@ -724,7 +725,7 @@ function viewFiches(){
   document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{fChap=b.dataset.ch||null;viewFiches()});
   $('#fh').onchange=e=>{fHide=e.target.checked;$('#fl').classList.toggle('hideans',fHide)};
   const bar=()=>{const us=selUnits(),k=us.length;$('#fbar').hidden=!k;$('#fl').classList.toggle('withbar',k>0);
-    if(k){const n=POOL.filter(p=>inUnits(p,new Set(us))).length;$('#fbt').innerHTML=`${k} fiche${k>1?'s':''} cochée${k>1?'s':''} <small>· ${n} question${n>1?'s':''}</small>`}};
+    if(k){const n=POOL.filter(p=>!p.img&&inUnits(p,new Set(us))).length;$('#fbt').innerHTML=`${k} fiche${k>1?'s':''} cochée${k>1?'s':''} <small>· ${n} question${n>1?'s':''}</small>`}};
   bar();
   $('#fl').onclick=e=>{
     const ck=e.target.closest('.fck');
@@ -749,7 +750,7 @@ let jChaps=new Set(),jN=10,jF=false;
 try{const v=localStorage.getItem('revisions.n');if(v!==null)jN=+v}catch(e){}
 function viewJouer(){
   const sel=selUnits();if(jF&&!sel.length)jF=false;
-  const FS=new Set(sel),selP=jF?POOL.filter(p=>inUnits(p,FS)):POOL.filter(p=>!jChaps.size||jChaps.has(p.chap));
+  const FS=new Set(sel),selP=jF?POOL.filter(p=>!p.img&&inUnits(p,FS)):POOL.filter(p=>!jChaps.size||jChaps.has(p.chap));
   const avail=selP.length,fresh=selP.filter(p=>!S.q[p.id]).length;
   const errs=(jF?selP:POOL).filter(p=>S.q[p.id]&&S.q[p.id].l===0).length;
   const T=jF?unitTitles():{};
@@ -801,7 +802,7 @@ function confetti(){
 function startQuiz(o){
   sessOpen=0;
   let items=o.errors?POOL.filter(p=>S.q[p.id]&&S.q[p.id].l===0):POOL.filter(p=>(!o.chaps||o.chaps.includes(p.chap)));
-  if(o.fiches){const F=new Set(o.fiches);items=items.filter(p=>inUnits(p,F))}
+  if(o.fiches){const F=new Set(o.fiches);items=items.filter(p=>inUnits(p,F)&&(o.schema||!p.img))}
   if(o.only==='qcm')items=items.filter(p=>p.kind==='qcm');
   if(o.schema)items=items.filter(p=>p.schema);
   if(o.mask)items=items.filter(p=>p.mk!=null);
