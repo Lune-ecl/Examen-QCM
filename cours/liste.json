@@ -54,5 +54,13 @@
   "court": "Psychologie",
   "matiere": "Psychologie et pédagogie · Bloc 1 ergo",
   "couleur": "menthe"
+ },
+ {
+  "id": "psychomot",
+  "fichier": "cours/psychomot.json",
+  "titre": "Théorie de la psychomotricité",
+  "court": "Psychomotricité",
+  "matiere": "Théorie de la psychomotricité · Bloc 1 ergo",
+  "couleur": "beurre"
  }
 ]
