@@ -94,5 +94,13 @@
   "court": "Biométrie",
   "matiere": "Biométrie · Bloc 1 ergo",
   "couleur": "beurre"
+ },
+ {
+  "id": "socio",
+  "fichier": "cours/socio.json",
+  "titre": "Sociologie et anthropologie",
+  "court": "Sociologie",
+  "matiere": "Sociologie et anthropologie · Bloc 1 ergo",
+  "couleur": "lavande"
  }
 ]
