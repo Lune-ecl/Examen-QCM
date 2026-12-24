@@ -38,5 +38,13 @@
   "court": "Pathologie",
   "matiere": "Pathologie générale · Bloc 1 ergo",
   "couleur": "ciel"
+ },
+ {
+  "id": "physique",
+  "fichier": "cours/physique.json",
+  "titre": "Physique",
+  "court": "Physique",
+  "matiere": "Physique · mécanique des solides · Bloc 1 ergo",
+  "couleur": "lavande"
  }
 ]
