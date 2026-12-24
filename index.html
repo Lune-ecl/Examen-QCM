@@ -518,7 +518,9 @@ const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 function sim(a,b){const A=norm(a),B=norm(b);if(!A||!B)return a===b;return A===B||A.includes(B)||B.includes(A)}
 /* fiche d’une ligne de table : sa carte dans la page Fiches (une par section pour les muscles) */
 const tUnit=(t,r)=>'t:'+t.id+(t.sections&&r.s?':'+r.s:'');
-function buildPool(c){
+/* les résultats (S.q) sont rangés par identifiant de question : préfixe du cours pour que deux cours ne se mélangent pas (l’anatomie garde ses anciens identifiants) */
+const QP=id=>id&&id!=='anatomie-mi'?id+'/':'';
+function buildPool(c,pre){
   const P=[],FT={};c.fiches.forEach(f=>{if(f.id)FT[f.id]=f.titre});
   c.questions.forEach((q,i)=>{
     const tag=q.f&&FT[q.f[0]]||'';
@@ -560,6 +562,7 @@ function buildPool(c){
     const good=k.a==='c'?k.x:k.a==='r'?k.l:k.h[1];
     P.push({id:k.id,g:k.g,chap:k.chap,kind:'qcm',q:'Que faut-il écrire dans la case orange ?',good,bad:null,pool:k.pool,tv:k,e:'',tag:(FT[k.f[0]]||'Fiche')+' · tableau',fu:k.f});
   });
+  if(pre)P.forEach(p=>{p.id=pre+p.id;if(p.g)p.g=pre+p.g});
   return P;
 }
 /* mini-tableau d’une question « complète la case » ; la case orange devient verte avec la réponse une fois répondu */
@@ -633,7 +636,7 @@ function route(){
 }
 async function openCourse(id,view){
   C=await loadCourse(id);if(!C){home();return}
-  if(CID!==id){POOL=buildPool(C);CID=id}
+  if(CID!==id){POOL=buildPool(C,QP(id));CID=id}
   S.cours=id;
   $('#ttl').textContent=C.court||C.titre;
   $('#back').hidden=false;$('#nav').hidden=false;
@@ -1023,13 +1026,13 @@ let sChap=null;
 function sStat(s){
   if(s.place){const m=S.m[s.id+':p'];return m?Math.round(100*m.best):0}
   if(s.mode==='masques'){const m=S.m[s.id];return m?Math.round(100*m.best):0}
-  if(s.mode==='numeros'){const ids=s.legende.map(l=>`s:${s.id}:${l[0]}`);let k=0;ids.forEach(id=>{if(S.q[id]&&S.q[id].l===1)k++});return Math.round(100*k/ids.length)}
+  if(s.mode==='numeros'){const ids=s.legende.map(l=>QP(CID)+`s:${s.id}:${l[0]}`);let k=0;ids.forEach(id=>{if(S.q[id]&&S.q[id].l===1)k++});return Math.round(100*k/ids.length)}
   return 0;
 }
 /* ---------- exercices corrigés : l’énoncé, on cherche sur papier, puis la correction et « J’avais juste / À revoir » ---------- */
 function exItems(o){
   const F=o.fiches?new Set(o.fiches):null;
-  return (C.exercices||[]).map((x,i)=>Object.assign({id:'x'+i},x)).filter(x=>(!o.chaps||o.chaps.includes(x.chap))&&(!F||(x.f||[]).some(u=>F.has(u)))&&(!o.ids||o.ids.includes(x.id)));
+  return (C.exercices||[]).map((x,i)=>Object.assign({id:QP(CID)+'x'+i},x)).filter(x=>(!o.chaps||o.chaps.includes(x.chap))&&(!F||(x.f||[]).some(u=>F.has(u)))&&(!o.ids||o.ids.includes(x.id)));
 }
 function startEx(o){
   sessOpen=0;
@@ -1123,7 +1126,7 @@ function openViewer(s,opt={}){
     $('#vb').innerHTML=`<span class="grow">${s.legende.length} numéros</span><button id="lg">Légende</button><button class="go" id="tq">QCM</button>${s.place?'<button class="yes" id="pl">🎯 Placer</button>':''}`;
     if(s.place)$('#pl').onclick=()=>{const lb=$('#lb');if(lb)lb.hidden=true;startPlace()};
     $('#lg').onclick=()=>{const lb=$('#lb');lb.hidden=!lb.hidden;$('#lg').textContent=lb.hidden?'Légende':'Cacher';fit()};
-    $('#tq').onclick=()=>{vs.ro.disconnect();closeViewer();startQuiz({n:s.legende.length,ids:s.legende.map(l=>`s:${s.id}:${l[0]}`)})};
+    $('#tq').onclick=()=>{vs.ro.disconnect();closeViewer();startQuiz({n:s.legende.length,ids:s.legende.map(l=>QP(CID)+`s:${s.id}:${l[0]}`)})};
   }else{
     $('#vb').innerHTML=`<span class="grow">${esc(s.note||'Pince ou utilise + et − pour zoomer.')}</span>`;
   }
@@ -2085,28 +2088,30 @@ const noAcc=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
 const isL=ch=>/\p{L}/u.test(ch);
 const baseL=ch=>noAcc(ch).toUpperCase();
 const stripP=s=>String(s).replace(/\s*\(.*?\)/g,'').trim();
+/* mot jouable au pendu et aux lettres : seulement des lettres A à Z (accents permis), espaces, tirets, apostrophes */
+const okWord=w=>/^[\p{L}\s'’-]+$/u.test(w)&&[...noAcc(w)].filter(isL).every(ch=>/[a-z]/i.test(ch));
 function lru(list,key,n){const H=S.mg||(S.mg={}),now=Date.now();const r=list.map(x=>({x,t:H[key(x)]||0,k:Math.random()})).sort((a,b)=>a.t-b.t||a.k-b.k).slice(0,n).map(o=>o.x);r.forEach(x=>{H[key(x)]=now});return r}
 async function ensureCourse(){
   const id=CID||(LISTE[0]&&LISTE[0].id);if(!id){toast('Ajoute d’abord un cours : les mini-jeux portent sur lui');return false}
-  if(CID!==id||!C){const c=await loadCourse(id);if(!c)return false;C=c;POOL=buildPool(C);CID=id}
+  if(CID!==id||!C){const c=await loadCourse(id);if(!c)return false;C=c;POOL=buildPool(C,QP(id));CID=id}
   return true;
 }
 function mgWords(){
   if(C.__w)return C.__w;
   const out=[],pref=['a','groupe','type','ins','o','ter','role','t'];
-  (C.tables||[]).forEach(t=>{
+  (C.tables||[]).filter(t=>!t.nomots).forEach(t=>{
     const sing=String(t.titre||'').replace(/s$/,''),chs=pref.map(k=>(t.champs||[]).find(c=>c.k===k)).filter(Boolean);
     (t.lignes||[]).forEach(r=>{
       let w=stripP(r[t.cle]||'').replace(/^ligament\s+/i,'').replace(/^A\.\s*/,'');
-      if([...w].filter(isL).length<4)return;
+      if([...w].filter(isL).length<4||!okWord(w))return;
       const wn=noAcc(w).toLowerCase();
       const c=[sing].concat(chs.filter(ch=>r[ch.k]&&!noAcc(String(r[ch.k])).toLowerCase().includes(wn)).slice(0,2).map(ch=>`${ch.l} : ${r[ch.k]}`)).join(' · ');
       out.push({w:ucf(w),c,k:'w:'+t.id+':'+r[t.cle]});
     });
   });
   const seen=new Set(out.map(o=>noAcc(o.w.toLowerCase())));
-  (C.triSets||[]).forEach(ts=>ts.cats.forEach(([cat,items])=>items.forEach(it=>{const k=noAcc(it.toLowerCase());if(seen.has(k))return;seen.add(k);out.push({w:it,c:`Repère osseux · ${cat}`,k:'w:os:'+it})})));
-  (C.schemas||[]).forEach(s=>(s.place||[]).forEach(p=>{const w=stripP(p.t),k=noAcc(w.toLowerCase());if(seen.has(k)||w.length>32||[...w].filter(isL).length<4||noAcc(s.titre.toLowerCase()).includes(k))return;seen.add(k);out.push({w,c:`Légende du schéma « ${s.titre} »`,k:'w:sc:'+w})}));
+  (C.triSets||[]).filter(ts=>!ts.nomots).forEach(ts=>ts.cats.forEach(([cat,items])=>items.forEach(it=>{const k=noAcc(it.toLowerCase());if(seen.has(k)||!okWord(it))return;seen.add(k);out.push({w:it,c:`Repère osseux · ${cat}`,k:'w:os:'+it})})));
+  (C.schemas||[]).forEach(s=>(s.place||[]).forEach(p=>{const w=stripP(p.t),k=noAcc(w.toLowerCase());if(seen.has(k)||!okWord(w)||w.length>32||[...w].filter(isL).length<4||noAcc(s.titre.toLowerCase()).includes(k))return;seen.add(k);out.push({w,c:`Légende du schéma « ${s.titre} »`,k:'w:sc:'+w})}));
   return C.__w=out;
 }
 function wordPick(n,ok){const all=mgWords().filter(ok);if(all.length<n)return null;
@@ -2117,8 +2122,10 @@ let triTitle='';
 function triData(lv){
   triTitle='';
   const nC=MGP.triC[lv],nI=MGP.triN[lv],T=(C.tables||[]).filter(t=>(t.lignes||[]).length>=3);
-  let groups=null;
-  if(lv>0)T.forEach(t=>(t.champs||[]).forEach(ch=>{const g={};t.lignes.forEach(r=>{const v=r[ch.k];if(v&&String(v).length<=30)(g[v]=g[v]||[]).push(ucf(stripP(r[t.cle])))});const ok=Object.entries(g).filter(([,a])=>a.length>=3);if(ok.length>=2&&(!groups||ok.length>groups.length))groups=ok}));
+  let groups=null,gl='';
+  /* boîtes aux noms très courts (ex. valences I, II, III) : le titre dit de quoi il s’agit */
+  if(lv>0)T.forEach(t=>(t.champs||[]).forEach(ch=>{const g={};t.lignes.forEach(r=>{const v=r[ch.k];if(v&&String(v).length<=30)(g[v]=g[v]||[]).push(ucf(stripP(r[t.cle])))});const ok=Object.entries(g).filter(([,a])=>a.length>=3);if(ok.length>=2&&(!groups||ok.length>groups.length)){groups=ok;gl=ok.every(([v])=>String(v).length<=4)?t.titre+' : '+ch.l.toLowerCase():''}}));
+  triTitle=gl;
   if(lv>0&&(C.triSets||[]).length&&Math.random()<.5){const ts=C.triSets[Math.floor(Math.random()*C.triSets.length)];if(ts.cats.length>=2){groups=ts.cats.filter(c=>c[1].length>=3);triTitle=ts.titre}}
   if(!groups){groups=T.map(t=>[t.titre,t.lignes.map(r=>ucf(stripP(r[t.cle])))]);if(groups.length<2)return null}
   const cats=lru(groups,g=>'tc:'+g[0],Math.min(nC,groups.length)),per=Math.ceil(nI/cats.length);let items=[];

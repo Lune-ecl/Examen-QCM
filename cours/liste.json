@@ -6,5 +6,13 @@
   "court": "Anatomie MI",
   "matiere": "Anatomie · Bloc 1 ergo",
   "couleur": "lavande"
+ },
+ {
+  "id": "chimie",
+  "fichier": "cours/chimie.json",
+  "titre": "Chimie",
+  "court": "Chimie",
+  "matiere": "Chimie 1.7.1 · Bloc 1 ergo",
+  "couleur": "peche"
  }
 ]
