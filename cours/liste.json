@@ -46,5 +46,13 @@
   "court": "Physique",
   "matiere": "Physique · mécanique des solides · Bloc 1 ergo",
   "couleur": "lavande"
+ },
+ {
+  "id": "psycho",
+  "fichier": "cours/psycho.json",
+  "titre": "Psychologie",
+  "court": "Psychologie",
+  "matiere": "Psychologie et pédagogie · Bloc 1 ergo",
+  "couleur": "menthe"
  }
 ]
