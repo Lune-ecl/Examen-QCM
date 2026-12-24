@@ -102,5 +102,13 @@
   "court": "Sociologie",
   "matiere": "Sociologie et anthropologie · Bloc 1 ergo",
   "couleur": "lavande"
+ },
+ {
+  "id": "concepts-ergo",
+  "fichier": "cours/concepts-ergo.json",
+  "titre": "Définitions et concepts de l’ergothérapie",
+  "court": "Concepts ergo",
+  "matiere": "Définitions et concepts de l’ergothérapie · Bloc 1 ergo",
+  "couleur": "peche"
  }
 ]
