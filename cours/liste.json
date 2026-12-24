@@ -78,5 +78,13 @@
   "court": "Relaxation",
   "matiere": "Relaxation et éducation gestuelle · Bloc 1 ergo",
   "couleur": "ciel"
+ },
+ {
+  "id": "ergonomie",
+  "fichier": "cours/ergonomie.json",
+  "titre": "Ergonomie",
+  "court": "Ergonomie",
+  "matiere": "Ergonomie · Bloc 1 ergo",
+  "couleur": "menthe"
  }
 ]
