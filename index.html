@@ -153,6 +153,17 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
 .fbi .clr{background:none;color:var(--soft);font-size:20px;min-width:44px;min-height:40px;padding:0}
 #fl.withbar{padding-bottom:124px}
 .jfsel{font-weight:700;font-size:14px;color:var(--soft);margin:-2px 0 6px}
+/* exercices corrigés */
+.exq{font:600 18px/1.5 Nunito,sans-serif;white-space:pre-line;margin:6px 0 14px;overflow-wrap:anywhere}
+.exq b{font-weight:900}
+.eximg{display:block;width:100%;height:auto;border-radius:14px;background:#fff;margin:0 0 14px}
+.exsol{margin:6px 0 14px;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#12261e,#0b1712);border:1px solid #1f5a43;white-space:pre-line;font:600 16px/1.55 Nunito,sans-serif;overflow-wrap:anywhere}
+.exsol>b:first-child{display:block;font:800 15px var(--t);color:var(--mint);margin-bottom:6px}
+.exself{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.exself button{border:0;border-radius:16px;min-height:58px;font:800 18px var(--t)}
+.exself .no{background:var(--lav2);color:var(--ink);box-shadow:inset 0 0 0 1px #4d1b24}
+.exself .yes{background:linear-gradient(180deg,#1f8f63,#13623f);color:#fff;box-shadow:var(--gloss)}
+.ftr .alt{background:var(--lav2);color:var(--ink);box-shadow:inset 0 0 0 1px #4d1b24}
 .jfsel a{color:var(--deep);font-weight:800}
 th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--soft)}
@@ -436,6 +447,9 @@ td:first-child{font-weight:700}
 .fld{display:block;font-weight:800;margin:12px 0 0}
 .fld input{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#0d0507;font-size:16px;font-weight:700}
 .fld input:focus{border-color:var(--rouge);outline:none}
+.pw{position:relative;display:block;margin-top:6px}
+.pw input{margin-top:0;padding-right:100px}
+.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--lav2);color:var(--ink);border-radius:10px;font:800 14px var(--t);padding:0 12px;min-height:38px;box-shadow:inset 0 0 0 1px #4d1b24}
 .cerr{color:var(--peach);font-weight:800;min-height:1.5em;margin:10px 0}
 .cnote{color:var(--soft);font-size:14px;margin:12px 0 0}
 .cst{display:flex;gap:10px;align-items:center;font-weight:700;margin:6px 0 14px}
@@ -653,20 +667,30 @@ function viewCourse(){
   const nS=(C.schemas||[]).length;
   $('#app').innerHTML=`<section class="hero"><div class="wrap" style="padding:0"><h2 style="font-size:30px">${esc(C.titre)}</h2><p>${esc(C.matiere||'')}</p>${goalBlock()}</div></section>
   <button class="petcard" id="gocab" style="margin-bottom:14px"><span class="mini">🏥</span><span style="flex:1"><b>Mon cabinet</b><small>${boostOn()?'🟢 Ouvert encore '+boostLeft():'🔴 Fermé : chaque bonne réponse l’ouvre 1 min'} · ${bal()} ✨ à dépenser</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>
-  <div class="grid">
-   <button class="tile c-mint" data-go="quiz"><i>⚡</i><b>Quiz rapide</b><small>${jN||'Toutes les'} questions (réglable dans Jouer)</small></button>
-   <button class="tile c-peach" data-go="schema"><i>🎯</i><b>Placer sur un schéma</b><small>Mets les noms au bon endroit</small></button>
-   <button class="tile c-butter" data-go="vf"><i>⏱️</i><b>Vrai ou faux</b><small>60 secondes chrono</small></button>
-   <button class="tile c-sky" data-go="pairs"><i>🧩</i><b>Associations</b><small>Relie les paires</small></button>
-  </div>
+  <div class="grid">${courseTiles()}</div>
   <h2 class="sec">Ma maîtrise par chapitre</h2>
   <div class="card prog">${C.chapitres.map(ch=>{const m=chapMastery(ch.id);return `<div>${esc(ch.titre)}<small>${m} %</small><div class="bar"><i style="width:${m}%"></i></div></div>`}).join('')}</div>
   <p class="note">Une question compte comme maîtrisée quand tu l’as réussie deux fois de suite. Les questions ratées reviennent plus souvent.</p>`;
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>quick(b.dataset.go));
   $('#gocab').onclick=()=>{location.hash='cabinet'};
 }
+/* ce que le cours ouvert permet (les nouveaux cours n’ont pas tous des schémas, des tables ou des exercices) */
+function has(){
+  return {quiz:POOL.length>0,vf:POOL.some(p=>p.kind==='vf'||p.kind==='vfg'),pairs:pairSets(null).length>0,
+    place:(C.schemas||[]).some(s=>s.place&&s.place.length>=2),schemaQ:POOL.some(p=>p.img),ex:(C.exercices||[]).length};
+}
+function courseTiles(){
+  const h=has(),T=[];
+  if(h.quiz)T.push(`<button class="tile c-mint" data-go="quiz"><i>⚡</i><b>Quiz rapide</b><small>${jN||'Toutes les'} questions (réglable dans Jouer)</small></button>`);
+  if(h.ex)T.push(`<button class="tile c-lav" data-go="ex"><i>✏️</i><b>Exercices corrigés</b><small>${h.ex} exercice${h.ex>1?'s':''} avec la correction</small></button>`);
+  if(h.place)T.push(`<button class="tile c-peach" data-go="schema"><i>🎯</i><b>Placer sur un schéma</b><small>Mets les noms au bon endroit</small></button>`);
+  if(h.vf)T.push(`<button class="tile c-butter" data-go="vf"><i>⏱️</i><b>Vrai ou faux</b><small>60 secondes chrono</small></button>`);
+  if(h.pairs)T.push(`<button class="tile c-sky" data-go="pairs"><i>🧩</i><b>Associations</b><small>Relie les paires</small></button>`);
+  return T.slice(0,4).join('');
+}
 function quick(k){
-  if(k==='quiz')startQuiz({chaps:null,n:jN});
+  if(k==='ex')startEx({n:jN});
+  else if(k==='quiz')startQuiz({chaps:null,n:jN});
   else if(k==='vf')startVF(null);
   else if(k==='pairs')startPairs(null);
   else if(k==='schema')randomPlace(null);
@@ -696,12 +720,12 @@ function unitStats(){
 }
 function unitMastery(u){const L=unitStats().ids[u]||[];if(!L.length)return 0;let m=0;L.forEach(id=>{const r=S.q[id];if(r&&r.l===1)m+=Math.min(1,r.ok/2)});return Math.round(100*m/L.length)}
 const inUnits=(p,F)=>!!p.fu&&p.fu.some(u=>F.has(u));
-function selUnits(){const n=unitStats().n;return ((S.fsel||{})[CID]||[]).filter(u=>n[u])}
+function selUnits(){const n=unitStats().n,x=new Set((C.exercices||[]).flatMap(e=>e.f||[]));return ((S.fsel||{})[CID]||[]).filter(u=>n[u]||x.has(u))}
 function setSel(a){S.fsel=S.fsel||{};S.fsel[CID]=a;save()}
 function unitTitles(){const T={};C.fiches.forEach(f=>{if(f.id)T[f.id]=f.titre});(C.tables||[]).forEach(t=>{T['t:'+t.id]=t.titre;(t.sections||[]).forEach(x=>T['t:'+t.id+':'+x]=t.titre+' : '+x)});return T}
 function ficheWrap(u,titre,head,body,txt,open){
-  const n=unitStats().n[u]||0,m=n?unitMastery(u):0,on=selUnits().includes(u);
-  return `<div class="fi"><button class="fck" data-ck="${esc(u)}" aria-pressed="${on}" aria-label="Cocher la fiche ${esc(titre)}"${n?'':' disabled'}></button><details class="f"${open?' open':''}${txt?` data-txt="${esc(txt)}"`:''}><summary>${head}${n?`<span class="fm"><i style="width:${m}%"></i></span>`:''}</summary><div class="fb">${body}${n?`<div class="ftr"><button class="big" data-tr="${esc(u)}">S’entraîner sur cette fiche</button><small>${n} question${n>1?'s':''} · maîtrise ${m} %</small></div>`:'<p class="note ftr">Pas encore d’exercice pour cette fiche.</p>'}</div></details></div>`;
+  const n=unitStats().n[u]||0,m=n?unitMastery(u):0,on=selUnits().includes(u),nx=(C.exercices||[]).filter(x=>(x.f||[]).includes(u)).length;
+  return `<div class="fi"><button class="fck" data-ck="${esc(u)}" aria-pressed="${on}" aria-label="Cocher la fiche ${esc(titre)}"${n||nx?'':' disabled'}></button><details class="f"${open?' open':''}${txt?` data-txt="${esc(txt)}"`:''}><summary>${head}${n?`<span class="fm"><i style="width:${m}%"></i></span>`:''}</summary><div class="fb">${body}${n||nx?`<div class="ftr">${n?`<button class="big" data-tr="${esc(u)}">S’entraîner sur cette fiche</button><small>${n} question${n>1?'s':''} · maîtrise ${m} %</small>`:''}${nx?`<button class="big alt" data-trx="${esc(u)}">Exercices corrigés de cette fiche (${nx})</button>`:''}</div>`:'<p class="note ftr">Pas encore d’exercice pour cette fiche.</p>'}</div></details></div>`;
 }
 function tableCards(t){
   const secs=t.sections||[null];
@@ -732,6 +756,8 @@ function viewFiches(){
     if(ck){const u=ck.dataset.ck,a=selUnits(),nx=a.includes(u)?a.filter(x=>x!==u):a.concat(u);setSel(nx);ck.setAttribute('aria-pressed',nx.includes(u));bar();return}
     const tr=e.target.closest('[data-tr]');
     if(tr){startQuiz({fiches:[tr.dataset.tr],n:jN});return}
+    const trx=e.target.closest('[data-trx]');
+    if(trx){startEx({fiches:[trx.dataset.trx],n:jN});return}
     const d=e.target.closest('dd');if(d&&fHide)d.classList.toggle('vu');
   };
   $('#fgo').onclick=()=>startQuiz({fiches:selUnits(),n:jN});
@@ -753,7 +779,7 @@ function viewJouer(){
   const FS=new Set(sel),selP=jF?POOL.filter(p=>!p.img&&inUnits(p,FS)):POOL.filter(p=>!jChaps.size||jChaps.has(p.chap));
   const avail=selP.length,fresh=selP.filter(p=>!S.q[p.id]).length;
   const errs=(jF?selP:POOL).filter(p=>S.q[p.id]&&S.q[p.id].l===0).length;
-  const T=jF?unitTitles():{};
+  const T=jF?unitTitles():{},H=has(),nEx=exItems({chaps:!jF&&jChaps.size?[...jChaps]:null,fiches:jF?sel:null}).length;
   $('#app').innerHTML=`<h2 class="sec" style="margin-top:4px">Sur quoi ?</h2>
   <div class="chips" id="jc"><button data-ch="" aria-pressed="${!jF&&!jChaps.size}">Tout</button><button data-ch="@f" aria-pressed="${jF}">Fiches cochées (${sel.length})</button>${C.chapitres.map(c=>`<button data-ch="${c.id}" aria-pressed="${!jF&&jChaps.has(c.id)}">${esc(c.court||c.titre)}</button>`).join('')}</div>
   ${jF?`<p class="jfsel">${sel.map(u=>esc(T[u]||u)).join(', ')}. <a href="#${CID}-fiches">Changer</a></p>`:''}
@@ -763,12 +789,13 @@ function viewJouer(){
   <p class="note">${avail} questions sur ce choix · ${fresh} jamais posées. Tu reçois toujours d’abord celles que tu n’as jamais vues ; quand tu les as toutes faites, on repart des plus anciennes.</p>
   <h2 class="sec">Choisis un jeu</h2>
   <div class="modes">
-   <button class="mode c-mint" data-m="quiz"><i>⚡</i><span><b>Quiz mélangé</b><small>QCM, vrai/faux et schémas</small></span></button>
-   <button class="mode c-lav" data-m="qcm"><i>📝</i><span><b>QCM seulement</b><small>4 propositions, une seule bonne</small></span></button>
-   <button class="mode c-butter" data-m="vf"><i>⏱️</i><span><b>Vrai ou faux éclair</b><small>Un max en 60 s · record : ${S.best['vf:'+CID]||0}</small></span></button>
-   <button class="mode c-sky" data-m="pairs"><i>🧩</i><span><b>Associations</b><small>Abréviations, insertions, ligaments…</small></span></button>
-   <button class="mode c-mint" data-m="place"><i>🎯</i><span><b>Placer sur les schémas</b><small>Mets les noms au bon endroit (os, coupes)</small></span></button>
-   <button class="mode c-peach" data-m="coupes"><i>🦴</i><span><b>Défi schémas</b><small>Cases cachées et numéros sur ${jF?'les schémas de tes fiches':'tous les schémas'}</small></span></button>
+   ${H.quiz?`<button class="mode c-mint" data-m="quiz"><i>⚡</i><span><b>Quiz mélangé</b><small>QCM, vrai/faux${H.schemaQ&&!jF?' et schémas':''}</small></span></button>
+   <button class="mode c-lav" data-m="qcm"><i>📝</i><span><b>QCM seulement</b><small>Plusieurs propositions, une seule bonne</small></span></button>`:''}
+   ${nEx?`<button class="mode c-peach" data-m="ex"><i>✏️</i><span><b>Exercices corrigés</b><small>${nEx} exercice${nEx>1?'s':''} : tu cherches, puis tu vois la correction</small></span></button>`:''}
+   ${H.vf?`<button class="mode c-butter" data-m="vf"><i>⏱️</i><span><b>Vrai ou faux éclair</b><small>Un max en 60 s · record : ${S.best['vf:'+CID]||0}</small></span></button>`:''}
+   ${H.pairs?`<button class="mode c-sky" data-m="pairs"><i>🧩</i><span><b>Associations</b><small>Relie les paires</small></span></button>`:''}
+   ${H.place?`<button class="mode c-mint" data-m="place"><i>🎯</i><span><b>Placer sur les schémas</b><small>Mets les noms au bon endroit</small></span></button>`:''}
+   ${H.schemaQ?`<button class="mode c-peach" data-m="coupes"><i>🔍</i><span><b>Défi schémas</b><small>Cases cachées et numéros sur ${jF?'les schémas de tes fiches':'tous les schémas'}</small></span></button>`:''}
    <button class="mode c-lav" data-m="err" ${errs?'':'disabled style="opacity:.5"'}><i>🔁</i><span><b>Revoir mes erreurs</b><small>${errs} question${errs>1?'s':''} à retravailler</small></span></button>
   </div>`;
   document.querySelectorAll('#jc button').forEach(b=>b.onclick=()=>{const c=b.dataset.ch;
@@ -786,6 +813,7 @@ function viewJouer(){
     if(m==='place')randomPlace(null,fi);
     if(m==='coupes')startQuiz({chaps:null,fiches:fi,n:jN,schema:true});
     if(m==='err')startQuiz({chaps:null,fiches:fi,n:jN,errors:true});
+    if(m==='ex')startEx({chaps:ch,fiches:fi,n:jN});
   });
 }
 
@@ -998,15 +1026,62 @@ function sStat(s){
   if(s.mode==='numeros'){const ids=s.legende.map(l=>`s:${s.id}:${l[0]}`);let k=0;ids.forEach(id=>{if(S.q[id]&&S.q[id].l===1)k++});return Math.round(100*k/ids.length)}
   return 0;
 }
+/* ---------- exercices corrigés : l’énoncé, on cherche sur papier, puis la correction et « J’avais juste / À revoir » ---------- */
+function exItems(o){
+  const F=o.fiches?new Set(o.fiches):null;
+  return (C.exercices||[]).map((x,i)=>Object.assign({id:'x'+i},x)).filter(x=>(!o.chaps||o.chaps.includes(x.chap))&&(!F||(x.f||[]).some(u=>F.has(u)))&&(!o.ids||o.ids.includes(x.id)));
+}
+function startEx(o){
+  sessOpen=0;
+  const all=exItems(o);
+  if(!all.length){alertBox(o.fiches?'Pas d’exercice corrigé sur ces fiches.':'Pas d’exercice corrigé pour ce choix.');return}
+  /* jamais faits d’abord, puis ceux à revoir, puis les plus anciens */
+  const rank=x=>{const r=S.q[x.id];return r?(r.l===0?1:2):0};
+  const list=all.map(x=>({x,a:rank(x),t:(S.q[x.id]||{}).t||0,k:Math.random()})).sort((a,b)=>(a.a-b.a)||(a.t-b.t)||(a.k-b.k)).slice(0,o.n||all.length).map(a=>a.x);
+  let i=0,good=0,xp=0;
+  openQuiz();
+  const draw=()=>{
+    const x=list[i];
+    Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Quitter">✕</button><div class="bar"><i style="width:${100*i/list.length}%"></i></div><b>${i+1}/${list.length}</b></div></div>
+    <div class="wrap"><div class="qtype">Exercice corrigé${x.src?' · '+esc(x.src):''}</div>
+    <div class="exq">${esc(x.q)}</div>
+    ${x.img?`<img class="eximg" src="${esc(x.img)}" alt="Schéma de l’exercice">`:''}
+    <div id="exs"><p class="note" style="margin:0 0 12px">Cherche la réponse sur une feuille, puis regarde la correction.</p></div></div>
+    <div class="nextb"><div class="wrap"><button class="big" id="xs">Voir la correction</button></div></div>`;
+    $('#qx').onclick=()=>{closeQuiz();refresh()};
+    $('#xs').onclick=()=>{
+      $('#exs').innerHTML=`<div class="exsol"><b>Correction</b>${esc(x.sol)}</div><div class="exself"><button class="no" id="xko">À revoir</button><button class="yes" id="xok">J’avais juste</button></div>`;
+      $('#xs').parentNode.parentNode.remove();
+      $('#exs').scrollIntoView({behavior:'smooth',block:'start'});
+      const done=ok=>{
+        const r=S.q[x.id]||{ok:0,ko:0,l:null};ok?r.ok++:r.ko++;r.l=ok?1:0;r.t=Date.now();S.q[x.id]=r;
+        if(ok){good++;xp+=10;addXP(10);addOpen(60);petStudy()}else addXP(2);
+        save();i++;i<list.length?draw():end();
+      };
+      $('#xok').onclick=()=>done(true);$('#xko').onclick=()=>done(false);
+    };
+  };
+  const end=()=>{
+    const p=Math.round(100*good/list.length);if(p>=80)confetti();
+    Q.innerHTML=`<div class="qtop"><div class="wrap"><button class="x" id="qx" aria-label="Fermer">✕</button><div class="bar"><i style="width:100%"></i></div><b></b></div></div>
+    <div class="wrap end"><div class="score">${good}/${list.length}</div><h2 style="font-size:26px;margin-top:8px">${p===100?'Tout juste !':p>=50?'Les exercices à revoir reviendront en premier.':'Refais-les : ceux à revoir reviennent en premier.'}</h2><p>+${xp} XP · 🏥 Cabinet : +${fmtSec(Math.max(0,sessOpen))} d’ouverture</p></div>
+    <div class="wrap" style="display:grid;gap:10px"><button class="big" id="again">Encore des exercices</button><button class="big alt" id="close">Terminer</button></div>`;
+    $('#qx').onclick=$('#close').onclick=()=>{closeQuiz();refresh()};
+    $('#again').onclick=()=>startEx(o);
+  };
+  draw();
+}
+
 function viewSchemas(){
   const list=(C.schemas||[]).filter(s=>!sChap||s.chap===sChap);
   $('#app').innerHTML=`${chipsHTML(sChap)}
-  <button class="mode c-mint" id="rndp" style="width:100%;margin-bottom:12px"><i>🎯</i><span><b>Placer les étiquettes</b><small>Un schéma au hasard : mets chaque nom au bon endroit</small></span></button>
+  ${(C.schemas||[]).some(s=>s.place&&s.place.length>=2)?`<button class="mode c-mint" id="rndp" style="width:100%;margin-bottom:12px"><i>🎯</i><span><b>Placer les étiquettes</b><small>Un schéma au hasard : mets chaque nom au bon endroit</small></span></button>`:''}
+  ${(C.schemas||[]).length?'':'<p class="note">Pas encore de schéma pour ce cours.</p>'}
   <p class="note" style="margin:0 0 12px">🎯 Placer : touche un nom puis l’endroit. 🙈 Légendes cachées : touche les cases pour révéler. 🔢 Coupes : QCM sur les numéros.</p>
   <div class="slist">${list.map(s=>`<button class="sc" data-s="${s.id}"><img src="${esc(s.img)}" alt="" loading="lazy"><span style="flex:1"><b>${esc(s.titre)}</b><small>${s.place?'🎯 à placer · ':''}${s.mode==='masques'?'🙈 '+s.boites.length+' légendes':s.mode==='numeros'?'🔢 '+s.legende.length+' numéros':'👀 à observer'} · page ${s.page}</small>${s.mode!=='observer'?`<div class="bar"><i style="width:${sStat(s)}%"></i></div>`:''}</span></button>`).join('')}</div>`;
   document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{sChap=b.dataset.ch||null;viewSchemas()});
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>openViewer(C.schemas.find(s=>s.id===b.dataset.s)));
-  $('#rndp').onclick=()=>randomPlace(sChap);
+  if($('#rndp'))$('#rndp').onclick=()=>randomPlace(sChap);
 }
 
 const V=$('#viewer');
@@ -2374,6 +2449,7 @@ function openMenu(){
 }
 
 let cMode='in';
+document.addEventListener('click',e=>{const b=e.target.closest('.eye');if(!b)return;e.preventDefault();const i=b.parentNode.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Cacher':'Afficher';b.setAttribute('aria-label',show?'Cacher le mot de passe':'Afficher le mot de passe');i.focus()});
 function viewCompte(){
   $('#ttl').textContent='Mon compte';$('#back').hidden=false;$('#nav').hidden=true;
   window.scrollTo(0,0);
@@ -2385,9 +2461,9 @@ function viewCompte(){
       <p class="cnote">Ta progression part toute seule : XP, réponses, schémas, cabinet et animal. Sur un autre téléphone ou un ordinateur, connecte-toi avec le même identifiant pour la retrouver.</p></div>
      <details class="f"><summary>Changer de mot de passe</summary><div style="padding:0 16px 16px">
       <form id="fmdp" autocomplete="on"><input type="text" autocomplete="username" value="${esc(A.u)}" hidden>
-       <label class="fld">Mot de passe actuel<input id="m0" type="password" autocomplete="current-password" maxlength="72" required></label>
-       <label class="fld">Nouveau mot de passe<input id="m1" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label>
-       <label class="fld">Nouveau mot de passe, encore une fois<input id="m2" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label>
+       <label class="fld">Mot de passe actuel<span class="pw"><input id="m0" type="password" autocomplete="current-password" maxlength="72" required><button type="button" class="eye" aria-label="Afficher le mot de passe">Afficher</button></span></label>
+       <label class="fld">Nouveau mot de passe<span class="pw"><input id="m1" type="password" autocomplete="new-password" minlength="6" maxlength="72" required><button type="button" class="eye" aria-label="Afficher le mot de passe">Afficher</button></span></label>
+       <label class="fld">Nouveau mot de passe, encore une fois<span class="pw"><input id="m2" type="password" autocomplete="new-password" minlength="6" maxlength="72" required><button type="button" class="eye" aria-label="Afficher le mot de passe">Afficher</button></span></label>
        <p class="cerr" id="merr" role="alert"></p><button class="big" type="submit">Changer le mot de passe</button></form></div></details>
      <button class="big alt" id="cout" style="margin-top:14px">Se déconnecter</button>
      <p class="cnote">Après la déconnexion, la progression reste aussi sur ce téléphone.</p>`;
@@ -2395,7 +2471,7 @@ function viewCompte(){
     $('#cout').onclick=async()=>{const b=$('#cout');b.disabled=true;if(A.d){clearTimeout(syncT);syncT=0;await push(true)}
       const t=A&&A.t;try{localStorage.setItem('revisions.dernier',A.u)}catch(e){}A=null;saveA();setDot();
       try{await rpc('rev_deconnexion',{p_jeton:t})}catch(e){}toast('Déconnectée');viewCompte()};
-    $('#fmdp').onsubmit=async e=>{e.preventDefault();const err=$('#merr'),m0=$('#m0').value,m1=$('#m1').value,m2=$('#m2').value;
+    $('#fmdp').onsubmit=async e=>{e.preventDefault();const err=$('#merr'),m0=$('#m0').value.trim(),m1=$('#m1').value.trim(),m2=$('#m2').value.trim();
       if(m1.length<6){err.textContent='Le nouveau mot de passe doit faire au moins 6 caractères.';return}
       if(m1!==m2){err.textContent='Les deux nouveaux mots de passe ne sont pas pareils.';return}
       err.textContent='Un instant…';
@@ -2413,19 +2489,19 @@ function viewCompte(){
     <div class="seg" role="group" aria-label="Choisir" style="grid-template-columns:1fr 1fr;margin-top:14px"><button data-m="in" aria-pressed="${inMode}">Se connecter</button><button data-m="new" aria-pressed="${!inMode}">Créer un compte</button></div>
     <form id="fcpt" autocomplete="on">
      <label class="fld">Identifiant<input id="cid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" value="${esc(last)}" required></label>
-     <label class="fld">Mot de passe<input id="cmdp" type="password" autocomplete="${inMode?'current-password':'new-password'}" maxlength="72" required></label>
-     ${inMode?'':'<label class="fld">Mot de passe, encore une fois<input id="cmdp2" type="password" autocomplete="new-password" maxlength="72" required></label>'}
+     <label class="fld">Mot de passe<span class="pw"><input id="cmdp" type="password" autocomplete="${inMode?'current-password':'new-password'}" maxlength="72" required><button type="button" class="eye" aria-label="Afficher le mot de passe">Afficher</button></span></label>
+     ${inMode?'':'<label class="fld">Mot de passe, encore une fois<span class="pw"><input id="cmdp2" type="password" autocomplete="new-password" maxlength="72" required><button type="button" class="eye" aria-label="Afficher le mot de passe">Afficher</button></span></label>'}
      <p class="cerr" id="cerr" role="alert"></p>
      <button class="big" type="submit" id="cgo">${inMode?'Se connecter':'Créer mon compte'}</button>
     </form>
-    <p class="cnote">${inMode?'Ta progression actuelle n’est pas perdue : si le compte en a déjà une, tu choisis laquelle garder.':'Identifiant : 3 à 30 caractères, lettres sans accent, chiffres, point, tiret ou tiret bas. Mot de passe : 6 caractères au moins. Il n’y a pas d’adresse e-mail, donc note bien ton mot de passe.'}</p>
+    <p class="cnote">${inMode?'Ta progression actuelle n’est pas perdue : si le compte en a déjà une, on garde celle qui a le plus d’XP.':'Identifiant : 3 à 30 caractères, lettres sans accent, chiffres, point, tiret ou tiret bas. Mot de passe : 6 caractères au moins. Il n’y a pas d’adresse e-mail, donc note bien ton mot de passe.'}</p>
    </div>`;
   document.querySelectorAll('.seg [data-m]').forEach(b=>b.onclick=()=>{cMode=b.dataset.m;viewCompte()});
   $('#fcpt').onsubmit=async e=>{e.preventDefault();
-    const err=$('#cerr'),go=$('#cgo'),id=$('#cid').value.trim().toLowerCase(),m=$('#cmdp').value;
+    const err=$('#cerr'),go=$('#cgo'),id=$('#cid').value.trim().toLowerCase(),m=$('#cmdp').value.trim();
     if(!/^[a-z0-9._-]{3,30}$/.test(id)){err.textContent='L’identifiant doit faire 3 à 30 caractères : lettres sans accent, chiffres, point, tiret ou tiret bas.';return}
     if(m.length<6){err.textContent='Le mot de passe doit faire au moins 6 caractères.';return}
-    if(!inMode&&m!==$('#cmdp2').value){err.textContent='Les deux mots de passe ne sont pas pareils.';return}
+    if(!inMode&&m!==$('#cmdp2').value.trim()){err.textContent='Les deux mots de passe ne sont pas pareils.';return}
     err.textContent='';go.disabled=true;go.textContent='Un instant…';
     try{
       const r=await rpc(inMode?'rev_connexion':'rev_creer_compte',{p_identifiant:id,p_mdp:m});
