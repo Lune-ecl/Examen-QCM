@@ -22,5 +22,13 @@
   "court": "Historique",
   "matiere": "Historique, paradigmes et modèles · Bloc 1 ergo",
   "couleur": "beurre"
+ },
+ {
+  "id": "physio",
+  "fichier": "cours/physio.json",
+  "titre": "Physiologie générale",
+  "court": "Physiologie",
+  "matiere": "Physiologie générale des mouvements · Bloc 1 ergo",
+  "couleur": "menthe"
  }
 ]
