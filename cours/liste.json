@@ -30,5 +30,13 @@
   "court": "Physiologie",
   "matiere": "Physiologie générale des mouvements · Bloc 1 ergo",
   "couleur": "menthe"
+ },
+ {
+  "id": "patho",
+  "fichier": "cours/patho.json",
+  "titre": "Pathologie générale",
+  "court": "Pathologie",
+  "matiere": "Pathologie générale · Bloc 1 ergo",
+  "couleur": "ciel"
  }
 ]
