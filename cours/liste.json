@@ -62,5 +62,13 @@
   "court": "Psychomotricité",
   "matiere": "Théorie de la psychomotricité · Bloc 1 ergo",
   "couleur": "beurre"
+ },
+ {
+  "id": "droit",
+  "fichier": "cours/droit.json",
+  "titre": "Droit et législation",
+  "court": "Droit",
+  "matiere": "Droit et législation · Bloc 1 ergo",
+  "couleur": "peche"
  }
 ]
