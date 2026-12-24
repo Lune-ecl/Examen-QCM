@@ -110,5 +110,13 @@
   "court": "Concepts ergo",
   "matiere": "Définitions et concepts de l’ergothérapie · Bloc 1 ergo",
   "couleur": "peche"
+ },
+ {
+  "id": "deonto",
+  "fichier": "cours/deonto.json",
+  "titre": "Déontologie et éthique",
+  "court": "Déontologie",
+  "matiere": "Déontologie et éthique · Bloc 1 ergo",
+  "couleur": "ciel"
  }
 ]
