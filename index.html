@@ -2110,7 +2110,7 @@ function mgWords(){
     });
   });
   const seen=new Set(out.map(o=>noAcc(o.w.toLowerCase())));
-  (C.triSets||[]).filter(ts=>!ts.nomots).forEach(ts=>ts.cats.forEach(([cat,items])=>items.forEach(it=>{const k=noAcc(it.toLowerCase());if(seen.has(k)||!okWord(it))return;seen.add(k);out.push({w:it,c:`Repère osseux · ${cat}`,k:'w:os:'+it})})));
+  (C.triSets||[]).filter(ts=>!ts.nomots).forEach(ts=>ts.cats.forEach(([cat,items])=>items.forEach(it=>{const k=noAcc(it.toLowerCase());if(seen.has(k)||!okWord(it)||it.length>32||[...it].filter(isL).length<4)return;seen.add(k);out.push({w:it,c:`${ts.indice||'Repère osseux'} · ${cat}`,k:'w:os:'+it})})));
   (C.schemas||[]).forEach(s=>(s.place||[]).forEach(p=>{const w=stripP(p.t),k=noAcc(w.toLowerCase());if(seen.has(k)||!okWord(w)||w.length>32||[...w].filter(isL).length<4||noAcc(s.titre.toLowerCase()).includes(k))return;seen.add(k);out.push({w,c:`Légende du schéma « ${s.titre} »`,k:'w:sc:'+w})}));
   return C.__w=out;
 }
@@ -2126,7 +2126,8 @@ function triData(lv){
   /* boîtes aux noms très courts (ex. valences I, II, III) : le titre dit de quoi il s’agit */
   if(lv>0)T.forEach(t=>(t.champs||[]).forEach(ch=>{const g={};t.lignes.forEach(r=>{const v=r[ch.k];if(v&&String(v).length<=30)(g[v]=g[v]||[]).push(ucf(stripP(r[t.cle])))});const ok=Object.entries(g).filter(([,a])=>a.length>=3);if(ok.length>=2&&(!groups||ok.length>groups.length)){groups=ok;gl=ok.every(([v])=>String(v).length<=4)?t.titre+' : '+ch.l.toLowerCase():''}}));
   triTitle=gl;
-  if(lv>0&&(C.triSets||[]).length&&Math.random()<.5){const ts=C.triSets[Math.floor(Math.random()*C.triSets.length)];if(ts.cats.length>=2){groups=ts.cats.filter(c=>c[1].length>=3);triTitle=ts.titre}}
+  /* cours sans tableaux (historique…) : toujours les listes de classement */
+  if((C.triSets||[]).length&&(T.length<2||lv>0&&Math.random()<.5)){const ts=C.triSets[Math.floor(Math.random()*C.triSets.length)],g=ts.cats.filter(c=>c[1].length>=3);if(g.length>=2){groups=g;triTitle=ts.titre}}
   if(!groups){groups=T.map(t=>[t.titre,t.lignes.map(r=>ucf(stripP(r[t.cle])))]);if(groups.length<2)return null}
   const cats=lru(groups,g=>'tc:'+g[0],Math.min(nC,groups.length)),per=Math.ceil(nI/cats.length);let items=[];
   cats.forEach((g,ci)=>{items=items.concat(lru(g[1],x=>'ti:'+x,Math.min(per,g[1].length)).map(t=>({t,c:ci})))});

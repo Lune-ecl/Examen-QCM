@@ -14,5 +14,13 @@
   "court": "Chimie",
   "matiere": "Chimie 1.7.1 · Bloc 1 ergo",
   "couleur": "peche"
+ },
+ {
+  "id": "histo-ergo",
+  "fichier": "cours/histo-ergo.json",
+  "titre": "Historique de l’ergothérapie",
+  "court": "Historique",
+  "matiere": "Historique, paradigmes et modèles · Bloc 1 ergo",
+  "couleur": "beurre"
  }
 ]
