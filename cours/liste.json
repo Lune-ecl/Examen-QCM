@@ -86,5 +86,13 @@
   "court": "Ergonomie",
   "matiere": "Ergonomie · Bloc 1 ergo",
   "couleur": "menthe"
+ },
+ {
+  "id": "biometrie",
+  "fichier": "cours/biometrie.json",
+  "titre": "Biométrie",
+  "court": "Biométrie",
+  "matiere": "Biométrie · Bloc 1 ergo",
+  "couleur": "beurre"
  }
 ]
