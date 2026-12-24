@@ -70,5 +70,13 @@
   "court": "Droit",
   "matiere": "Droit et législation · Bloc 1 ergo",
   "couleur": "peche"
+ },
+ {
+  "id": "relax",
+  "fichier": "cours/relax.json",
+  "titre": "Relaxation et éducation gestuelle",
+  "court": "Relaxation",
+  "matiere": "Relaxation et éducation gestuelle · Bloc 1 ergo",
+  "couleur": "ciel"
  }
 ]
